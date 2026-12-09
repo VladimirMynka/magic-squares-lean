@@ -1,0 +1,1233 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,booktabs,longtable}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,listings,accsupp,embedfile}
+\newcommand{\leansymbol}[2]{\BeginAccSupp{method=hex,unicode,ActualText=#1}%
+  \ensuremath{#2}\EndAccSupp{}}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,upquote=true,literate=
+{¬}{{\leansymbol{00AC}{\neg}}}1
+{·}{{\leansymbol{00B7}{\cdot}}}1
+{×}{{\leansymbol{00D7}{\times}}}1
+{Δ}{{\leansymbol{0394}{\Delta}}}1
+{α}{{\leansymbol{03B1}{\alpha}}}1
+{β}{{\leansymbol{03B2}{\beta}}}1
+{κ}{{\leansymbol{03BA}{\kappa}}}1
+{μ}{{\leansymbol{03BC}{\mu}}}1
+{ν}{{\leansymbol{03BD}{\nu}}}1
+{τ}{{\leansymbol{03C4}{\tau}}}1
+{φ}{{\leansymbol{03C6}{\varphi}}}1
+{ψ}{{\leansymbol{03C8}{\psi}}}1
+{₁}{{\leansymbol{2081}{_1}}}1
+{₂}{{\leansymbol{2082}{_2}}}1
+{→}{{\leansymbol{2192}{\to}}}1
+{↔}{{\leansymbol{2194}{\leftrightarrow}}}1
+{∀}{{\leansymbol{2200}{\forall}}}1
+{∃}{{\leansymbol{2203}{\exists}}}1
+{∈}{{\leansymbol{2208}{\in}}}1
+{∧}{{\leansymbol{2227}{\wedge}}}1
+{∨}{{\leansymbol{2228}{\vee}}}1
+{≠}{{\leansymbol{2260}{\ne}}}1
+{≤}{{\leansymbol{2264}{\le}}}1
+{⟨}{{\leansymbol{27E8}{\langle}}}1
+{⟩}{{\leansymbol{27E9}{\rangle}}}1}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\Br}{\operatorname{Br}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{The arithmetic of five square cells in a magic square}
+\author{Vladimir Mynka}
+\date{December 2026}
+\thanks{Prepared with a multi-agent AI workflow across two stages: initial
+algebraic core, 23-orbit 5/9 inventory and \texttt{ABCDG} Brauer/conic-bundle
+analysis with OpenAI GPT-5.5 and GPT-5.6~Sol (May--July 2026); unified
+$\Q$-arithmetic classification, both Auel--Singer errata, Section~5 singular
+Picard descent, manuscript drafting and Lean semantic audits with
+GPT-6.2-Astra; pure Lean~4.36.0 formalization and independent referee review
+with Claude Opus~5.5; orchestration and build/axiom verification with Gemini
+(December 2026). All computational claims are checked by the Lean~4.36.0
+kernel; the author takes full scientific responsibility for the paper.}
+\newcommand{\attachlean}[1]{%
+  \IfFileExists{../../lean/magic-squares-cert/#1}%
+    {\embedfile[filespec={#1}]{../../lean/magic-squares-cert/#1}}%
+    {\IfFileExists{#1}{\embedfile[filespec={#1}]{#1}}{}}}
+\begin{document}
+\attachlean{lean-toolchain}
+\attachlean{lakefile.toml}
+\attachlean{lake-manifest.json}
+\attachlean{MagicSquaresCert.lean}
+\attachlean{MagicSquaresCert/All23Orbits.lean}
+\attachlean{MagicSquaresCert/Arith.lean}
+\attachlean{MagicSquaresCert/AxiomCheck.lean}
+\attachlean{MagicSquaresCert/ConicBundle.lean}
+\attachlean{MagicSquaresCert/Magic3.lean}
+\attachlean{MagicSquaresCert/MainTheorems.lean}
+\attachlean{MagicSquaresCert/OrbitExtension.lean}
+\attachlean{MagicSquaresCert/PencilAndObstruction.lean}
+\attachlean{MagicSquaresCert/RationalMaps.lean}
+\attachlean{MagicSquaresCert/SmoothAndNodes.lean}
+\attachlean{MagicSquaresCert/WitnessAndCurve.lean}
+\begin{abstract}
+We recover the diagonal pencils of the 23 dihedral orbits of five marked
+cells. Exactly one signed-root surface fails stable rationality over
+the rationals. For this surface we describe a conic fibration with a
+finite inverse on rational points and exhibit a positive square outside
+the trivial square-class cover of either ruling. Its geometric isomorphism
+class differs from that of the other four smooth orbits. Together with
+the corrected Segre symbol for the four corners and center, this gives
+six geometric classes in place of the five in Auel and Singer's Table~1.
+\end{abstract}
+\maketitle
+\section{The projection problem}
+Write the cells in row order as $A,B,C,D,E,F,G,H,J$.
+The ambient parameter space comprises rational arrays whose eight line
+sums agree. Requiring five marked cells to be squares leads naturally
+to two different objects. The entries of the array belong to a linear
+space. Choosing signed square roots on the marked positions produces a
+surface in projective four-space. Our birational assertions concern
+this latter surface. Multiplying the roots by a common scalar multiplies
+every entry by its square. Signs on individual roots disappear on
+passing back to arrays.
+\begin{theorem}
+Coordinate permutations identify the surfaces in each orbit over $\Q$. Among the 23 orbits, all surfaces except $ABCDG$ are rational over
+$\Q$. The latter has Brauer group modulo constants of order two and
+is not stably rational over $\Q$. On each of the other four smooth surfaces
+the Brauer quotient is zero. The same vanishing holds for the eighteen singular projective surfaces themselves.
+\end{theorem}
+The geometric classification in \cite[Section 4.1]{as} uses the five
+marked positions, irrespective of the arithmetic of the unmarked ones.
+Positivity, distinctness, and exclusion of a sixth square impose
+additional conditions on rational points. These conditions can all be
+decided after the linear reconstruction.
+
+\section{The pencil in rational coordinates}
+Let $h$ denote the central entry. Every array in question is uniquely
+of the form
+\[
+h\mathbf1+
+\begin{pmatrix}x&-x-y&y\\-x+y&0&x-y\\-y&x+y&-x\end{pmatrix}.
+\]
+Indeed the total of the row sums equals three times the common sum.
+Adding the four lines through the center gives the total of all cells
+plus three centers, so the common sum is $3h$. Opposite cells sum to
+$2h$, and the first row and first column now determine the display.
+Conversely all eight sums equal $3h$.
+
+For a pattern $T$, let $M_T$ have as rows the coefficients of $(h,x,y)$
+in these five positions. Its rank is three in every case below.
+The two rows $a,b$ of the following table span $\ker M_T^t$
+(written as row vectors). Thus a signed tuple $z$ extends uniquely to
+an array precisely when
+\[
+ \sum a_i z_i^2=\sum b_i z_i^2=0 .
+\]
+At $[u:v]$ the diagonal of the pencil is $u a+v b$. A zero in position
+$i$ occurs at $[b_i:-a_i]$. Repeated points count with their full
+multiplicities since the determinant is the product of the five
+linear entries. At a simple root the determinant on the nonsingular
+quotient is the product of the four surviving entries. In dimension
+four the sign factor is $(-1)^{n(n-1)/2}=1$ with $n=4$.
+
+The type column records root multiplicities. S has five simple roots,
+D one double and three simple roots, and F two double roots and one
+simple root. The arithmetic column records rationality over $\Q$.
+R denotes a rational surface with trivial Brauer quotient.
+E denotes the exceptional surface of Theorem~1.
+\begin{center}\small
+\begin{longtable}{rllllc}
+\toprule Fig.~5 & cells & $a$ & $b$ & type & arithmetic\\\midrule
+1 & ABCDE & $2,-1,-4,3,0$ & $-1,-1,-1,0,3$ & S  & R\\
+2 & ABCDF & $2,-1,-4,3,0$ & $-4,-1,2,0,3$ & S  & R\\
+3 & ABCDG & $2,-1,-4,3,0$ & $-2,-2,1,0,3$ & S  & E\\
+4 & ABCDH & $2,-1,-4,3,0$ & $-2,1,-2,0,3$ & D  & R\\
+5 & ABCDJ & $2,-1,-4,3,0$ & $1,-2,-2,0,3$ & D  & R\\
+6 & ABCEG & $-1,-1,-1,3,0$ & $-2,-2,1,0,3$ & D  & R\\
+7 & ABCEH & $-1,-1,-1,3,0$ & $-2,1,-2,0,3$ & D  & R\\
+8 & ABCGH & $-2,-2,1,3,0$ & $-2,1,-2,0,3$ & S  & R\\
+9 & ABCGJ & $-2,-2,1,3,0$ & $1,-2,-2,0,3$ & S  & R\\
+10 & ABDEF & $-2,-1,-1,4,0$ & $-2,-1,1,0,2$ & D  & R\\
+11 & ABDEJ & $-2,-1,-1,4,0$ & $0,-1,-1,0,2$ & F  & R\\
+12 & ABDFH & $-2,-1,1,2,0$ & $-2,1,-1,0,2$ & D  & R\\
+13 & ABDFJ & $-2,-1,1,2,0$ & $0,-1,-1,0,2$ & D  & R\\
+14 & ABEFG & $-2,-1,2,1,0$ & $-1,-1,1,0,1$ & D  & R\\
+15 & ABEFH & $-2,-1,2,1,0$ & $0,1,-2,0,1$ & F  & R\\
+16 & ABEFJ & $-2,-1,2,1,0$ & $1,0,-2,0,1$ & D  & R\\
+17 & ABEGH & $-1,-1,1,1,0$ & $0,1,-2,0,1$ & D  & R\\
+18 & ABEGJ & $-1,-1,1,1,0$ & $1,0,-2,0,1$ & D  & R\\
+19 & ABEHJ & $0,1,-2,1,0$ & $1,0,-2,0,1$ & F  & R\\
+20 & ABFGH & $0,-1,-1,2,0$ & $-2,0,1,0,1$ & F  & R\\
+21 & ABFGJ & $0,-1,-1,2,0$ & $-1,-1,1,0,1$ & D  & R\\
+22 & ACEGJ & $0,1,-2,1,0$ & $1,0,-2,0,1$ & F  & R\\
+23 & BDEFH & $0,1,-2,1,0$ & $1,0,-2,0,1$ & F  & R\\
+\bottomrule\end{longtable}\end{center}
+At each root, the number of vanishing diagonal entries is both the
+determinant multiplicity and the corank. Each vanishing entry has
+order one, so every elementary divisor is linear. Types S, D and F
+have zero, two and four geometric nodes, respectively.
+
+Orbits 19 ($ABEHJ$), 22 ($ACEGJ$) and 23 ($BDEFH$) have identical
+pencils in the displayed order: $a=(0,1,-2,1,0)$ and $b=(1,0,-2,0,1)$.
+Each determinant is $-2u^2v^2(u+v)$. Table~1 of \cite{as} puts 19
+and 23 in the four-node row and 22 in the two-node row. Moving the
+singleton orbit 22 to the four-node row gives the geometric line count
+$28\cdot16+76\cdot8+22\cdot4=1144$ across the 126 projections,
+in place of 1148. The Picard-rank bounds $518\le\rho\le544$ in
+\cite{as} are unaffected: the new divisor classes there come from
+orbits 1, 2, 3, 5, 8 and 9, and the divisor coincidences for orbit 22
+were checked on its equations.
+The pencil yields a second correction to the same table. To check
+the configuration, send each ordered triple $l,m,n$ of distinct
+support points to $0,1,\infty$ in turn. Writing $[p,q]$ for the
+two-by-two determinant, the image of $p$ has coordinates
+\[
+ ([p,l][m,n]:[p,n][m,l]).
+\]
+Sort the five images with infinity first and finite values in rational
+order, and take the lexicographically least list. This invariant is
+complete under projectivities even over $\overline{\Q}$: any
+equivalence must carry an ordered triple of support points to another,
+and those images uniquely determine the projectivity. The six lists
+are
+\[
+\begin{array}{l|l}
+1,2,8,9 &\infty,-3,-1,0,1\\
+3 &\infty,-8,-2,0,1\\
+4,6,7 &\infty,\infty,-2,0,1\\
+5 &\infty,\infty,-3,0,1\\
+10,12,13,14,16,17,18,21 &\infty,\infty,-1,0,1\\
+11,15,19,20,22,23 &\infty,\infty,0,0,1
+\end{array}
+\]
+For a smooth row, omitting each root in turn gives five four-point
+configurations. For cross-ratio $\lambda$ put
+$j=256(1-\lambda+\lambda^2)^3/(\lambda^2(1-\lambda)^2)$.
+The resulting unordered multisets are
+\[
+\begin{array}{c|l}
+1,2,8,9 & 1728,\ 1728,\ 21952/9,\ 21952/9,\ 35152/9\\
+3 &21952/9,\ 21952/9,\ 35152/9,\ 35152/9,\ 1556068/81 .
+\end{array}
+\]
+The first multiset also describes row 1 of Table~1 in \cite{as}.
+The occurrence of $1728$ twice in the first and zero times in the
+second distinguishes the smooth classes over $\overline{\Q}$.
+The Weierstrass--Segre classification \cite[Theorem~8.6.3]{dolgachev}
+applied to the six configurations and their elementary divisors gives
+six geometric isomorphism classes.
+\section{Two pencils of planes}
+A rank-three member is a cone with vertex a line over a nonsingular
+plane conic. The conic has a rational point induced by
+$O=[1:1:1:1:1]$, so its generating planes are parametrized by
+$\PP^1$. A rank-four member of square discriminant is a cone over a
+split quadric surface. Indeed its form represents zero at $O$ off the
+vertex. Splitting a hyperbolic plane leaves a binary form of determinant
+minus a square, which splits as well. Choose either ruling of the
+base quadric. Again we obtain a rational pencil of planes.
+
+\begin{lemma}
+Two distinct members of either of these kinds yield mutually inverse
+birational maps between the intersection and $\PP^1\times\PP^1$.
+\end{lemma}
+\begin{proof}
+A general point of the intersection determines a unique plane in each
+chosen family. Conversely two planes in $\PP^4$ always meet. Every
+point of their intersection satisfies both pencil equations. A
+positive-dimensional intersection contains a line on the surface.
+There are only finitely many such lines in all three Segre types
+\cite[Table~1]{as}. Two distinct planes in a rank-three family meet in the
+vertex line; in a fixed rank-four ruling they meet in the vertex point.
+No vertex line lies on the other quadric, whose restriction has two
+nonzero coefficients. Hence each line of the surface occurs in at
+most one plane per family, giving only finitely many bad pairs.
+Thus general planes intersect in exactly one point.
+\end{proof}
+The construction gives formulas by linear algebra. For rank three,
+parametrize the quotient conic by lines through the image of $O$
+as in Section~\ref{sec:conic}; requiring the quotient coordinates to
+be proportional to that point gives two linear equations. For rank
+four use rational hyperbolic coordinates in which the equation is
+$X_1X_4-X_2X_3=0$. Fixing the column direction $[r:s]$ gives
+$sX_1-rX_3=sX_2-rX_4=0$. The signed maximal minors of the resulting
+four-by-five matrix give the five roots. The inverse reads off the
+quotient conic point or column direction in each pencil. These maps
+apply on the open sets where the indicated ranks are maximal.
+
+\section{The smooth Brauer groups}
+In coordinate order the five simple-root discriminants are as follows.
+Entries stand for signed square-free representatives.
+\[
+\begin{array}{c|rrrrr|c}
+T&\multicolumn{5}{c|}{\text{discriminants}}&\Br(X)/\Br(\Q)\\\hline
+ABCDE&1&1&-2&-3&6&0\\
+ABCDF&1&1&1&6&6&0\\
+ABCDG&1&3&6&3&6&\mathbb Z/2\\
+ABCGH&1&1&1&3&3&0\\
+ABCGJ&1&1&1&3&3&0
+\end{array}
+\]
+Every row except the third admits two split rank-four members.
+In the singular rows the same determinant calculation supplies at
+least two eligible members, counting rank-three members as eligible.
+Thus the lemma proves all the rationality assertions. For smooth
+proper rational surfaces birational invariance \cite{cts} gives the zero entries
+in the last column. The same conclusion holds on smooth projective
+resolutions of the singular rows. The Brauer group on the singular
+projective model itself requires a separate calculation
+\cite{bright}.
+
+For the third row use instead the following basis:
+\[
+ Y=b^2+c^2-d^2-g^2,\qquad Z=2a^2+2b^2-c^2-3g^2.
+\]
+These rows annihilate the three columns of $M_T$ and are independent.
+The coefficients of $Y+tZ$ are
+$(2t,1+2t,1-t,-1,-1-3t)$. At
+$t=0,-1/2,1,-1/3,\infty$ the discriminants are respectively
+$1,3,6,6,3$. All roots are simple and rational. Every quadric contains
+$O$ smoothly since its diagonal is nonzero and all coordinates of $O$
+are nonzero. The characteristic is zero, the intersection is smooth
+and projective, and $O$ gives a rational point on it.
+
+The converse of \cite[arXiv v3, Theorem~3.4]{vv} requires every singular
+quadric indexed by a point of degree at most two to have a smooth
+point over its residue field. Here all five residue fields are $\Q$,
+and the preceding gradient computation supplies the same smooth point
+$O$ on every member of the pencil. In this criterion, a pair of rational roots
+qualifies when both classes are nonsquare and their product is square.
+Here the two pairs are the equal pairs; for each there is a nonsquare
+outside the pair. Proposition~3.3 of \cite[arXiv v3]{vv} therefore gives a nonconstant class. Dimension two
+would require three rational roots with the same nonsquare class;
+there are none. By \cite[arXiv v3, Lemma~3.2]{vv}, using tangent linear forms at $O$, representatives
+of the unique nonzero coset are
+\[
+ \left(3,\frac{-2a+3c-2d+g}{2a+2b-c-3g}\right),\quad
+ \left(6,\frac{2a+3b-d-4g}{-2a+b+4c-3d}\right).
+\]
+The ratio replaces the product of the two tangent forms divided by a
+linear square, since square factors have trivial symbol. Constants
+from scaling the forms disappear in the quotient. Stable birational
+invariance for smooth projective varieties excludes stable rationality.
+
+\section{Descent of the relative Picard group at the nodes}
+Write $f:W\to X$ for the blowup of all the nodes. An ordinary double
+point has smooth conic exceptional divisor and this blowup resolves it.
+Since $W$ is smooth, proper and rational over $\Q$, its Brauer group
+consists of constants. We must determine the kernel of pullback to $W$.
+
+We use the cohomological Brauer group $\Br X=H^2_{\text{\'et}}(X,\mathbb G_m)$. Since $X$ is normal,
+$f_*\mathbb G_m=\mathbb G_m$. Over an arbitrary base field the
+low-degree sequence \cite[\S8.1, Proposition~4]{blr} gives
+\[
+ 0\to\operatorname{Pic}X\to\operatorname{Pic}W\to
+ H^0(X,R^1f_*\mathbb G_m)\to\Br X\to\Br W .
+\]
+At a geometric node the strict henselization over $\Q$ identifies with
+that after base change to $\overline{\Q}$ at the chosen lift.
+The local degree theorem \cite[Part~IV]{lipman}, applied as in
+\cite[proof of Proposition~1]{bright}, identifies the relative
+Picard stalk with $\mathbb Z$ by degree on its single exceptional curve.
+Degree is invariant under the residue-field Galois action. Thus
+$R^1f_*\mathbb G_m=\bigoplus_P(i_P)_*\mathbb Z$, with $i_P$ the
+inclusion of a closed node and trivial action on its stalk generator.
+Global sections have one integer coordinate per closed node.
+
+By the Jacobian criterion a geometric point is singular precisely when
+$(a_i z_i)$ and $(b_i z_i)$ are dependent. Its support must therefore
+lie in the zero positions of one pencil member. A simple root gives
+no point since an independent member is nonzero on that axis. A double
+root at $i,j$ gives precisely the two points
+$w_i z_i^2+w_j z_j^2=0$ on the vertex line, where $w$ is an independent
+member. Locally it eliminates one vertex coordinate; the other equation
+is a rank-three quadratic form in the three complementary coordinates.
+Hence both singularities are ordinary double points.
+The two nodes have field class $-w_i w_j$. The following list groups
+the results by the fields of the node pairs. A $1$ denotes two
+separately rational nodes.
+\[
+\begin{array}{l|l}
+\text{orbit numbers}&\text{field classes}\\\hline
+4,5&2\\
+6,7&-1\\
+10&-2\\
+12,13,14,16,17,18,21&1\\
+11&2,-1\\
+15,20&2,2\\
+19,22,23&-1,-1
+\end{array}
+\]
+For a conjugate pair, project away from the vertex to the base conic.
+This map extends to $W$. In local coordinates at either node one uses
+the complementary three coordinates as tangent coordinates: the
+independent equation eliminates the other vertex coordinate by its
+nonzero derivative. Their projective directions on the blowup give
+the exceptional conic, and projection there is the identity onto the
+base conic. At all other nodes the original projection is regular,
+so it is constant on their exceptional curves. Write $\mathcal O_C(1)$ for the degree-one bundle under
+$C\cong\PP^1_{\Q}$. Its pullback by this projection $\pi$ has degree
+one on each exceptional curve of the selected pair and degree zero
+on every other exceptional curve, where $\pi$ is constant.
+This works independently for two vertices even
+when their node fields agree.
+
+For each separately rational node $N$, let $V$ have zeros in
+positions $i,j$ and ones elsewhere. Direct substitution of the table
+coefficients gives $V\in X$ for every split pair in the list. The line
+$NV$ lies on both quadrics since $N$ and $V$ have disjoint support.
+In all seven split rows $w_i+w_j=0$. Choosing
+$N=e_i+e_j$ gives $N+V=O$, so $NV=NO$ for this node. Changing the
+sign of coordinate $i$ gives the corresponding line through the
+second node. Each line avoids the other node and its strict transform meets the exceptional
+divisor over $N$ with multiplicity one: the maximal ideal at $N$
+restricts to the parameter ideal on this smooth line. Its degree
+vector supplies the individual generator. This exhausts the generators
+of the relative Picard group, proving injectivity on Brauer groups.
+The common smooth rational point identifies the constant subgroup
+with $\Br(\Q)$ throughout.
+
+\section{Explicit plane coordinates for the rational maps}
+We specify the rational functions formalized in \texttt{MagicSquaresCert}. Order the eligible members by the first vanishing
+coordinate and choose the first two distinct ones. For each coefficient
+vector $c$ set
+\[
+ L=\sum c_i z_i,\qquad q=\sum c_i z_i^2.
+\]
+Choose the first $j$ with $c_j\ne0$. Substitute $z_j-L/c_j$ for
+$z_j$ in $q$ and factor the result as $HK$ over $\Q$. This operation
+restricts $q$ to the tangent hyperplane at the common point of ones.
+The resulting binary form splits in the split rank-four case; in
+rank three it is a scalar times a square. Both statements also follow
+from the identities in \texttt{RatMapCert} for every rational row. Then
+$N=(q-HK)/L$ is a linear form. One pencil of planes has equations
+\[
+ H-tL=N+tK=0.
+\]
+For the other member use the same recipe with parameter $h$.
+If $D$ is the four-row matrix of these linear equations in the five
+$z_i$, the parametrization in zero-based indexing is
+\[
+ z_i=(-1)^i\det D_{\widehat i},\qquad 0\le i\le4 .
+\]
+These formulas and the coefficient table specify maps for all 22
+rational surfaces. Interchanging $H,K$ merely chooses a ruling.
+Write $\varphi$ for the minors map and $\psi$ for the pair of quotients
+$H_i/L_i$. The integer coefficients of the 22 charts were extracted
+from the preceding recipe. For each chart the Lean kernel checks
+$c_iq_i=H_iK_i+L_iN_i$ with explicit positive clearing factors $c_i$,
+both original quadrics on $\varphi(t,h)$, and the inverse identities
+$H_1=tL_1$, $H_2=hL_2$ there, for all integer inputs.
+Since the chart coordinates are polynomials, these universal identities
+hold in $\Q[t,h]$. A common explicit evaluation at which both $L_i$ are
+nonzero proves that neither denominator vanishes identically.
+No computer algebra output is a premise of these proofs.
+Thus $\psi\circ\varphi$ is the identity as a rational map on
+$\PP^1\times\PP^1$. Its two-dimensional image is dense in the
+irreducible surface $X$, giving the inverse over function fields.
+A birational chart by itself
+can omit rational points on the complement. For exhaustive
+enumeration in such rows one can additionally enumerate primitive
+integer five-tuples in maximum-height shells and impose the two
+exact equations, normalizing common sign. This has a finite inverse
+given by clearing denominators and dividing out the gcd.
+
+\section{Global recovery on the exceptional orbit}\label{sec:conic}
+The matrix
+\[
+ M=\begin{pmatrix}b+d&c+g\\c-g&d-b\end{pmatrix}
+\]
+has determinant $-Y$. Its vanishing would force all four entries
+$b,c,d,g$ to vanish and then $Z=0$ forces $a=0$. Its column
+direction defines a morphism to $\PP^1$ by taking either nonzero
+column. The two formulas agree on the overlap. Using the rows of $M$ gives the other ruling.
+Transposition acts by $g\mapsto-g$ and preserves $Y$ and $Z$.
+Write the column direction
+as $[r:s]$ with a fixed primitive representative and first nonzero
+coordinate positive. Factoring $M=2(r,s)^t(P,Q)$ gives
+\[
+ (b,c,d,g)=(rP-sQ,sP+rQ,rP+sQ,rQ-sP).
+\]
+Substitution yields precisely
+\[
+ a^2=\alpha P^2+\beta Q^2,\qquad
+ \alpha=2s^2-r^2,\quad \beta=2r^2-s^2 .
+\]
+Thus every rational fiber is smooth: neither coefficient vanishes
+because $2$ is nonsquare. The inverse divides the first row of $M$
+by $2r$ if $r\ne0$, and otherwise its second row by $2s$.
+
+On the chart $r=1$, the conic symbol is $(2s^2-1,2-s^2)$.
+The tame residue at $2s^2-1$ is represented by $2/3$ in
+$\Q(\sqrt2)$. If $(x+y\sqrt2)^2=2/3$ with rational $x,y$, then
+$xy=0$. Neither $2/3$ nor $1/3$ is a rational square, by its odd
+valuation at three. The nonzero residue obstructs a generic section.
+
+On a soluble fiber put $F(x,y,z)=x^2-\alpha y^2-\beta z^2$, with
+polar form $B(V,W)=(F(V+W)-F(V)-F(W))/2$. Given a rational point
+$O'$ choose $j$ with $O'_j\ne0$. Let $U$ range over $U_j=0$ and set
+\[
+ X=-F(U)O'+2B(O',U)U .
+\]
+Expansion gives $F(X)=F(U)^2F(O')$. The formula never gives the
+zero vector: that would put the entire line $O'U$ on a smooth conic.
+For $X\ne O'$ the inverse parameter is $O'_jX-X_jO'$. Substitution
+recovers $2(O'_j)^2 B(O',X)X$, nonzero since the tangent has no
+second intersection point. At $O'$ intersect the tangent with $U_j=0$.
+This also gives the unique inverse at the tangent parameter.
+
+One deterministic procedure for choosing $O'$ uses the local Hilbert
+symbols of $(\alpha,\beta)$ at infinity and at the primes dividing
+$2\alpha\beta$. The Hasse--Minkowski theorem for ternary forms \cite[Chapter~IV]{serre} decides
+solubility. On a soluble fiber search primitive triples by increasing
+maximum absolute value, breaking ties lexicographically. This search
+terminates by solubility. Enumerating base and direction pairs by
+their combined height now visits each rational point after finitely
+many steps. Conversely the two inverses just given recover a finite
+input from any rational point. Keeping nonnegative lifts and testing
+the other four cells gives projective square-cell enumeration.
+
+\section{The square-class boundary}
+For a fixed base direction the square class of $\alpha$ is independent
+of scale. Writing $\alpha=d u^2$ partitions the signed solutions by
+square-free $d$. For $d=1$ one may take
+\[
+ r=-m^2+2mn+n^2,\quad s=m^2+n^2,\quad u=m^2+2mn-n^2.
+\]
+These are the three independent quadratic forms of a Veronese
+parametrization of $2s^2-r^2=u^2$. With $\kappa=2r^2-s^2$,
+the forms $P=\kappa\mu^2-\nu^2$, $Q=2u\mu\nu$,
+$a=u(\kappa\mu^2+\nu^2)$ give another invertible linear transform
+of the degree-two Veronese map since $u\ne0$ (the binary quadratic has discriminant $8$)
+and $\kappa\ne0$ (since $\sqrt2\notin\Q$).
+Consequently these projective formulas cover the entire trivial layer.
+
+At $(r,s)=(3,4)$ the coefficients are $23,2$. On this fiber put
+\[
+ (a,P,Q)=(-5k^2+4k-10,k^2-2,k^2-10k+2).
+\]
+The fiber equation is a polynomial identity. Taking $k=100$ and
+dividing the five roots by two gives
+$(-24805,-3007,33499,33001,-6493)$.
+The associated array is
+\[
+\begin{pmatrix}
+615288025&9042049&1122183001\\
+1089066001&582171025&75276049\\
+42159049&1155300001&549054025
+\end{pmatrix}.
+\]
+All entries are positive and distinct, and precisely the marked five
+are squares. On the trivial layer $2(c-g)^2-(b+d)^2=4P^2u^2$.
+For this array the sixteen sign assignments on $b,c,d,g$ give
+square-free parts $2,23,47\cdot330383,73\cdot407137$. None permits
+membership in the trivial layer of either ruling, since the sixteen
+sign choices include transposition $g\mapsto-g$. Sign changes in $a$ do not enter
+the invariant.
+
+\section*{Formal verification and acknowledgments}
+The sole machine verification used here is the pure Lean~4.36.0
+package \texttt{MagicSquaresCert}. Its 243 public theorems use no
+external dependencies, unfinished proofs, native decision procedures or
+custom axioms. The twelve headline statements appear in Appendix~\ref{app:lean}.
+
+Statements 1--5 characterize the magic grids, partition the 126 masks
+into 23 orbits, prove unique extension from each pencil, and establish
+the two table corrections, including inequivalence over every field of
+characteristic zero. Statements 6--9 certify the 22 charts and inverse
+relations, the five smooth discriminant rows, the distinct pair and
+outside-nonsquare conditions, the four-point $j$-multisets, and the
+exhaustive rank-three node data. They include the disjoint vertex
+pairs, split-node lines, and the exceptional pencil, Jacobian minor and
+tangent forms. Statements 10--12 give global recovery and transverse
+conic projection with its inverse, the nonsquareness of $2/3$ in
+$\Q(\sqrt2)$, the trivial-layer identities, the class-23 curve and
+its specialization at $k=100$. The final statement includes the exact
+square-free parts and excludes projective membership for every sign lift.
+
+The geometric deductions use the Weierstrass--Segre classification
+\cite{dolgachev}, the geometry and line counts of the intersections
+\cite{as}, the vertical Brauer criterion \cite{vv}, stable birational
+invariance \cite{cts}, the relative Picard sequence and its local degree
+calculation \cite{blr,lipman,bright}, and Hasse--Minkowski \cite{serre}.
+These are cited mathematical theorems. In particular, the passage from
+chart identities to birationality uses irreducibility, and the passage
+from node data to the Brauer group uses the descent argument in Section~5.
+
+\paragraph*{Multi-agent workflow and division of responsibilities.}
+The work was carried out by the author together with a cross-model team of
+AI agents under explicit role separation (no model served as sole reviewer
+of its own work):
+\begin{itemize}
+\item \textbf{Vladimir Mynka} (sole author): research problem, mathematical
+  direction (2020--2026), acceptance of results and full scientific
+  responsibility.
+\item \textbf{GPT-5.5 and GPT-5.6~Sol} (initial algebraic core, inventory
+  and $ABCDG$ analysis, May--July 2026): algebraic core and 23-orbit
+  5/9 structuring in the project repository, initial proof of the Brauer
+  quotient $\Br(X)/\Br(\Q)\cong\mathbb Z/2$ for $ABCDG$, the positive
+  outside witness, and the globally complete conic-bundle enumeration
+  algorithm.
+\item \textbf{GPT-6.2-Astra} (unified classification, drafting and Lean
+  audit, December 2026): unified $\Q$-arithmetic classification of all 23
+  orbits, both corrections to Auel--Singer's Table~1, Section~5 singular
+  Picard descent, explicit 22-chart extraction, manuscript drafting and two
+  full semantic audits of \texttt{MagicSquaresCert}.
+\item \textbf{Claude Opus~5.5} (formalization and adversarial review,
+  December 2026): pure Lean~4.36.0 formalization of all 243 theorems in
+  \texttt{MagicSquaresCert} with zero external dependencies and an
+  independent referee audit of the manuscript, including a direct
+  $H^1(G_{\Q},\operatorname{Pic})$ check.
+\item \textbf{Gemini} (orchestration, December 2026): program coordination,
+  cross-model task routing, specification checks and independent verification
+  of the Lean build and axiom inventory.
+\end{itemize}
+No claim relies on trust in any AI model: every computational and algebraic
+step is checked by the Lean~4.36.0 kernel from the embedded sources, and
+every geometric deduction is explicitly stated and referenced.
+
+\appendix
+\section{Formal verification statements in Lean~4}\label{app:lean}
+The PDF embeds the complete Lean source tree and Lake build files. Extract the attachments with their package-relative paths. From the package directory, with the toolchain pinned in
+\texttt{lean-toolchain}, run
+\begin{lstlisting}
+lake build
+grep -rnE '\b(sorry|native_decide|axiom)\b' MagicSquaresCert MagicSquaresCert.lean
+lake env lean MagicSquaresCert/AxiomCheck.lean
+\end{lstlisting}
+The middle command returns status 1 with no matches. The final command
+prints the axiom dependencies of all 243 theorems: each list is empty
+or contains only \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}. The build checks proof terms; the dependency
+inventory identifies which axioms those terms use.
+
+\subsection{Definitions and data}
+All declarations below belong to the namespace \texttt{MagicSquaresCert}.
+Cell and root indices start at zero; figure numbers start at one.
+The integer parameter \texttt{x} in \texttt{param} has the opposite sign
+to $x$ in Section~2. Integer projective identities give the rational
+statements by clearing denominators. In particular $\Delta$ in statement~3
+scales the cells of the reconstructed integer grid.
+
+The numerical data are in the companion directory \texttt{MagicSquaresCert/}.
+In \texttt{All23Orbits.lean}, \texttt{orbitTable} gives the marked cells
+and both rows of Section~2 row-for-row; \texttt{canonTable} gives their
+normalized configurations. In \texttt{SmoothAndNodes.lean},
+\texttt{nodeTable} is the node table of Section~5 with the two vertex
+indices, independent member and square factor.
+
+In \texttt{RationalMaps.lean},
+\texttt{ratMaps} holds the 22 explicit integer polynomial charts,
+including denominator witnesses. The following definitions specify how
+these data enter the propositions.
+
+\par\medskip\noindent\textbf{\texttt{Magic3.lean}}\par\nobreak
+\begin{lstlisting}
+structure Sq3 where
+  A : Int
+  B : Int
+  C : Int
+  D : Int
+  E : Int
+  F : Int
+  G : Int
+  H : Int
+  J : Int
+  deriving DecidableEq, Repr
+
+def IsMagic3With (q : Sq3) (S : Int) : Prop :=
+  q.A + q.B + q.C = S ∧ q.D + q.E + q.F = S ∧ q.G + q.H + q.J = S ∧
+  q.A + q.D + q.G = S ∧ q.B + q.E + q.H = S ∧ q.C + q.F + q.J = S ∧
+  q.A + q.E + q.J = S ∧ q.C + q.E + q.G = S
+
+def IsMagic3 (q : Sq3) : Prop := ∃ S, IsMagic3With q S
+
+def param (E x y : Int) : Sq3 :=
+  ⟨E - x, E + x - y, E + y, E + x + y, E, E - x - y, E - y, E - x + y, E + x⟩
+
+def Qyellow (b c d g : Int) : Int := b ^ 2 + c ^ 2 - d ^ 2 - g ^ 2
+
+def Qbrown (a b c _d g : Int) : Int := 2 * a ^ 2 + 2 * b ^ 2 - c ^ 2 - 3 * g ^ 2
+
+def HasABCDGSquares (q : Sq3) (a b c d g : Int) : Prop :=
+  q.A = a ^ 2 ∧ q.B = b ^ 2 ∧ q.C = c ^ 2 ∧ q.D = d ^ 2 ∧ q.G = g ^ 2
+
+def abcdgSquare (a b c d g : Int) : Sq3 :=
+  ⟨a ^ 2, b ^ 2, c ^ 2, d ^ 2, (c ^ 2 + g ^ 2) / 2,
+   c ^ 2 + g ^ 2 - d ^ 2, g ^ 2, c ^ 2 + g ^ 2 - b ^ 2, c ^ 2 + g ^ 2 - a ^ 2⟩
+\end{lstlisting}
+\par\medskip\noindent\textbf{\texttt{All23Orbits.lean}}\par\nobreak
+\begin{lstlisting}
+def cellOf (q : Sq3) : Nat → Int
+  | 0 => q.A | 1 => q.B | 2 => q.C | 3 => q.D | 4 => q.E
+  | 5 => q.F | 6 => q.G | 7 => q.H | 8 => q.J | _ => 0
+
+structure OrbitRow where
+  fig : Nat
+  cells : List Nat
+  a : List Int
+  b : List Int
+  deriving DecidableEq, Repr
+
+def linCells (q : Sq3) : List Int → List Nat → Int
+  | c :: v, k :: ks => c * cellOf q k + linCells q v ks
+  | _, _ => 0
+
+def d4Perms : List (List Nat) :=
+  [[0, 1, 2, 3, 4, 5, 6, 7, 8], [2, 1, 0, 5, 4, 3, 8, 7, 6], [2, 5, 8, 1, 4, 7, 0, 3, 6], [8, 5, 2, 7, 4, 1, 6, 3, 0], [8, 7, 6, 5, 4, 3, 2, 1, 0], [6, 7, 8, 3, 4, 5, 0, 1, 2], [6, 3, 0, 7, 4, 1, 8, 5, 2], [0, 3, 6, 1, 4, 7, 2, 5, 8]]
+
+def maskOf (cells : List Nat) : Nat := cells.foldl (fun acc k => acc ||| (1 <<< k)) 0
+
+def orbitReps : List Nat := orbitTable.map fun o => maskOf o.cells
+
+def popcount9 (m : Nat) : Nat := ((List.range 9).filter fun k => m.testBit k).length
+
+def applyPerm (p : List Nat) (m : Nat) : Nat :=
+  (List.range 9).foldl (fun acc k => if m.testBit k then acc ||| (1 <<< p.getD k 0) else acc) 0
+
+def dedupNat (l : List Nat) : List Nat :=
+  l.foldl (fun acc x => if acc.contains x then acc else acc ++ [x]) []
+
+def orbitOf (m : Nat) : List Nat := dedupNat (d4Perms.map fun p => applyPerm p m)
+
+def masks5 : List Nat := (List.range 512).filter fun m => popcount9 m == 5
+
+def penDiag (o : OrbitRow) (u v : Int) : List Int := List.zipWith (fun x y => u * x + v * y) o.a o.b
+
+def listProd (l : List Int) : Int := l.foldl (· * ·) 1
+
+def rankOf (l : List Int) : Nat := (l.filter fun x => x != 0).length
+
+def orbitRoots (o : OrbitRow) : List (Int × Int) := List.zipWith (fun x y => (y, -x)) o.a o.b
+
+def normPt (x y : Int) : Int × Int :=
+  if y = 0 then (1, 0) else
+    let g : Int := (Int.gcd x y : Nat)
+    let s : Int := if y < 0 then -1 else 1
+    (s * x / g, s * y / g)
+
+def dedupPt (l : List (Int × Int)) : List (Int × Int) :=
+  l.foldl (fun acc x => if acc.contains x then acc else acc ++ [x]) []
+
+def numDistinctRoots (o : OrbitRow) : Nat :=
+  (dedupPt ((orbitRoots o).map fun p => normPt p.1 p.2)).length
+
+def orbit22 : OrbitRow := ⟨22, [0, 2, 4, 6, 8], [0, 1, -2, 1, 0], [1, 0, -2, 0, 1]⟩
+
+def brI (p q : Int × Int) : Int := p.1 * q.2 - p.2 * q.1
+
+def imgPt (l m n p : Int × Int) : Int × Int :=
+  normPt (brI p l * brI m n) (brI p n * brI m l)
+
+def ptLe (p q : Int × Int) : Bool :=
+  if p.2 = 0 then true else if q.2 = 0 then false else decide (p.1 * q.2 ≤ q.1 * p.2)
+
+def insertPt (x : Int × Int) : List (Int × Int) → List (Int × Int)
+  | [] => [x]
+  | y :: ys => if ptLe x y then x :: y :: ys else y :: insertPt x ys
+
+def sortPt : List (Int × Int) → List (Int × Int)
+  | [] => []
+  | x :: xs => insertPt x (sortPt xs)
+
+def lexLt : List (Int × Int) → List (Int × Int) → Bool
+  | x :: xs, y :: ys => if x = y then lexLt xs ys else ptLe x y
+  | [], _ :: _ => true
+  | _, _ => false
+
+def triples (s : List (Int × Int)) : List ((Int × Int) × (Int × Int) × (Int × Int)) :=
+  s.flatMap fun l => s.flatMap fun m => s.flatMap fun n =>
+    if l = m ∨ l = n ∨ m = n then [] else [(l, m, n)]
+
+def canonList (pts : List (Int × Int)) : List (Int × Int) :=
+  let supp := dedupPt (pts.map fun p => normPt p.1 p.2)
+  (triples supp).foldl (fun best t =>
+      let cand := sortPt (pts.map (imgPt t.1 t.2.1 t.2.2))
+      if best.isEmpty || lexLt cand best then cand else best) []
+
+def sAS : List (Int × Int) := [(1, 0), (-3, 1), (-1, 1), (0, 1), (1, 1)]
+
+def s3 : List (Int × Int) := [(1, 0), (-8, 1), (-2, 1), (0, 1), (1, 1)]
+
+def asSmoothPts : List (Int × Int) := [(-2, 1), (-1, 1), (0, 1), (2, 1), (1, 0)]
+
+def asABCDGPts : List (Int × Int) := [(0, 1), (-1, 2), (1, 1), (-1, 3), (1, 0)]
+
+def ptsOf (l : List (Int × Int)) (i : Fin 5) : Int × Int := l.getD i.val (0, 0)
+
+def orbit1Roots : List (Int × Int) := orbitRoots ((orbitTable.getD 0 orbit22))
+
+def orbit2Roots : List (Int × Int) := orbitRoots ((orbitTable.getD 1 orbit22))
+
+def orbit3Roots : List (Int × Int) := orbitRoots ((orbitTable.getD 2 orbit22))
+
+def orbit8Roots : List (Int × Int) := orbitRoots ((orbitTable.getD 7 orbit22))
+
+def orbit9Roots : List (Int × Int) := orbitRoots ((orbitTable.getD 8 orbit22))
+
+def H4 (p0 p1 p2 p3 : Int × Int) : Int :=
+  let X := brI p0 p2 * brI p1 p3
+  let Y := brI p0 p3 * brI p1 p2
+  (X + Y) * (X - 2 * Y) * (2 * X - Y)
+
+def AllNonHarmonic (S : List (Int × Int)) : Prop :=
+  ∀ i0 i1 i2 i3 : Fin 5, i0 ≠ i1 → i0 ≠ i2 → i0 ≠ i3 → i1 ≠ i2 → i1 ≠ i3 → i2 ≠ i3 →
+    H4 (ptsOf S i0) (ptsOf S i1) (ptsOf S i2) (ptsOf S i3) ≠ 0
+
+section Field
+open Lean.Grind
+attribute [local instance] Ring.intCast
+
+variable {K : Type} [Field K]
+
+def castPt (p : Int × Int) : K × K := ((p.1 : K), (p.2 : K))
+
+def matAppK (M : K × K × K × K) (p : K × K) : K × K :=
+  (M.1 * p.1 + M.2.1 * p.2, M.2.2.1 * p.1 + M.2.2.2 * p.2)
+
+def scaleK (n : K) (p : K × K) : K × K := (n * p.1, n * p.2)
+
+variable (K) in
+def ProjEquivK (S T : List (Int × Int)) : Prop :=
+  ∃ M : K × K × K × K, M.1 * M.2.2.2 - M.2.1 * M.2.2.1 ≠ 0 ∧
+    ∃ τ : Fin 5 → Fin 5, (∀ i j, τ i = τ j → i = j) ∧
+      ∀ j, ∃ n c : K, n ≠ 0 ∧ c ≠ 0 ∧
+        scaleK n (matAppK M (castPt (ptsOf S (τ j)))) = scaleK c (castPt (ptsOf T j))
+
+end Field
+\end{lstlisting}
+\par\medskip\noindent\textbf{\texttt{RationalMaps.lean}}\par\nobreak
+\begin{lstlisting}
+def lin5 : List Int → List Int → Int
+  | [v0, v1, v2, v3, v4], [z0, z1, z2, z3, z4] => v0 * z0 + v1 * z1 + v2 * z2 + v3 * z3 + v4 * z4
+  | _, _ => 0
+
+def quad5 : List Int → List Int → Int
+  | [v0, v1, v2, v3, v4], [z0, z1, z2, z3, z4] =>
+    v0 * z0 ^ 2 + v1 * z1 ^ 2 + v2 * z2 ^ 2 + v3 * z3 ^ 2 + v4 * z4 ^ 2
+  | _, _ => 0
+
+def sqB (n : Int) : Bool := (List.range (n.toNat + 1)).any fun k => (k : Int) * k == n
+
+def eligible (m : List Int) : Bool :=
+  rankOf m == 3 || (rankOf m == 4 && sqB (listProd (m.filter fun x => x != 0)))
+
+structure RatMap where
+  fig : Nat
+  a : List Int
+  b : List Int
+  u1 : Int
+  v1 : Int
+  L1 : List Int
+  H1 : List Int
+  K1 : List Int
+  N1 : List Int
+  c1 : Int
+  u2 : Int
+  v2 : Int
+  L2 : List Int
+  H2 : List Int
+  K2 : List Int
+  N2 : List Int
+  c2 : Int
+  phi : Int → Int → List Int
+  t0 : Int
+  h0 : Int
+
+def RatMapCert (r : RatMap) : Prop :=
+  -- data agrees with the orbit table and the members are distinct eligible members
+  (orbitTable.getD (r.fig - 1) orbit22).a = r.a ∧ (orbitTable.getD (r.fig - 1) orbit22).b = r.b ∧
+  (orbitTable.getD (r.fig - 1) orbit22).fig = r.fig ∧
+  r.L1 = List.zipWith (fun x y => r.u1 * x + r.v1 * y) r.a r.b ∧
+  r.L2 = List.zipWith (fun x y => r.u2 * x + r.v2 * y) r.a r.b ∧
+  r.u1 * r.v2 - r.u2 * r.v1 ≠ 0 ∧ eligible r.L1 = true ∧ eligible r.L2 = true ∧
+  0 < r.c1 ∧ 0 < r.c2 ∧
+  -- tangent-plane factorizations  c·q = H·K + L·N
+  (∀ z0 z1 z2 z3 z4 : Int, r.c1 * quad5 r.L1 [z0, z1, z2, z3, z4] =
+      lin5 r.H1 [z0, z1, z2, z3, z4] * lin5 r.K1 [z0, z1, z2, z3, z4] +
+      lin5 r.L1 [z0, z1, z2, z3, z4] * lin5 r.N1 [z0, z1, z2, z3, z4]) ∧
+  (∀ z0 z1 z2 z3 z4 : Int, r.c2 * quad5 r.L2 [z0, z1, z2, z3, z4] =
+      lin5 r.H2 [z0, z1, z2, z3, z4] * lin5 r.K2 [z0, z1, z2, z3, z4] +
+      lin5 r.L2 [z0, z1, z2, z3, z4] * lin5 r.N2 [z0, z1, z2, z3, z4]) ∧
+  -- the image lies on the surface
+  (∀ t h : Int, quad5 r.a (r.phi t h) = 0 ∧ quad5 r.b (r.phi t h) = 0) ∧
+  -- φ(t,h) lies on both planes; the inverse ψ = (H₁/L₁, H₂/L₂) recovers (t,h)
+  (∀ t h : Int, lin5 r.H1 (r.phi t h) = t * lin5 r.L1 (r.phi t h) ∧
+      lin5 r.N1 (r.phi t h) + t * lin5 r.K1 (r.phi t h) = 0 ∧
+      lin5 r.H2 (r.phi t h) = h * lin5 r.L2 (r.phi t h) ∧
+      lin5 r.N2 (r.phi t h) + h * lin5 r.K2 (r.phi t h) = 0) ∧
+  -- generic non-degeneracy of the inverse denominators
+  lin5 r.L1 (r.phi r.t0 r.h0) ≠ 0 ∧ lin5 r.L2 (r.phi r.t0 r.h0) ≠ 0
+\end{lstlisting}
+\par\medskip\noindent\textbf{\texttt{OrbitExtension.lean}}\par\nobreak
+\begin{lstlisting}
+def extDelta : List Int := [-3, -3, -3, -3, -3, -3, -3, -3, -3, -4, -4, -4, -4, -1, -1, -1, -1, -1, -1, 2, 2, 1, -2]
+
+def cellsOf (q : Sq3) (ks : List Nat) : List Int := ks.map (cellOf q)
+
+def ExtCert (o : OrbitRow) (Δ : Int) : Prop :=
+  Δ ≠ 0 ∧
+  (∀ w0 w1 w2 w3 w4 : Int,
+    (lin5 o.a [w0, w1, w2, w3, w4] = 0 ∧ lin5 o.b [w0, w1, w2, w3, w4] = 0) ↔
+      ∃ q : Sq3, IsMagic3 q ∧ cellsOf q o.cells = [Δ * w0, Δ * w1, Δ * w2, Δ * w3, Δ * w4]) ∧
+  (∀ q q' : Sq3, IsMagic3 q → IsMagic3 q' → cellsOf q o.cells = cellsOf q' o.cells → q = q')
+\end{lstlisting}
+\par\medskip\noindent\textbf{\texttt{SmoothAndNodes.lean}}\par\nobreak
+\begin{lstlisting}
+def IsRatSquare (n : Int) : Prop := ∃ l m : Int, l ≠ 0 ∧ l * l * n = m * m
+
+def memberAt (o : OrbitRow) (i : Nat) : List Int := penDiag o (o.b.getD i 0) (-(o.a.getD i 0))
+
+def smoothDiscTable : List (Nat × List Int × List Int) :=
+  [(1, [1, 1, -2, -3, 6], [18, 9, 18, 9, 18]),
+   (2, [1, 1, 1, 6, 6], [72, 18, 72, 18, 18]),
+   (3, [1, 3, 6, 3, 6], [36, 18, 18, 18, 18]),
+   (8, [1, 1, 1, 3, 3], [36, 18, 18, 18, 18]),
+   (9, [1, 1, 1, 3, 3], [18, 36, 18, 18, 18])]
+
+def EqualNonsquarePair (d : List Int) (i j : Nat) : Prop :=
+  i < j ∧ j < 5 ∧ ¬ IsRatSquare (d.getD i 0) ∧ ¬ IsRatSquare (d.getD j 0) ∧
+    IsRatSquare (d.getD i 0 * d.getD j 0)
+
+def ProducesNonconstantBrauer (d : List Int) (i j : Nat) : Prop :=
+  EqualNonsquarePair d i j ∧ ∃ k, k < 5 ∧ k ≠ i ∧ k ≠ j ∧ ¬ IsRatSquare (d.getD k 0)
+
+def TripleSameClass (d : List Int) : Prop :=
+  ∃ i j k, i < j ∧ j < k ∧ k < 5 ∧ ¬ IsRatSquare (d.getD i 0) ∧
+    IsRatSquare (d.getD i 0 * d.getD j 0) ∧ IsRatSquare (d.getD i 0 * d.getD k 0)
+
+def jPair (p0 p1 p2 p3 : Int × Int) : Int × Int :=
+  let X := brI p0 p2 * brI p1 p3
+  let Y := brI p0 p3 * brI p1 p2
+  normPt (256 * (X * X - X * Y + Y * Y) ^ 3) (X * X * Y * Y * (X - Y) * (X - Y))
+
+def jValues (pts : List (Int × Int)) : List (Int × Int) :=
+  match pts with
+  | [p0, p1, p2, p3, p4] =>
+    sortPt [jPair p1 p2 p3 p4, jPair p0 p2 p3 p4, jPair p0 p1 p3 p4, jPair p0 p1 p2 p4,
+      jPair p0 p1 p2 p3]
+  | _ => []
+
+structure NodeCert where
+  fig : Nat
+  u : Int
+  v : Int
+  i : Nat
+  j : Nat
+  useA : Bool
+  cls : Int
+  k : Int
+  deriving DecidableEq, Repr
+
+def NodeCert.w (n : NodeCert) : List Int :=
+  if n.useA then (orbitTable.getD (n.fig - 1) orbit22).a else (orbitTable.getD (n.fig - 1) orbit22).b
+
+def nodeN (i j : Nat) : List Int := (List.range 5).map fun k => if k = i ∨ k = j then 1 else 0
+
+def nodeN' (i j : Nat) : List Int := (List.range 5).map fun k => if k = i then -1 else if k = j then 1 else 0
+
+def nodeV (i j : Nat) : List Int := (List.range 5).map fun k => if k = i ∨ k = j then 0 else 1
+
+def lineNV (i j : Nat) (s t : Int) : List Int := (List.range 5).map fun k => if k = i ∨ k = j then s else t
+
+def indep3 (x y z : List Int) : Bool :=
+  (List.range 5).any fun p => (List.range 5).any fun q => (List.range 5).any fun r =>
+    x.getD p 0 * (y.getD q 0 * z.getD r 0 - y.getD r 0 * z.getD q 0)
+      - x.getD q 0 * (y.getD p 0 * z.getD r 0 - y.getD r 0 * z.getD p 0)
+      + x.getD r 0 * (y.getD p 0 * z.getD q 0 - y.getD q 0 * z.getD p 0) != 0
+
+def SplitCert (o : OrbitRow) (w : List Int) (i j : Nat) : Prop :=
+  w.getD i 0 + w.getD j 0 = 0 ∧
+  quad5 o.a (nodeN i j) = 0 ∧ quad5 o.b (nodeN i j) = 0 ∧
+  quad5 o.a (nodeN' i j) = 0 ∧ quad5 o.b (nodeN' i j) = 0 ∧
+  quad5 o.a (nodeV i j) = 0 ∧ quad5 o.b (nodeV i j) = 0 ∧
+  lineNV i j 1 0 = nodeN i j ∧ lineNV i j 0 1 = nodeV i j ∧ lineNV i j 1 1 = [1, 1, 1, 1, 1] ∧
+  (∀ s t : Int, quad5 o.a (lineNV i j s t) = 0 ∧ quad5 o.b (lineNV i j s t) = 0) ∧
+  indep3 (nodeN i j) (nodeV i j) (nodeN' i j) = true
+
+def verR (m n : Int) : Int := -m ^ 2 + 2 * m * n + n ^ 2
+
+def verS (m n : Int) : Int := m ^ 2 + n ^ 2
+
+def verU (m n : Int) : Int := m ^ 2 + 2 * m * n - n ^ 2
+\end{lstlisting}
+\par\medskip\noindent\textbf{\texttt{PencilAndObstruction.lean}}\par\nobreak
+\begin{lstlisting}
+def Qpen (p q a b c d g : Int) : Int :=
+  2 * p * a ^ 2 + (2 * p + q) * b ^ 2 + (q - p) * c ^ 2 + (-q) * d ^ 2 + (-3 * p - q) * g ^ 2
+
+def penCoeffs (p q : Int) : List Int := [2 * p, 2 * p + q, q - p, -q, -3 * p - q]
+
+def pencilDet (p q : Int) : Int := (2 * p) * (2 * p + q) * (q - p) * (-q) * (-3 * p - q)
+
+def singularRoots : List (Int × Int) := [(0, 1), (-1, 2), (1, 1), (-1, 3), (1, 0)]
+
+def rank4Disc (p q : Int) : Int := ((penCoeffs p q).filter (· ≠ 0)).foldl (· * ·) 1
+
+def discClassTable : List ((Int × Int) × Int × Int) :=
+  [((0, 1), 1, 1), ((-1, 2), 3, 2), ((1, 1), 6, 2), ((-1, 3), 6, 2), ((1, 0), 3, 2)]
+
+def hgYellow (_a b c d g : Int) : List Int := [0, b, c, -d, -g]
+
+def hgBrown (a b c _d g : Int) : List Int := [2 * a, 2 * b, -c, 0, -3 * g]
+
+def jacMinor (a b c d g : Int) (i j : Nat) : Int :=
+  (hgYellow a b c d g).getD i 0 * (hgBrown a b c d g).getD j 0
+    - (hgYellow a b c d g).getD j 0 * (hgBrown a b c d g).getD i 0
+
+def penTangent (p q a b c d g : Int) : Int :=
+  2 * p * a + (2 * p + q) * b + (q - p) * c + (-q) * d + (-3 * p - q) * g
+\end{lstlisting}
+\par\medskip\noindent\textbf{\texttt{ConicBundle.lean}}\par\nobreak
+\begin{lstlisting}
+def detM (b c d g : Int) : Int := (b + d) * (d - b) - (c + g) * (c - g)
+
+def fb (r s P Q : Int) : Int := r * P - s * Q
+
+def fc (r s P Q : Int) : Int := s * P + r * Q
+
+def fd (r s P Q : Int) : Int := r * P + s * Q
+
+def fg (r s P Q : Int) : Int := r * Q - s * P
+
+def alpha (r s : Int) : Int := 2 * s ^ 2 - r ^ 2
+
+def beta (r s : Int) : Int := 2 * r ^ 2 - s ^ 2
+
+def Fq (α β x y z : Int) : Int := x ^ 2 - α * y ^ 2 - β * z ^ 2
+
+def Bq (α β x1 y1 z1 x2 y2 z2 : Int) : Int := x1 * x2 - α * y1 * y2 - β * z1 * z2
+
+def proj (α β o1 o2 o3 u1 u2 u3 : Int) : Int × Int × Int :=
+  (-(Fq α β u1 u2 u3) * o1 + 2 * Bq α β o1 o2 o3 u1 u2 u3 * u1,
+   -(Fq α β u1 u2 u3) * o2 + 2 * Bq α β o1 o2 o3 u1 u2 u3 * u2,
+   -(Fq α β u1 u2 u3) * o3 + 2 * Bq α β o1 o2 o3 u1 u2 u3 * u3)
+
+def lin (w1 w2 w3 v1 v2 v3 : Int) : Int := w1 * v1 + w2 * v2 + w3 * v3
+
+def inv1 (b c d g : Int) : Int := 2 * (c - g) ^ 2 - (b + d) ^ 2
+\end{lstlisting}
+\par\medskip\noindent\textbf{\texttt{WitnessAndCurve.lean}}\par\nobreak
+\begin{lstlisting}
+def curveP (k : Int) : Int := k ^ 2 - 2
+
+def curveQ (k : Int) : Int := k ^ 2 - 10 * k + 2
+
+def curveA (k : Int) : Int := -5 * k ^ 2 + 4 * k - 10
+
+def curveB (k : Int) : Int := -k ^ 2 + 40 * k - 14
+
+def curveC (k : Int) : Int := 7 * k ^ 2 - 30 * k - 2
+
+def curveD (k : Int) : Int := 7 * k ^ 2 - 40 * k + 2
+
+def curveG (k : Int) : Int := -k ^ 2 - 30 * k + 14
+
+def wa : Int := -24805
+
+def wb : Int := -3007
+
+def wc : Int := 33499
+
+def wd : Int := 33001
+
+def wg : Int := -6493
+
+def witnessSq : Sq3 :=
+  ⟨615288025, 9042049, 1122183001, 1089066001, 582171025,
+   75276049, 42159049, 1155300001, 549054025⟩
+
+def Sq3.entries (q : Sq3) : List Int := [q.A, q.B, q.C, q.D, q.E, q.F, q.G, q.H, q.J]
+
+def sgn : Bool → Int
+  | true => 1
+  | false => -1
+\end{lstlisting}
+\subsection{The twelve headline declarations}
+These are the theorem headers in \texttt{MainTheorems.lean}, in source
+order. Each listing ends with its full type; proof assignments and
+proof terms are omitted. Long lines wrap for display.
+\par\medskip\noindent\textbf{1. Magic grids}\par\nobreak
+\begin{lstlisting}
+theorem magic3_characterization (q : Sq3) :
+    (IsMagic3 q ↔ ∃ E x y, q = param E x y) ∧ ∀ S, IsMagic3With q S → S = 3 * q.E
+\end{lstlisting}
+\par\medskip\noindent\textbf{2. The dihedral partition}\par\nobreak
+\begin{lstlisting}
+theorem burnside_23_orbits_126 :
+    orbitTable.length = 23 ∧ masks5.length = 126 ∧
+    (∀ m ∈ masks5, (orbitReps.filter fun r => (orbitOf r).contains m).length = 1) ∧
+    (orbitReps.map fun r => (orbitOf r).length).foldl (· + ·) 0 = 126
+\end{lstlisting}
+\par\medskip\noindent\textbf{3. Unique extension}\par\nobreak
+\begin{lstlisting}
+theorem all_23_orbits_unique_magic_extension :
+    ∀ k, k < 23 →
+      let o := orbitTable.getD k orbit22
+      let Δ := extDelta.getD k 0
+      Δ ≠ 0 ∧
+      (∀ q : Sq3, IsMagic3 q → linCells q o.a o.cells = 0 ∧ linCells q o.b o.cells = 0) ∧
+      (∀ z0 z1 z2 z3 z4 : Int,
+        (quad5 o.a [z0, z1, z2, z3, z4] = 0 ∧ quad5 o.b [z0, z1, z2, z3, z4] = 0) ↔
+          ∃ q : Sq3, IsMagic3 q ∧
+            cellsOf q o.cells = [Δ * z0 ^ 2, Δ * z1 ^ 2, Δ * z2 ^ 2, Δ * z3 ^ 2, Δ * z4 ^ 2]) ∧
+      (∀ q q' : Sq3, IsMagic3 q → IsMagic3 q' → cellsOf q o.cells = cellsOf q' o.cells → q = q')
+\end{lstlisting}
+\par\medskip\noindent\textbf{4. The four corners and center}\par\nobreak
+\begin{lstlisting}
+theorem erratum1_orbit22_four_nodes :
+    orbitTable.getD 21 orbit22 = orbit22 ∧
+    (orbitTable.getD 18 orbit22).a = orbit22.a ∧ (orbitTable.getD 18 orbit22).b = orbit22.b ∧
+    (orbitTable.getD 22 orbit22).a = orbit22.a ∧ (orbitTable.getD 22 orbit22).b = orbit22.b ∧
+    (∀ u v : Int, penDiag orbit22 u v = [v, u, -2 * (u + v), u, v] ∧
+      listProd (penDiag orbit22 u v) = -2 * u ^ 2 * v ^ 2 * (u + v)) ∧
+    (∀ t : Int, t ≠ 0 → rankOf (penDiag orbit22 0 t) = 3 ∧ rankOf (penDiag orbit22 t 0) = 3 ∧
+      rankOf (penDiag orbit22 t (-t)) = 4) ∧
+    (nodeTable.filter fun n => n.fig == 22).map NodeCert.cls = [-1, -1] ∧
+    ((orbitTable.zip (orbitReps.map fun r => (orbitOf r).length)).filter
+        (fun p => numDistinctRoots p.1 == 5)).foldl (fun s p => s + p.2) 0 = 28 ∧
+    ((orbitTable.zip (orbitReps.map fun r => (orbitOf r).length)).filter
+        (fun p => numDistinctRoots p.1 == 4)).foldl (fun s p => s + p.2) 0 = 76 ∧
+    ((orbitTable.zip (orbitReps.map fun r => (orbitOf r).length)).filter
+        (fun p => numDistinctRoots p.1 == 3)).foldl (fun s p => s + p.2) 0 = 22 ∧
+    28 * 16 + 76 * 8 + 22 * 4 = 1144
+\end{lstlisting}
+\par\medskip\noindent\textbf{5. Distinguishing the smooth configurations}\par\nobreak
+\begin{lstlisting}
+theorem erratum2_orbit3_distinct_over_char0_field (K : Type) [Lean.Grind.Field K]
+    [Lean.Grind.IsCharP K 0] :
+    ¬ ProjEquivK K orbit3Roots orbit1Roots ∧ ¬ ProjEquivK K orbit3Roots orbit2Roots ∧
+    ¬ ProjEquivK K orbit3Roots orbit8Roots ∧ ¬ ProjEquivK K orbit3Roots orbit9Roots ∧
+    ¬ ProjEquivK K asABCDGPts asSmoothPts ∧ ¬ ProjEquivK K s3 sAS ∧
+    ProjEquivK K orbit3Roots s3 ∧ ProjEquivK K orbit1Roots sAS ∧ ProjEquivK K asSmoothPts sAS ∧
+    orbitTable.map (fun o => canonList (orbitRoots o)) = canonTable ∧
+    (canonTable.foldl (fun acc x => if acc.contains x then acc else acc ++ [x]) []).length = 6
+\end{lstlisting}
+\par\medskip\noindent\textbf{6. The rational charts}\par\nobreak
+\begin{lstlisting}
+theorem all_22_rational_orbits_birational :
+    ratMaps.map RatMap.fig =
+      [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23] ∧
+    ∀ r ∈ ratMaps, RatMapCert r
+\end{lstlisting}
+\par\medskip\noindent\textbf{7. Smooth discriminants and Brauer inputs}\par\nobreak
+\begin{lstlisting}
+theorem five_smooth_discriminants_and_vav :
+    smoothDiscTable.map (fun e => e.2.1) =
+      [[1, 1, -2, -3, 6], [1, 1, 1, 6, 6], [1, 3, 6, 3, 6], [1, 1, 1, 3, 3], [1, 1, 1, 3, 3]] ∧
+    (∀ e ∈ smoothDiscTable,
+      numDistinctRoots (orbitTable.getD (e.1 - 1) orbit22) = 5 ∧
+      ∀ i, i < 5 → rankOf (memberAt (orbitTable.getD (e.1 - 1) orbit22) i) = 4 ∧
+        listProd ((memberAt (orbitTable.getD (e.1 - 1) orbit22) i).filter fun x => x != 0)
+          = e.2.1.getD i 0 * e.2.2.getD i 0 ^ 2 ∧ e.2.2.getD i 0 ≠ 0) ∧
+    (∀ e ∈ smoothDiscTable, ¬ TripleSameClass e.2.1 ∧
+      (∀ i j, EqualNonsquarePair e.2.1 i j ↔
+        ((e.1 = 2 ∨ e.1 = 8 ∨ e.1 = 9) ∧ i = 3 ∧ j = 4) ∨
+        (e.1 = 3 ∧ ((i = 1 ∧ j = 3) ∨ (i = 2 ∧ j = 4)))) ∧
+      (∀ i j, ProducesNonconstantBrauer e.2.1 i j ↔
+        (e.1 = 3 ∧ ((i = 1 ∧ j = 3) ∨ (i = 2 ∧ j = 4))))) ∧
+    [1, 2, 3, 8, 9].map (fun f => jValues (orbitRoots (orbitTable.getD (f - 1) orbit22))) =
+      [[(1728, 1), (1728, 1), (21952, 9), (21952, 9), (35152, 9)],
+       [(1728, 1), (1728, 1), (21952, 9), (21952, 9), (35152, 9)],
+       [(21952, 9), (21952, 9), (35152, 9), (35152, 9), (1556068, 81)],
+       [(1728, 1), (1728, 1), (21952, 9), (21952, 9), (35152, 9)],
+       [(1728, 1), (1728, 1), (21952, 9), (21952, 9), (35152, 9)]]
+\end{lstlisting}
+\par\medskip\noindent\textbf{8. Coverage and split-node lines}\par\nobreak
+\begin{lstlisting}
+theorem eighteen_singular_nodes_and_split_lines :
+    (orbitTable.filterMap fun o =>
+      let cs := (nodeTable.filter fun n => n.fig == o.fig).map NodeCert.cls
+      if cs.isEmpty then none else some (o.fig, cs)) =
+      [(4, [2]), (5, [2]), (6, [-1]), (7, [-1]), (10, [-2]), (11, [2, -1]), (12, [1]), (13, [1]),
+       (14, [1]), (15, [2, 2]), (16, [1]), (17, [1]), (18, [1]), (19, [-1, -1]), (20, [2, 2]),
+       (21, [1]), (22, [-1, -1]), (23, [-1, -1])] ∧
+    (∀ o ∈ orbitTable, ∀ p ∈ orbitRoots o, rankOf (penDiag o p.1 p.2) = 3 →
+      ∃ n ∈ nodeTable, n.fig = o.fig ∧ normPt n.u n.v = normPt p.1 p.2) ∧
+    (∀ n ∈ nodeTable,
+      rankOf (penDiag (orbitTable.getD (n.fig - 1) orbit22) n.u n.v) = 3 ∧
+      (penDiag (orbitTable.getD (n.fig - 1) orbit22) n.u n.v).getD n.i 0 = 0 ∧
+      (penDiag (orbitTable.getD (n.fig - 1) orbit22) n.u n.v).getD n.j 0 = 0 ∧
+      n.i < n.j ∧ n.j < 5 ∧ n.w.getD n.i 0 ≠ 0 ∧ n.w.getD n.j 0 ≠ 0 ∧
+      -(n.w.getD n.i 0 * n.w.getD n.j 0) = n.cls * n.k ^ 2 ∧ n.k ≠ 0) ∧
+    ¬ IsRatSquare (-1) ∧ ¬ IsRatSquare 2 ∧ ¬ IsRatSquare (-2) ∧
+    (∀ f ∈ [11, 15, 19, 20, 22, 23], ∀ n ∈ nodeTable, ∀ n' ∈ nodeTable, n.fig = f → n'.fig = f →
+      n ≠ n' → n.i ≠ n'.i ∧ n.i ≠ n'.j ∧ n.j ≠ n'.i ∧ n.j ≠ n'.j) ∧
+    (∀ n ∈ nodeTable, n.cls = 1 → SplitCert (orbitTable.getD (n.fig - 1) orbit22) n.w n.i n.j)
+\end{lstlisting}
+\par\medskip\noindent\textbf{9. The exceptional pencil}\par\nobreak
+\begin{lstlisting}
+theorem abcdg_pencil_and_brauer_inputs :
+    (∀ p q : Int, pencilDet p q = 0 ↔ p = 0 ∨ q = 0 ∨ 2 * p + q = 0 ∨ p = q ∨ 3 * p + q = 0) ∧
+    (∀ x ∈ singularRoots, ((penCoeffs x.1 x.2).filter (· ≠ 0)).length = 4) ∧
+    discClassTable.map Prod.fst = singularRoots ∧
+    discClassTable.map (fun e => e.2.1) = [1, 3, 6, 6, 3] ∧
+    (∀ e ∈ discClassTable, rank4Disc e.1.1 e.1.2 = e.2.1 * e.2.2 ^ 2 ∧ e.2.2 ≠ 0) ∧
+    ¬ IsRatSquare 3 ∧ ¬ IsRatSquare 6 ∧ ¬ IsRatSquare 18 ∧
+    Qyellow 1 1 1 1 = 0 ∧ Qbrown 1 1 1 1 1 = 0 ∧ jacMinor 1 1 1 1 1 0 1 ≠ 0 ∧
+    (∀ a b c d g : Int,
+      penTangent (-1) 2 a b c d g = -2 * a + 3 * c - 2 * d + g ∧
+      penTangent 1 0 a b c d g = 2 * a + 2 * b - c - 3 * g ∧
+      penTangent 1 1 a b c d g = 2 * a + 3 * b - d - 4 * g ∧
+      penTangent (-1) 3 a b c d g = -2 * a + b + 4 * c - 3 * d)
+\end{lstlisting}
+\par\medskip\noindent\textbf{10. Conic recovery and transverse projection}\par\nobreak
+\begin{lstlisting}
+theorem abcdg_global_conic_bundle_recovery :
+    (∀ b c d g : Int, detM b c d g = - Qyellow b c d g) ∧
+    (∀ a b c d g : Int, b + d = 0 → c + g = 0 → c - g = 0 → d - b = 0 → Qbrown a b c d g = 0 →
+      a = 0 ∧ b = 0 ∧ c = 0 ∧ d = 0 ∧ g = 0) ∧
+    (∀ r s : Int, r ≠ 0 ∨ s ≠ 0 → alpha r s * beta r s ≠ 0) ∧
+    (∀ a b c d g : Int, Qyellow b c d g = 0 → Qbrown a b c d g = 0 →
+      (a ≠ 0 ∨ b ≠ 0 ∨ c ≠ 0 ∨ d ≠ 0 ∨ g ≠ 0) →
+      ∃ r s A' P' Q' l : Int, l ≠ 0 ∧ (r ≠ 0 ∨ s ≠ 0) ∧ (P' ≠ 0 ∨ Q' ≠ 0) ∧
+        fb r s P' Q' = l * b ∧ fc r s P' Q' = l * c ∧ fd r s P' Q' = l * d ∧
+        fg r s P' Q' = l * g ∧ A' = l * a ∧ A' ^ 2 = alpha r s * P' ^ 2 + beta r s * Q' ^ 2) ∧
+    (∀ α β w1 w2 w3 o1 o2 o3 x1 x2 x3 : Int,
+      Fq α β o1 o2 o3 = 0 → Fq α β x1 x2 x3 = 0 →
+      let k := lin w1 w2 w3 o1 o2 o3
+      let lx := lin w1 w2 w3 x1 x2 x3
+      proj α β o1 o2 o3 (k * x1 - lx * o1) (k * x2 - lx * o2) (k * x3 - lx * o3) =
+        (2 * k ^ 2 * Bq α β o1 o2 o3 x1 x2 x3 * x1,
+         2 * k ^ 2 * Bq α β o1 o2 o3 x1 x2 x3 * x2,
+         2 * k ^ 2 * Bq α β o1 o2 o3 x1 x2 x3 * x3)) ∧
+    (∀ α β w1 w2 w3 o1 o2 o3 x1 x2 x3 : Int, α ≠ 0 → β ≠ 0 → lin w1 w2 w3 o1 o2 o3 ≠ 0 →
+      Fq α β o1 o2 o3 = 0 → Fq α β x1 x2 x3 = 0 → (x1 ≠ 0 ∨ x2 ≠ 0 ∨ x3 ≠ 0) →
+      ∃ u1 u2 u3 : Int, (u1 ≠ 0 ∨ u2 ≠ 0 ∨ u3 ≠ 0) ∧ lin w1 w2 w3 u1 u2 u3 = 0 ∧
+        ∃ s t : Int, s ≠ 0 ∧ t ≠ 0 ∧ s * (proj α β o1 o2 o3 u1 u2 u3).1 = t * x1 ∧
+          s * (proj α β o1 o2 o3 u1 u2 u3).2.1 = t * x2 ∧
+          s * (proj α β o1 o2 o3 u1 u2 u3).2.2 = t * x3)
+\end{lstlisting}
+\par\medskip\noindent\textbf{11. Residue and Veronese layer}\par\nobreak
+\begin{lstlisting}
+theorem abcdg_residue_obstruction_and_veronese_layer :
+    (¬ ∃ x y d : Int, d ≠ 0 ∧ 3 * (x ^ 2 + 2 * y ^ 2) = 2 * d ^ 2 ∧ 2 * x * y = 0) ∧
+    (∀ m n : Int, 2 * verS m n ^ 2 - verR m n ^ 2 = verU m n ^ 2) ∧
+    (∀ m n : Int, (m ≠ 0 ∨ n ≠ 0) →
+      verU m n ≠ 0 ∧ verS m n ≠ 0 ∧ 2 * verR m n ^ 2 - verS m n ^ 2 ≠ 0) ∧
+    (∀ u κ μ ν : Int,
+      (u * (κ * μ ^ 2 + ν ^ 2)) ^ 2 = u ^ 2 * (κ * μ ^ 2 - ν ^ 2) ^ 2 + κ * (2 * u * μ * ν) ^ 2)
+\end{lstlisting}
+\par\medskip\noindent\textbf{12. The positive witness}\par\nobreak
+\begin{lstlisting}
+theorem abcdg_outside_curve_and_positive_witness :
+    (∀ k : Int, Qyellow (curveB k) (curveC k) (curveD k) (curveG k) = 0 ∧
+      Qbrown (curveA k) (curveB k) (curveC k) (curveD k) (curveG k) = 0 ∧
+      curveA k ^ 2 = 23 * curveP k ^ 2 + 2 * curveQ k ^ 2) ∧
+    (curveA 100 = 2 * wa ∧ curveB 100 = 2 * wb ∧ curveC 100 = 2 * wc ∧
+      curveD 100 = 2 * wd ∧ curveG 100 = 2 * wg) ∧
+    abcdgSquare wa wb wc wd wg = witnessSq ∧ IsMagic3With witnessSq 1746513075 ∧
+    (∀ x ∈ witnessSq.entries, 0 < x) ∧ witnessSq.entries.Nodup ∧
+    HasABCDGSquares witnessSq wa wb wc wd wg ∧
+    (¬ ∃ m : Int, m ^ 2 = witnessSq.E) ∧ (¬ ∃ m : Int, m ^ 2 = witnessSq.F) ∧
+    (¬ ∃ m : Int, m ^ 2 = witnessSq.H) ∧ (¬ ∃ m : Int, m ^ 2 = witnessSq.J) ∧
+    (162072008 = 2 * 9002 ^ 2 ∧ 2299080092 = 23 * 9998 ^ 2 ∧
+      559008036 = (47 * 330383) * 6 ^ 2 ∧ 1902144064 = (73 * 407137) * 8 ^ 2) ∧
+    (∀ p ∈ [2, 23, 47, 73, 330383, 407137],
+      2 ≤ p ∧ ∀ d : Nat, 2 ≤ d → d * d ≤ p → p % d ≠ 0) ∧
+    ¬ ∃ (sb sc sd sg : Bool) (r s u P Q μ l : Int), l ≠ 0 ∧ 2 * s ^ 2 - r ^ 2 = u ^ 2 ∧
+      μ * fb r s P Q = l * (sgn sb * wb) ∧ μ * fc r s P Q = l * (sgn sc * wc) ∧
+      μ * fd r s P Q = l * (sgn sd * wd) ∧ μ * fg r s P Q = l * (sgn sg * wg)
+\end{lstlisting}
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+\end{document}

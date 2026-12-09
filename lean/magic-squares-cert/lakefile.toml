@@ -1,0 +1,6 @@
+name = "MagicSquaresCert"
+version = "0.1.0"
+defaultTargets = ["MagicSquaresCert"]
+
+[[lean_lib]]
+name = "MagicSquaresCert"

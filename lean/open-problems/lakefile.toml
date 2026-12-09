@@ -1,0 +1,6 @@
+name = "open-problems"
+version = "0.1.0"
+defaultTargets = ["OpenProblems"]
+
+[[lean_lib]]
+name = "OpenProblems"

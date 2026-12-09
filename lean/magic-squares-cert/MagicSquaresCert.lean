@@ -1,0 +1,10 @@
+import MagicSquaresCert.Arith
+import MagicSquaresCert.Magic3
+import MagicSquaresCert.ConicBundle
+import MagicSquaresCert.WitnessAndCurve
+import MagicSquaresCert.PencilAndObstruction
+import MagicSquaresCert.All23Orbits
+import MagicSquaresCert.RationalMaps
+import MagicSquaresCert.OrbitExtension
+import MagicSquaresCert.SmoothAndNodes
+import MagicSquaresCert.MainTheorems
