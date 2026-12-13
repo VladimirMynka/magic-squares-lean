@@ -1,0 +1,6 @@
+{"version": "1.3.0",
+ "packagesDir": ".lake/packages",
+ "packages": [],
+ "name": "«six-of-nine-cert»",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}

@@ -1,0 +1,1909 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,booktabs,longtable}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,listings,accsupp,embedfile}
+\newcommand{\leansymbol}[2]{\BeginAccSupp{method=hex,unicode,ActualText=#1}%
+  \ensuremath{#2}\EndAccSupp{}}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,upquote=true,literate=
+{¬}{{\leansymbol{00AC}{\neg}}}1
+{·}{{\leansymbol{00B7}{\cdot}}}1
+{×}{{\leansymbol{00D7}{\times}}}1
+{Δ}{{\leansymbol{0394}{\Delta}}}1
+{α}{{\leansymbol{03B1}{\alpha}}}1
+{β}{{\leansymbol{03B2}{\beta}}}1
+{κ}{{\leansymbol{03BA}{\kappa}}}1
+{μ}{{\leansymbol{03BC}{\mu}}}1
+{ν}{{\leansymbol{03BD}{\nu}}}1
+{ρ}{{\leansymbol{03C1}{\rho}}}1
+{τ}{{\leansymbol{03C4}{\tau}}}1
+{φ}{{\leansymbol{03C6}{\varphi}}}1
+{ψ}{{\leansymbol{03C8}{\psi}}}1
+{₁}{{\leansymbol{2081}{_1}}}1
+{₂}{{\leansymbol{2082}{_2}}}1
+{₃}{{\leansymbol{2083}{_3}}}1
+{→}{{\leansymbol{2192}{\to}}}1
+{↔}{{\leansymbol{2194}{\leftrightarrow}}}1
+{∀}{{\leansymbol{2200}{\forall}}}1
+{∃}{{\leansymbol{2203}{\exists}}}1
+{∈}{{\leansymbol{2208}{\in}}}1
+{∧}{{\leansymbol{2227}{\wedge}}}1
+{∨}{{\leansymbol{2228}{\vee}}}1
+{≠}{{\leansymbol{2260}{\ne}}}1
+{≤}{{\leansymbol{2264}{\le}}}1
+{⟨}{{\leansymbol{27E8}{\langle}}}1
+{⟩}{{\leansymbol{27E9}{\rangle}}}1}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\Br}{\operatorname{Br}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title[Six-square magic K3 surfaces and bridges]{Arithmetic of six-square magic K3 surfaces, degenerate multiples, and adjacent bridges}
+\author{Vladimir Mynka}
+\date{December 2026}
+\thanks{Vladimir Mynka, sole author, directed the research and takes full
+scientific responsibility. The multi-agent workflow included OpenAI
+GPT-6.3-Astra for mathematical proofs, computations, Lean~4.36.0
+certificates and manuscript drafting, Claude Opus~5.5 for independent
+hostile mathematical refereeing, independent PARI/SymPy verification
+and Lean audits, and Gemini for orchestration and build verification.
+The Lean~4.36.0 kernel proves the entire homogeneous genus-seven nonexistence assertion of Theorem~\ref{bridges}.
+For the degenerate-multiples classification of Theorem~\ref{overview} it checks a reduction conditional on two inputs proved in the text.
+The surface and bridge theorems combine Lean identities and finite
+certificates with arithmetic geometry and computations outside Lean.}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\rk}{\operatorname{rank}}
+\setlength{\emergencystretch}{1.5em}
+\newcommand{\attachlean}[1]{%
+  \IfFileExists{../../lean/six-of-nine-cert/#1}%
+    {\embedfile[filespec={#1}]{../../lean/six-of-nine-cert/#1}}%
+    {\IfFileExists{#1}{\embedfile[filespec={#1}]{#1}}{}}}
+\begin{document}
+\raggedbottom
+\attachlean{lean-toolchain}
+\attachlean{lakefile.toml}
+\attachlean{lake-manifest.json}
+\attachlean{SixOfNineCert.lean}
+\attachlean{SixOfNineCert/AdjacentBridge.lean}
+\attachlean{SixOfNineCert/AxiomCheck.lean}
+\attachlean{SixOfNineCert/F9Multiples.lean}
+\attachlean{SixOfNineCert/Genus7Empty.lean}
+\attachlean{SixOfNineCert/MainTheorems.lean}
+\attachlean{SixOfNineCert/SixNineK3.lean}
+
+\begin{abstract}
+We determine the Mordell--Weil lattices over $\Q(t)$ and
+$\overline{\Q}(t)$ for elliptic pencils attached to all fourteen
+nonparallel six-cell masks of a magic square. One pencil requires a
+distinction between a signed-root fibre and its degree-two quotient.
+We construct genus-one base changes raising the ranks and determine
+exactly which nonzero multiples of $(2,2)$ on $s^2=x^3-2x$ give dependent
+sections in a related specialization problem. On the mask $ABDEFH$
+two seventh-square conditions lead to curves without rational points of genera seven
+and nine. The genus-nine curve has a genus-two quotient of Jacobian rank
+two and conductor $77184$. At aperture $24/25$ the fixed-aperture curve
+has genus five and Jacobian rank nine. Elliptic Chabauty over a quartic
+field gives precisely 32 rational points, all with repeated entries.
+\end{abstract}
+\maketitle
+\section{Six prescribed squares}
+Write the cells in the order $ABC/DEF/GHJ$. Every rational array with
+equal sums on its rows, columns and two diagonals has the form
+\[
+ e_0\mathbf 1+\begin{pmatrix}
+ u_0&-u_0+v_0&-v_0\\
+ -u_0-v_0&0&u_0+v_0\\
+ v_0&u_0-v_0&-u_0
+ \end{pmatrix}.
+\]
+Indeed, adding the four lines through the centre shows that the common
+sum is $3e_0$. Opposite cells sum to $2e_0$, and the first row and column
+determine the rest. The coefficient pairs of $(u_0,v_0)$ form the dual
+grid. We take its second coordinate $j$ to increase downwards. Changing
+to the upward convention changes the sign of $v_0$.
+
+A mask specifies entries required to be squares. We retain their signed
+roots up to simultaneous scaling. Squaring the roots must give a vector
+in the image of the displayed linear system. For six positions the
+coefficient matrix has rank three, since a line contains at most three
+grid points. Thus we obtain three diagonal quadrics in $\PP^5$.
+This is the coordinate-projection viewpoint of Auel and Singer \cite{as}; we follow the sign and entry conventions of \cite{five}.
+Throughout we study smooth projective models, taking the relatively
+minimal elliptic model of a pencil. The square conditions allow further
+squares and repetitions. For a solution with distinct positive entries
+one must impose both extra inequalities after reconstruction.
+
+Call a mask parallel if it contains two disjoint triples on parallel
+lines of the dual grid. The triples are the rows, columns and diagonals
+of that grid. The two parallel representatives are $ABEFGJ,ABDFHJ$.
+For completeness, on the 84 six-subsets the identity fixes 84, the two
+quarter turns fix none, the half turn fixes four, and each reflection
+fixes ten (choose an invariant three-subset as complement).
+Burnside's formula gives sixteen orbits. Applying the eight symmetries
+of the original array to each mask and keeping the lexicographically
+least word gives the two above and the fourteen below.
+
+\begin{theorem}\label{atlas}
+The pencils of Section~\ref{charts} have K3 minimal models.
+Their Mordell--Weil ranks, torsion, free height lattices and geometric
+Picard numbers are as follows. In each pair the first field is $\Q(t)$
+and the second is $\overline{\Q}(t)$. Row E refers to the degree-two
+quotient. Before quotient its ranks are $1,2$, torsion $V,V$, lattices
+$[2]$ and $[1/2,1]$, and Picard number $20$.
+\end{theorem}
+Here $T=(\Z/2)^2$, $V=\Z/2\oplus\Z/4$ and brackets denote diagonal
+Gram matrices in Shioda normalization. We use the blocks
+
+\[
+\begin{gathered}
+M=\begin{pmatrix}2&1\\1&3/2\end{pmatrix},\quad
+ N=\begin{pmatrix}1&-1\\-1&4\end{pmatrix},\\
+ W=\begin{pmatrix}2&1&1\\1&1&1/2\\1&1/2&1\end{pmatrix},\quad
+ Z=\begin{pmatrix}1&-1/2\\-1/2&1\end{pmatrix}.
+\end{gathered}
+\]
+
+\begin{center}
+\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}\toprule
+Mask & Key & Ranks & Torsion & Arithmetic lattice & Geometric lattice & $\rho$ \\
+\midrule
+ABDEFH & H & $2,2$ & $T,V$ & $M$ & $[1/2,1]$ & $20$ \\
+ABDEFJ & J & $1,1$ & $V,V$ & $[2]$ & $[1/2]$ & $19$ \\
+ABEFGH & E & $1,2$ & $T,V$ & $[1]$ & $[1/2,1]$ & $20$ \\
+ABCGHJ & G & $1,2$ & $V,V$ & $[3]$ & $Z$ & $20$ \\
+ABCDEH & DEH & $2,3$ & $T,T$ & $M$ & $[1/2,1/2,1]$ & $19$ \\
+ABCDEJ & DEJ & $1,2$ & $T,T$ & $[2]$ & $[1/2,1/2]$ & $18$ \\
+ABCDFH & DFH & $1,3$ & $T,T$ & $[2]$ & $[1/2,1/2,1]$ & $19$ \\
+ABCDHJ & DHJ & $1,2$ & $T,T$ & $[2]$ & $[1/2,1/2]$ & $18$ \\
+ABCEGH & CE & $2,3$ & $T,T$ & $M$ & $[1/2,1/2,1]$ & $19$ \\
+ABCEGJ & CE & $2,3$ & $T,T$ & $M$ & $[1/2,1/2,1]$ & $19$ \\
+ABCDEF & DEF & $2,6$ & $T,T$ & $N$ & $W\oplus Z\oplus[1]$ & $20$ \\
+ABCDEG & DEG & $1,5$ & $T,T$ & $[4]$ & $W\oplus[1,1]$ & $19$ \\
+ABCDFG & DFG & $2,4$ & $T,T$ & $[2,4]$ & $W\oplus[1]$ & $18$ \\
+ABCDGJ & DGJ & $2,5$ & $T,T$ & $[2,4]$ & $W\oplus[1,1]$ & $19$ \\
+\bottomrule\end{tabular}\end{center}
+
+The proof of Theorem~\ref{atlas} occupies Sections~\ref{charts}--\ref{saturation}; the geometric Picard numbers $\rho$ agree with the six-cell surface calculations of B\k{a}k \cite{bak} (where our Table~1 records the chosen elliptic K3 fibrations and distinguishes the $2$-isogenous quotient in row~E). We use
+the Shioda--Tate formula and local height pairings as in
+\cite[Sections 4, 6 and 11]{ss}. The distinction between a generic
+rank gain and the existence of a rational parameter is central to the
+arithmetic applications.
+\begin{theorem}\label{overview}
+Each displayed cubic has a genus-one double cover of its base giving
+an additional independent section. For eight masks the covers specified
+in Section~\ref{covers} have no rational parameter away from degeneration.
+For the F9-like specialization of Section~\ref{multiples}, dependence
+occurs among nonzero multiples of the source point exactly at $\pm G$.
+\end{theorem}
+Two uses of the same tangent section explain the different descents
+in this paper. It supplies the square at $A$ in one orientation and
+at $G$ after reversal. Asking for $J$ in the first case leads to a
+norm equation. Asking for $A$ in the second leads to an obstruction
+on a genus-two Jacobian. Fixing the second progression independently
+instead gives a family of genus-five curves.
+\begin{theorem}\label{bridges}
+On $ABDEFH$ the specified genus-seven section for $J$ and the
+genus-nine bridge for $ABDEFGH$ have no rational points. The latter
+has a genus-two quotient whose Jacobian has conductor $77184$, rank
+two and $2$-Selmer dimension two. All five elliptic factors of the
+fixed-aperture Jacobian have positive rank for every nonzero rational
+aperture arising from the progression. At $s=2,3$ the curve has exactly
+32 rational points and none gives distinct entries.
+\end{theorem}
+Sections~\ref{p1}--\ref{chab} prove these assertions. No conclusion
+about all rational points on the ambient seven-cell surface is implied.
+
+\section{From the three quadrics to split cubics}\label{charts}
+
+Use $C=t^2+1,\ L=t^2-2t-1,\ R=t^2+2t-1,\ T_0=4t(t^2-1),\ U=C^2$. Except in E and G put
+
+\[
+h=T_0/U,\quad u=R/C,\quad v=L/C,\qquad u^2=1+h,\quad v^2=1-h.
+\]
+
+This is the full biquadratic extension, since the two square classes are independent by their distinct simple zeros and $t=(u-v)/(2-u-v)$. Its three branch values are $-1,1,\infty$. For E put $h=4t^2/(t^2-1)^2$, with square roots of $h,1+h$ equal to $2t/(t^2-1),C/(t^2-1)$. For G write $z=4t/C$, with $\sqrt{4-z^2}=2(t^2-1)/C$.
+
+In the following table $X=m+d^2 x,\ Y=d^3 y$ are short Weierstrass coordinates, $d=6C$ except $d=3(t^2-1)$ for E. The normalized model is
+
+\[
+y^2=f(x)=x(x-A)(x-B).
+\]
+
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}\toprule
+Key & $m$ & $A$ & $B$ \\
+\midrule
+H & $24(U-T_0)$ & $-4$ & $2+2h$ \\
+J & $12(5U-T_0)$ & $-4$ & $-1+h$ \\
+E & $-3U$ & $1$ & $h$ \\
+G & $24(t^4+18t^2+1)$ & $-(1+z)^2$ & $-(1-z)^2$ \\
+DEH & $24U$ & $1+h$ & $-3-h$ \\
+DEJ & $24U$ & $h$ & $-2-h$ \\
+DFH & $24(U-T_0)$ & $4h$ & $-2-2h$ \\
+DHJ & $24U$ & $2h$ & $-2-2h$ \\
+CE & $24(U+T_0)$ & $-h$ & $-2-h$ \\
+DEF & $-72U$ & $3+h$ & $3-h$ \\
+DEG & $-48U$ & $2+h$ & $2-h$ \\
+DFG & $-24(2U+5T_0)$ & $2+6h$ & $2+4h$ \\
+DGJ & $24U$ & $-1+2h$ & $-1-2h$ \\
+\bottomrule\end{tabular}\end{center}
+
+Thus $c_4=16d^4(A^2-AB+B^2)$ and $\Delta=16d^{12}A^2B^2(A-B)^2$ in the short model. Read the scaled differences as binary quartics on the projective base, including their zeros at infinity. No two of the three differences vanish together. Each simple zero gives $I_2$, each double zero $I_4$, since $c_4$ is a unit. In the linear rows equivalently intersect the three lines $0,A,B$ pairwise, counting parallel lines at infinity, and pull the three values back under the degree-four map. Each branch collision yields two double zeros, each other collision four simple zeros. G has the double zeros at $z=\pm1$ and simple ones at $0,\infty$ after the degree-two pullback. The configurations are $4I_4+4I_2$ in H, J, E and G,
+$2I_4+8I_2$ in DEH, DEJ, DFH, DHJ and CE, and $12I_2$
+in the last four rows. The Euler sum is always 24. This proves minimality and $\chi=2$ over the genus-zero base, hence K3.
+
+\subsection{Quadric charts}
+
+We write lower-case letters for signed cell roots and distinguish
+$h_{\rm cell}$ from the aperture $h$. In each chart $t$ is the base
+parameter and $s$ varies along the fibre. The symbols $A,B$ in a
+cubic denote roots of its right hand side, independent of the cell labels. Write $l,c,r=L(s),C(s),R(s)$, and $F(a,b)=a c^2+b\,4s(s^2-1)$. The entries list roots, in mask order. The last equation is $w^2=F(a,b)$.
+
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcc@{}}\toprule
+Key & Roots & $(a,b)$ \\
+\midrule
+H & $w/2,Cl,Lc,Cc,Rc,Cr$ & $4U+2T_0,2U$ \\
+J & $Cl,w,Lc,Cc,Rc,Cr$ & $U+T_0,2U$ \\
+DEH & $w,Lr,Rc,Rl,Cr,Rr$ & $U,2U+T_0$ \\
+DEJ & $Lc,Rl,w,Rr,Cc,Rc$ & $U,U+T_0$ \\
+DFH & $Cr,w,Rc,Rl,Lr,Rr$ & $U-T_0,-U-3T_0$ \\
+DHJ & $w,Lr,Rc,Rr,Rl,Cr$ & $U,-U-2T_0$ \\
+CE (GH) & $w,Cl,Lc,Cc,Rc,Cr$ & $U+T_0,U$ \\
+CE (GJ) & $Cl,w,Lc,Cc,Rc,Cr$ & $U+T_0,U$ \\
+E before quotient & $Rc,Ll,Cl,Rr,w,Rl$ & $U,T_0$ \\
+\bottomrule\end{tabular}\end{center}
+
+In the E row $a=Rc$ is the midpoint root for $f,h_{\rm cell}$. These formulas follow by solving the two progression quadrics and taking the remaining square. The inverse for an ordered progression of roots $(i,j,k)$ is $(k-i)/(2j-i-k)$ on its open chart. Recover the common scalar from any nonzero entry and then $w$. The two CE readings therefore give the same pointed model. Origins may be chosen at $s=0,w=\sqrt a$ except in H where $(t,2CR)$ works.
+
+For the four even quartics write $w^2=a s^4+b s^2+e$. If $(P,Q)$ is the indicated pair of roots, take $s=P+Q$, $P-Q=\delta/s$. The three fixed roots already solve one progression. The displayed substitution and the final root solve the other two equations in both directions.
+
+\begin{center}
+\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{}}\toprule
+Key & fixed roots & $(P,Q),\delta$ & last root & $(a,b,e)$ & origin $s,w$ \\
+\midrule
+DEF & $d,e,f=L,C,R$ & $(a,c),T_0$ & $b=w/(2s)$ & $-2,12U,-2T_0^2$ & $C+L,2sR$ \\
+DEG & $c,e,g=L,C,R$ & $(d,b),-2T_0$ & $a=w/(2s)$ & $-1,8U,-4T_0^2$ & $R+L,2sC$ \\
+DFG & $b,g,f=L,C,R$ & $(d,c),-T_0$ & $a=w/(4s)$ & $2,8U+20T_0,2T_0^2$ & $C+L,4sR$ \\
+DGJ & $b,j,d=L,C,R$ & $(c,g),2T_0$ & $a=w/(2s)$ & $2,-4U,8T_0^2$ & $R+L,2sC$ \\
+\bottomrule\end{tabular}\end{center}
+
+For G use $q=t$, $p=s$. The three complex root pairs $a+ij,c+ig,h_{\rm cell}+ib$ are the product $(1+ip)(1+iq)(1+ir)$ and the same product with only $r$, respectively only $q$, negated. Use
+\[
+D=p^2+q^2+12pq-p^2q^2-1,\quad B_0=p^2q-pq^2+p-q,\quad w=Dr+2B_0.
+\]
+The last equation is $w^2=D^2+4B_0^2$ with origin $(0,C)$. Invert by $r=(jc-ag)/(a^2+j^2+ac+jg)$, $q=(jh_{\rm cell}-ab)/(a^2+j^2+ah_{\rm cell}+jb)$ and $p=(j(1-qr)-a(q+r))/(a(1-qr)+j(q+r))$. These are the half-angle ratios of the equal-norm pairs, followed by division by the last two factors. The identities also follow directly by multiplication.
+
+\subsection{Pointed conversion, and the exception}
+
+Shift the chosen origin to $Z=0$ and write $w^2=aZ^4+bZ^3+cZ^2+d_1Z+e^2$. Here $e$ is the marked ordinate. Use
+
+\[
+\begin{gathered}
+x_0=(2e(w+e)+d_1Z)/Z^2,\quad
+ y_0=((x_0^2-4ae^2)Z-d_1x_0-2be^2)/(2e),\\
+ (X,Y)=(9x_0+3c,27y_0).
+\end{gathered}
+\]
+
+Invert the second formula for $Z$ and the first for $w$. This yields $Y^2=X^3-27IX-27J$ with the binary invariants in \texttt{iv,jv}. The identities \texttt{shift,pointed} clear both directions. All birational formulas apply on the open sets where their denominators are invertible.
+
+For coefficients $(a,b,c,d_1,e^2)$ these invariants are
+\[
+\begin{aligned}
+ I&=12ae^2-3bd_1+c^2,\\
+ J&=72ace^2+9bcd_1-27ad_1^2-27b^2e^2-2c^3.
+\end{aligned}
+\]
+Substitution of the quartics, followed by factoring the short cubic,
+gives the translations $m$ and scaled differences $d^2 A,d^2 B$
+above, with the following qualification.
+
+In E let $s_0=s-1/s$. The original chart requires both
+\[
+W_1^2=s_0^2+4,\qquad W_2^2=U(s_0^2+4)+4T_0s_0,
+\]
+with $W_1=s+1/s,\ W_2=w/s$. Multiplication gives the product quartic with point $(0,4C)$. The pointed conversion on that quartic gives $(16X,64Y)$ relative to the smaller model. The two quadratics have disjoint simple roots generically. The simultaneous sign involution has no fixed points, and the product map has degree two. Before quotient the normalized cubic is
+\[
+y^2=x(x+1-h_0)(x+1+h_0),\qquad h_0=T_0/U.
+\]
+Here the short translation is $24U$ with scale $6C$. Quotienting by $(0,0)$ gives $x'=x+2+(1-h_0^2)/x,\ y'=y(1-(1-h_0^2)/x^2)$ with roots $0,4(t^2-1)^2/U,16t^2/U$, hence the displayed E after rescaling. The two $j$ functions have different pole divisors (at $t=0$ their pole orders are 2 and 4). 
+
+\subsection{Equivalences}
+
+Over an algebraically closed constant field two such split cubics have the same $j$ exactly when the cross-ratios agree up to the six permutations. Indeed the function $256(1-\lambda+\lambda^2)^3/(\lambda^2(1-\lambda)^2)$ has degree six with those six deck transformations. In every linear row $B/A$ is a Möbius function of $h$. In G the degree-four cross-ratio has four branch values $0,\infty,9,1/9$ (square of $(1-z)/(1+z)$), excluding equivalence to any linear row.
+
+Put $m_0=(1+h)/2$ for the ordinary rows and $m_0=-h$ in E. The branch triple is now $0,1,\infty$. The collision triples, in the order H,J,E,DEH,DEJ,DFH,DHJ,CE,DEF,DEG,DFG,DGJ, are
+
+\[
+\begin{gathered}
+(-1,0,\infty),(-1,1,\infty),(-1,0,\infty),\\
+(-1,-1/2,0),(-1/2,0,1/2),(0,1/3,1/2),(0,1/4,1/2),(-1/2,1/2,\infty),\\
+(-1,1/2,2),(-1/2,1/2,3/2),(1/4,1/3,1/2),(1/4,1/2,3/4).
+\end{gathered}
+\]
+
+This list also tests unrestricted geometric reparametrizations. An
+equality of $j$ after a base change of degree one forces equality of
+the cross-ratios up to permutation, hence in the linear rows a
+M\"obius map between the two $h$-lines preserving the branch triples.
+Testing the triples under the six permutations of $0,1,\infty$
+leaves only H/E and DEH/DFH besides CE.
+For H to E take $h_E=-m_0$, with root multiplier $-4$ from E to H,
+and lift by $\sqrt{h_E}=iu/\sqrt2$, $\sqrt{1+h_E}=v/\sqrt2$.
+For DEH to DFH take $m'_0=m_0/(m_0-1)$,
+$u'=\sqrt{-2}u/v$, $v'=2/v$. Swap the two nonzero roots and scale
+by $4/v^2$. Both lifts invert by the conic parametrizations, and the
+multipliers are geometric squares.
+
+Over $\Q$ count rational poles of $j$ with their orders. This invariant
+survives every rational M\"obius transformation of $t$ and every
+quadratic twist. H and E have respectively zero and four rational
+order-four poles. DEH and DFH have respectively zero and four rational
+order-two poles, the latter at $0,1,-1,\infty$. Thus only the two CE
+readings repeat over $\Q$. The comparison concerns these pencils.
+
+\section{Sections and their heights}
+
+For each entry below take $x$ as printed and $y$ either square root of the corresponding factored value of $f$. The two lists in a row correspond term by term. For DEF take the same sign $2uv$ for the abscissae $4,1+h,1-h$, with the last point included only in the chord relation. Here $D=1-h^2$. The listed sections, called the initial sections below, span the geometric Mordell--Weil group after tensoring with $\Q$.
+
+\begin{center}
+\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcc@{}}\toprule
+Key & $x$ & $f(x)$ \\
+\midrule
+H & $4,\; 2h-2$ & $64v^2,\; 16D$ \\
+J & $-2$ & $4u^2$ \\
+E & $-1,\; 1+h$ & $-2(1+h),\; h(1+h)$ \\
+G & $-1,\; 3(4-z^2)/4$ & $z^2(4-z^2),\; 3(4-z^2)(z^2-16)^2/64$ \\
+DEH & $-1-h,\; -2-2h,\; h-1$ & $4u^4,\; 6u^4v^2,\; 4D$ \\
+DEJ & $-1,\; (h-1)/2$ & $u^4,\; 3u^4v^2/8$ \\
+DFH & $4+4h,\; 2+2h,\; -4$ & $96u^4,\; 16u^4v^2,\; -32D$ \\
+DHJ & $2+2h,\; 1+h$ & $16u^4,\; 3u^4v^2$ \\
+CE & $-1-h,\; 1-h,\; -1$ & $u^2,\; 3v^2,\; D$ \\
+DEF & $3,\; 3+3h,\; 3-3h,\; 4,\; 2,\; 1+h$ & $-3h^2,\; 24h^2u^2,\; 24h^2v^2,\; 4D,\; 2D,\; 4D$ \\
+DEG & $2,\; 2+2h,\; 2-2h,\; 1,\; 3$ & $-2h^2,\; 6h^2u^2,\; 6h^2v^2,\; D,\; 3D$ \\
+DFG & $2,\; 2+2h,\; 2-2h,\; 4+4h$ & $48h^2,\; 16h^2u^2,\; 96h^2v^2,\; 16D$ \\
+DGJ & $-1,\; -1-h,\; -1+h,\; 1,\; -3$ & $4h^2,\; 3h^2u^2,\; 3h^2v^2,\; 4D,\; -12D$ \\
+\bottomrule\end{tabular}\end{center}
+
+For the original E use $1-h_0,-2$ giving $4(1-h_0)^2,-2(1-h_0^2)$.
+
+The integral charts use $d^2x,d^3y$, homogeneous of degrees four and six. All listed sections avoid $O$.
+We use $\langle P,P\rangle=4+2P\cdot O-\sum_v c_v(P)$,
+where $c_v(P)=i(n-i)/n$ for component $i$ at $I_n$. In a linear row compare the graph of $x$ with the three pairwise intersections of $0,A,B$ in homogeneous coordinates. Passage through a collision off the branch triple costs $4\cdot 1/2=2$. At a branch collision both differences vanish to order two and the third is a unit, giving the middle component of each $I_4$, at total cost $2\cdot 1=2$. This follows also by making the third unit a square locally and writing the node as $ab=\text{unit}\cdot\pi^4$, with both factors of order two. A line cannot contain two vertices unless it is a root line.
+
+
+\noindent H,J,E have a collision at infinity for the first point and none for the second when present. Original E has one at $h_0=1$ for its first point.
+
+\noindent For DEH,DEJ,DFH,DHJ the first two pass through the collision at $-1$. For CE they pass through the one at infinity. The third, where present, misses all.
+
+\noindent In the last four rows exactly the first three pass through the collision at zero, with no other incidences.
+
+\noindent In G the first point meets the node at both points over $z=0$ only. At infinity use $x/z^2$. The second point avoids all nodes.
+
+Subtract these costs from 4. Thus the initial heights in H, J and E are 2 and, where present, 4. In G they are 3,4. In the middle group they are 2,2 and optionally 4. In the last group they are 2,2,2 then 4 for each remaining point.
+
+Distinct characters of the base deck group or of constant Galois are orthogonal by invariance of the pairing. Read the base characters from the appearances of $u,v,uv$ in the ordinates, and constant characters from the remaining square classes. This separates every pair except DEF at $4,1+h$. For these two the third intersection with the horizontal line is $1-h$ and also has height 4. Hence their pairing is $-2$ and the block determinant is 12. All these points are independent. On H both displayed points are rational and their initial determinant is 8. On DEF, DFG, DGJ the respective rational pairs are $(4,1+h),(2+2h,4+4h),(-1,1)$, with initial determinants 12,8,8.
+
+\section{Geometric upper bounds}
+
+By Shioda--Tate, $\rho=2+\sum(n_v-1)+\rk E(\overline{\Q}(t))$
+for these semistable pencils with fibres $I_{n_v}$. The bound
+$\rho\le20$ in characteristic zero gives equality with the section lower bounds for H,E,G and DEF. The same applies to original E, with the same rank by isogeny. For the other rows work over $\overline{\mathbb Q}(h)$. The dimensions of the four deck eigenspaces are the ranks of the cubic and its twists by $1+h,1-h,1-h^2$ by descent under the two sign involutions. The same splitting works arithmetically. For E one uses the two generators $h,1+h$ instead. For a twist by $b$ one can use roots $0,bA,bB$.
+
+Write $k$ for the number of branch values among the three collisions. The untwisted surface has $I_2$ at each finite collision. At infinity it has $I_2^*$ in case of collision and $I_0^*$ otherwise. This follows by scaling the linear roots by $1/h^2$ at infinity. A single twist moves the star from infinity to its finite zero. These three rational elliptic surfaces have Euler number 12 and Picard number 10. A star at a smooth position gives root rank $4+3=7$ and Mordell--Weil rank 1. A star at a collision gives $6+2=8$ and rank 0. Thus the first three characters contribute $3-k$ in total.
+
+The remaining twist has stars at all three branch values. It is K3 with trivial rank $17+k$ (three collisions and three stars, adding 4 at each smooth star and 5 at each collision star relative to $I_2$). Its complementary cohomology has dimension $n=5-k$. We must bound the Mordell--Weil rank of this twist. Only J ($n=3$), the middle group ($n=4$) and DEG,DFG,DGJ ($n=5$) need counts.
+
+\subsection{Exact Frobenius certificate}
+
+All primes used below are at least 5. The three collision positions and the two finite star positions retain precisely the characteristic-zero coincidences, as checked by the linear factors in the model table modulo the listed primes. The leading coefficients retain the same pattern at infinity. These conditions give good reduction of the resolved elliptic K3. More explicitly, form the split Weierstrass model with roots multiplied by $1-h^2$, homogenized to degree four. Locally at a nonstarred collision the node is an $A_1$ with unit transverse difference. At a star put the local roots in the form $0,\pi a,\pi b$. Blow up the triple point in the Weierstrass equation. In the chart $x=\pi X,y=\pi Y$ the equation is $Y^2=\pi X(X-a)(X-b)$. Simple residual roots give ordinary double points. At a double residual root, translate and absorb the third unit étale locally to get $Y^2=\pi X(X-\pi c)$ with $c$ a unit. One more triple-point blowup gives three distinct tangent lines in the double-plane branch locus and hence ordinary double points. The first blowup has no further singularity in the direction $\pi=0$ since the original cubic term there is $x^3$. For the second blowup the three directions include $\pi=0$, seen in the complementary chart. The ordinary double points resolve in one blowup. All centers and separations work relatively after unramified extension, by the unit checks above. Equivalently these are the split $D_4,D_6$ resolutions.
+
+All trivial classes are defined over $\F_p$. Indeed all reducible
+places are rational, and at each $I_0^*$ or $I_2^*$ the rational
+two-torsion injects into the geometric component group $(\Z/2)^2$.
+The identity subgroup has no two-torsion since its reduction is
+additive with pro-$p$ kernel. Thus Frobenius fixes the four simple
+components and hence the whole $D_4$ or $D_6$ diagram. Each $I_2$
+has only one nonidentity component. Consequently even for odd powers
+the trace to subtract in degree two is $p^i(17+k)$.
+
+On the quotient by the trivial classes the trace of geometric Frobenius to the $i$th power is exactly
+\[
+s_i=\sum_{h,x\in\mathbb F_{p^i}}\chi((1-h^2)x(x-A)(x-B)),
+\]
+with $\chi(0)=0$. Indeed the smooth fibre trace formula counts the excess over $q+1$ by this character sum. At a node the singular cubic gives the same excess before adding the extra components. At a star the cusp gives zero excess. After resolution the extra terms are $q$ per Frobenius-fixed nonidentity component (the attached trees contribute just these terms). Infinity is starred. The base, fibre and zero section account for the remaining $(q+1)^2$. Subtracting these terms in the Lefschetz formula proves the assertion.
+
+The following is a finite certificate on exactly these reductions. In the last column $+$ and $-$ denote individual eigenvalues $p,-p$. A number $b$ denotes a factor $X^2-bX+p^2$. The symbol $Q(a,c)$ denotes $X^4-aX^3+cX^2-ap^2X+p^4$.
+
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}\toprule
+Key & $p$ & $s_1,s_2,s_3$ & Factors \\
+\midrule
+J & $5$ & $1,11,-359$ & $-,6$ \\
+J & $7$ & $-9,-45,-57$ & $-,-2$ \\
+DEH & $5$ & $2,4,-142$ & $+,-,2$ \\
+DEH & $7$ & $6,36,-666$ & $+,-,6$ \\
+DFH & $5$ & $-2,4,142$ & $+,-,-2$ \\
+DFH & $7$ & $-6,36,666$ & $+,-,-6$ \\
+CE & $5$ & $2,4,-142$ & $+,-,2$ \\
+CE & $11$ & $14,196,-2338$ & $+,-,14$ \\
+DEJ & $11$ & $-12,-252,1044$ & $Q(-12,198)$ \\
+DHJ & $5$ & $0,-60,0$ & $Q(0,30)$ \\
+DEG & $5$ & $3,29,267$ & $+,+,-,-2$ \\
+DEG & $7$ & $1,85,1009$ & $+,+,-,-6$ \\
+DGJ & $5$ & $-3,29,-267$ & $+,-,-,2$ \\
+DGJ & $11$ & $3,317,-3669$ & $+,-,-,14$ \\
+DFG & $7$ & $3,-75,531$ & $+,Q(-4,70)$ \\
+\bottomrule\end{tabular}\end{center}
+
+To reproduce the table, run this exact JavaScript with Node. The extension fields in degrees 2 and 3 use $X^n+lX+1$, irreducible by the no-root test in the prime field. Integers encode coefficient vectors in radix $p$ and all intermediate integers are below $2^{53}$. This sums over every point of the specified finite fields.
+
+\begin{lstlisting}
+// node, no libraries. Coefficients in increasing order for A and B.
+const data = {
+ J:[-4,0,-1,1], DEH:[1,1,-3,-1], DFH:[0,4,-2,-2],
+ CE:[0,-1,-2,-1], DEJ:[0,1,-2,-1], DHJ:[0,2,-2,-2],
+ DEG:[2,1,2,-1], DGJ:[-1,2,-1,-2], DFG:[2,6,2,4]
+}
+function trace(k,p,n){
+ const q=p**n, F=Array.from({length:q},(_,i)=>i)
+ const l=n===2 ? +(p===5) : p===11 ? 4 : 1
+ const mod=x=>(x%p+p)%p
+ function add(x,y){
+   let z=0
+   for(let j=1;j<q;j*=p) z+=j*mod(Math.floor(x/j)+Math.floor(y/j))
+   return z
+ }
+ function mul(x,y){
+   if(n===1)return mod(x*y)
+   let r=0
+   while(y){
+     let b=y%p
+     for(let i=0;i<b;i++)r=add(r,x)
+     y=(y-b)/p
+     let a=Math.floor(x*p/q)
+     x=add(x*p%q,mod(-a)+p*mod(-l*a))
+   }
+   return r
+ }
+ const chi=F.map(()=>-1)
+ for(let i of F)chi[mul(i,i)]=1
+ chi[0]=0
+ const [a,b,c,d]=data[k].map(mod)
+ let s=0
+ for(let h of F){
+   let A=add(a,mul(b,h)), B=add(c,mul(d,h))
+   let D=add(1,mul(p-1,mul(h,h)))
+   let m=mul(p-1,A), r=mul(p-1,B)
+   for(let x of F)s+=chi[D]*chi[x]*chi[add(x,m)]*chi[add(x,r)]
+ }
+ return s
+}
+for(let [k,ps] of Object.entries({J:[5,7],DEH:[5,7],DFH:[5,7],
+ CE:[5,11],DEJ:[11],DHJ:[5],DEG:[5,7],DGJ:[5,11],DFG:[7]}))
+ for(let p of ps)console.log(k,p,...[1,2,3].map(n=>trace(k,p,n)))
+\end{lstlisting}
+
+For the factor column use Newton identities $e_1=s_1,\ 2e_2=s_1^2-s_2,\ 6e_3=s_1^3-3s_1s_2+2s_3$ and Poincaré duality $e_{n-i}=\epsilon p^{n-2i}e_i$ with $\epsilon=\pm1$. These determine the sign uniquely in each row (for DHJ use $e_2\ne0$). None of the quadratic factors contributes a root of unity after division of eigenvalues by $p$, since $b/p$ is nonintegral. For the quartics, a normalized cyclotomic factor of degree four or a wholly cyclotomic polynomial would require integral normalized coefficients. Otherwise a reciprocal pair of trace $jp$, $j\in\{-2,-1,0,1,2\}$, would give $c=2p^2+jp(a-jp)$, impossible by substitution. Real roots are covered too by reciprocity and determinant. Thus DEJ,DHJ have remaining rank zero and DFG at most one.
+
+In each two-prime comparison the twist has reduction Picard rank at most 20. If the characteristic-zero rank were 20 for the Néron--Severi group, specialization would give full rank at both primes and force the discriminants to agree modulo squares. Over $\mathbb F_{p^2}$ all algebraic eigenvalues would be $p^2$. The Artin--Tate formula gives absolute discriminant class $4p^2-b^2$ since the residual pair squares to trace $b^2-2p^2$ and the Brauer order is square.
+
+We use the Tate theorem for K3 surfaces in odd characteristic
+\cite{mp} and the Artin--Tate discriminant method \cite{ej}.
+If either reduction had smaller Picard rank, specialization alone
+would give the required bound. The squarefree parts for the two
+primes, in the order above, are
+
+\begin{center}
+\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{}}\toprule
+J & DEH & DFH & CE & DEG & DGJ \\
+\midrule
+$1,3$ & $6,10$ & $6,10$ & $6,2$ & $6,10$ & $6,2$ \\
+\bottomrule\end{tabular}\end{center}
+
+So each of these twists has Picard rank at most 19. Subtract $17+k$ and restore the first three characters. This gives exactly the geometric ranks in the results table. Every initial section is defined over a constant multiquadratic field. The independent lines with trivial constant character therefore give exactly the arithmetic ranks by taking invariants over $\mathbb Q$ in the rational vector space. This use of reduction bounds the entire geometric group, without assuming that searching for sections of bounded degree is exhaustive.
+
+\section{Torsion and saturation of the section lattices}\label{saturation}
+
+This section determines the actual groups modulo 2 and the indices of the initial sections. It does not require identification of a Selmer group with a Mordell--Weil group.
+
+For a split cubic write $\delta$ for the triple of square classes $x-e_i$, $e_i=0,A,B$, using the product of the other two differences in the vanishing slot at a root and $(1,1,1)$ at $O$. A chord gives a homomorphism by evaluating its intersection polynomial at each root. The root convention follows by the local parameter $y$ at a simple root. Its kernel is $2E$ by the explicit halving formula. Namely choose $r_i^2=x-e_i$ with $r_0r_1r_2=-y$. A half has abscissa $x+\sum_{i<j}r_i r_j$ and ordinate $-\prod_{i<j}(r_i+r_j)$, by the tangent identity \texttt{halve}. Its differences from the roots are $(r_i+r_j)(r_i+r_k)$. In particular this gives coordinates even when a basis below is specified by division. Changing signs consistently changes a lift by torsion or negation.
+
+The component-group map is injective on torsion by the height formula, since an everywhere-identity nonzero section has height at least 4. Thus the exponent divides 4. The only possible divisible root in any row is 0 in H,J,E,G or original E. Indeed both differences must be squares, and an unbranched collision gives a simple zero. In those five rows both $-A,-B$ are geometric squares. Over the rationals they are both squares precisely in J,G and original E. A half of 0 has $x=\sqrt{-A}\sqrt{-B}$ and one can take $y=-x(\sqrt{-A}+\sqrt{-B})$. This proves the torsion columns.
+
+With zero or four $I_4$ all norms are half-integral. In rows with $I_4$ this needs a parity check. At $I_4$ the two colliding roots have difference of order two. The two corresponding Kummer valuations are odd exactly on components 1 and 3. This follows by the local node equation, or by observing that a point through the node at distance of valuation one has both differences of order one, while on component 2 both are even by the product equation. At $I_2$ a node gives odd valuations in the two colliding slots. Poles of $x$ and changes between minimal charts contribute even valuations. In rows with four $I_4$ use the slot 0, incident to all four and no $I_2$. The total number of odd valuations of a rational function on the projective line is even, so the $3/4$ contributions occur an even number of times. Torsion itself has norm zero. For two $I_4$ we use a separate denominator argument below.
+
+\subsection{Four $I_4$}
+
+In each saturation argument we scale the pairing so that it is
+integral on the whole group modulo torsion. The determinant on a
+full-rank subgroup is then divisible by the square of its index.
+To exclude an even index it suffices to rule out halves of nonzero
+classes of the proposed basis modulo two, allowing torsion translates.
+
+The parity just proved implies that 4 times the height pairing is integral by polarization. In H,J,E and original E all listed points have geometric halves because each difference is constant times a square. Thus their halves have norms $1/2$ and, when present, 1. No nonzero combination modulo twice this lattice can be halved again by half-integrality of norms. There is no odd saturation since the scaled determinant is a power of two.
+
+In G denote the initial points by $P,Q$. Only $Q$ is immediately halved, with roots
+\[
+r_0=\sqrt{3}\sqrt{4-z^2}/2,\quad r_A=(z+4)/2,\quad r_B=(z-4)/2.
+\]
+Put $S=Q/2$. At $z=\pm1$ any cancellation in $r_0+r_A$ or $r_0+r_B$ has order two because the difference of squares has order two and the other factor is a unit. Thus these places give no odd Kummer valuation. At $z=0$, $x(S)=-1$ at both preimages, so it passes through the $I_2$ node in exactly the same way as $P$. At infinity $x(S)/z^2$ tends to $-1/2\pm\sqrt{-3}/2$, different from $-1$. There are no other odd valuations, by the product equation. Consequently $\delta(P)=\delta(S)$ over the geometric rational function field, where a divisor with all valuations even represents a square. Use the basis $(P-S)/2,S$. It has Gram block $Z$. Its determinant after scaling by 4 is 12, excluding odd index. The three nonzero classes modulo 2 have representatives of norms $1,1,1$, taking the sum for the third. Their halves violate half-integrality. This completes saturation. In particular P is primitive in the rational direction since its coordinates are $(2,1)$.
+
+\subsection{Two $I_4$}
+
+Here norms lie in $\frac14\mathbb Z$ directly, so 8 times the pairing is integral. Each initial point has a geometric half. The proposed basis consists of these halves with diagonal norms $1/2,1/2$ and optionally 1. Its scaled determinant excludes odd index.
+
+For clarity, the following is a local two-descent certificate for the absence of further halves. Encode the square roots of the three differences by their characters in $u,v$, denoted by $U,V$ additively over $\mathbb F_2$, omitting constant multipliers. Each tuple is in slot order $0,A,B$.
+
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}\toprule
+Key & first & second & third \\
+\midrule
+DEH & $(U,U,0)$ & $(U,U,V)$ & $(V,0,U)$ \\
+DEJ & $(0,U,U)$ & $(V,U,U)$ \\
+DFH & $(U,0,U)$ & $(U,V,U)$ & $(0,U,V)$ \\
+DHJ & $(U,0,U)$ & $(U,V,U)$ \\
+CE & $(U,0,0)$ & $(V,0,0)$ & $(0,V,U)$ \\
+\bottomrule\end{tabular}\end{center}
+
+At an unbranched edge $ij$ (a simple collision of two root lines) the roots $r_i,r_j$ are nonzero and agree up to sign. The Kummer valuation of the half in slot $i$ is odd exactly when $r_i+r_j$ vanishes. It then vanishes simply since $(r_i+r_j)(r_i-r_j)=e_j-e_i$. On the four preimages the variation of this parity is the sum of the two indicated characters. This statement uses ratios of roots, so it applies in a homogeneous minimal chart as well. Translation by geometric two-torsion changes parity only by a constant on this set. There are two unbranched edges connecting all three vertices. Thus a further divisible combination must have character triple diagonal. In each row the tuples are independent modulo diagonal triples, by subtracting the first slot from the other two. This proves full saturation.
+
+\subsection{Twelve $I_2$}
+
+Here twice the pairing is integral by the local height formula (inverse Cartan matrix $[1/2]$). Call the first three initial points $P_0,P_u,P_v$. Their differences are respectively of the forms
+\[
+(k,\alpha h,\beta h),\quad (ku^2,\alpha' h,\beta' h),\quad (kv^2,\alpha'' h,\beta'' h)
+\]
+for nonzero constants. They have identical geometric Kummer classes. Use
+\[
+P_0,\quad (P_0+P_u)/2,\quad (P_0+P_v)/2.
+\]
+Their block is $W$. Every remaining initial point $Q_j$ has three square differences geometrically. Adjoin all $Q_j/2$. Their norms are 1 with the single block $Z$ from DEF at $4,1+h$. The determinants of $2W,2Z$ are 4,3. There is at most one factor of 3 in the total scaled determinant, excluding odd index.
+
+To test a further half use just the two edges $0A$ and $0B$. At either edge $h$ is nonzero and finite and the cover is unramified. For a half-sum compute over the auxiliary extension adjoining $\sqrt h$ by adding the individual halves. The latter can be chosen with common sign action on the last two square roots under $\sqrt h\mapsto-\sqrt h$, so their sum is rational (both change by the same two-torsion, or use the Kummer equality above). At the edges one can simply use the same local choice of $\sqrt h$ for all four preimages. The variation rule then gives the following triples modulo diagonal, since the $\sqrt h$ terms cancel. The first column $P_0$ has no variation.
+
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lc@{}}\toprule
+points & triples \\
+\midrule
+two half-sums & $(U,0,0),(V,0,0)$ \\
+DEF halves at $4,2,1+h$ & $(0,V,U),(0,U,V),(U,0,V)$ \\
+DEG halves at $1,3$ & $(0,U,V),(0,V,U)$ \\
+DGJ halves at $1,-3$ & $(0,V,U),(0,U,V)$ \\
+DFG half at $4+4h$ & $(U,V,0)$ \\
+\bottomrule\end{tabular}\end{center}
+
+For DFG the three nonzero columns are independent modulo diagonal. For each other row the only relation is the sum of the two half-sums and the two horizontal halves (the two with constant abscissa). This is seen by first comparing slots A and B and then comparing with slot 0. If that relation were halved, the resulting norm would be
+\[
+\frac{2+2+4+4}{16}+\frac{2j^2}{4},\qquad j=1\ \text{or}\ 2,
+\]
+according as $P_0$ was omitted or included, impossible by half-integrality. Finally $P_0$ alone cannot be halved modulo torsion. Its odd valuations are exactly the single edge AB, whereas root torsion gives even edge subsets (the two edges incident to a vertex). This finishes the geometric lattice proof.
+
+\subsection{Rational descent}
+
+The geometric bases just proved bound every possible rational denominator. In particular it suffices to test divisions by 2 of rational initial directions modulo rational torsion, except in G where primitivity was already proved. In the last four rows the first three initial directions contribute at most one rational line, whose coefficient must be integral by the explicit basis $W$. All rational half tests below use the original root order. Constants are taken modulo squares.
+
+
+\noindent H has initial triples $(1,2,2),(-2,2,-1)$. Their product equals the triple of the root 0, $(-2,1,-2)$. The other root classes involve the unbranched factor. Thus take the first point and a half of the sum translated by $(0,0)$.
+
+\noindent J has $(-2,2,-1)$. The half of root 0 has nonconstant slot 0 (a constant times $v$, which has simple zeros). The other independent torsion generator has a nonconstant unbranched factor in the colliding slots and constant slot 0. No division results. For E the rational point $1+h$ has trivial triple and admits a rational half. For original E the rational point $1-h_0$ has $(1,2,2)$, with the half of root 0 having nonconstant slot 0 proportional to $uv$ and the other generator detecting the unbranched collision. Hence no division there.
+
+\noindent In the middle group no nonzero torsion triple is constant because the two unbranched edges connect all vertices. DEH has equal rational triples $(-1,-2,2)$, CE has equal triples $(-1,-1,1)$. Take the first rational point and half the sum of the two rational points. DEJ has $(-1,-1,1)$, DFH and DHJ have $(2,2,1)$, so there is no further rational half.
+
+\noindent In the final group every nonzero torsion class detects a pair of edges. For DEF the points at $4,1+h$ have $(1,1,1),(1,-2,-2)$, respectively. Use half the first and all of the second. For DEG at 1 the triple is $(1,-1,-1)$, for DFG at $4+4h$ and DGJ at 1 it is $(1,2,2)$. No division is possible.
+
+These tests give precisely the rational lattices in the opening table. The construction computes the full two-descent image as well. Take the triples of the resulting basis and two generators of torsion modulo twice torsion, using the explicit tangent formula for the divided points. They are independent and exhaustive by the saturation and rank arguments.
+
+\section{F9-like base changes}\label{covers}
+
+We call these quadratic base changes F9-like (by analogy with the genus-one rank-raising base change of Section~\ref{multiples} on the parallel congruent-number family, called $\mathrm{F9}$ in the project atlas) because they supply an extra section over a genus-one base. Each raises the rank even over algebraically closed constants. Write $w^2=g$ and take $y=bw$. This construction chooses a line through one collision so that two factors cancel modulo squares. The last factor gives a new branch away from the discriminant.
+
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}\toprule
+Key & $x$ & $b$ & $g$ \\
+\midrule
+H & $2$ & $1$ & $-24h$ \\
+J & $2$ & $1$ & $12(3-h)$ \\
+E & $2$ & $1$ & $2(2-h)$ \\
+G & $(1+z)^2$ & $2(1+z)^2$ & $1+z^2$ \\
+DEH & $2+2h$ & $1+h$ & $2(5+3h)$ \\
+DEJ & $2h$ & $h$ & $2(2+3h)$ \\
+DFH & $h$ & $h$ & $-3(2+3h)$ \\
+DHJ & $h$ & $h$ & $-(2+3h)$ \\
+CE & $2h$ & $h$ & $6(2+3h)$ \\
+DEF & $3+2h$ & $h$ & $3(3+2h)$ \\
+DEG & $2+3h$ & $h$ & $8(2+3h)$ \\
+DFG & $2+h$ & $h$ & $15(2+h)$ \\
+DGJ & $-1+3h$ & $h$ & $5(-1+3h)$ \\
+\bottomrule\end{tabular}\end{center}
+
+Every $g$ has four simple geometric zeros on the $t$-line by the branch tables, all at smooth fibres, and poles of even order. Riemann--Hurwitz gives genus one. No rational origin on every cover is presumed. For instance H does have one above $t=0$. In each row the section is anti-invariant, and at a ramification point it specializes to a root. If it were torsion, twice it would lie in the torsion-free formal group of a good characteristic-zero fibre, impossible since $y$ is generically nonzero.
+
+More precisely its height is 4. The new surface has $\chi=4$. The new section avoids $O$ and meets exactly the pullback of a single collision, in the same middle or nonidentity components as in the earlier computation. The collision is infinity in H,J,E, $z=-1$ in G, $-1$ in DEH, and zero otherwise. For G both differences at $-1$ have order two. Thus the cost is twice 2. Against any old basis of Gram matrix $B_0$ and rank $r$ the new determinant is $4\cdot 2^r\det B_0$ by anti-invariance and height functoriality. The corresponding bounds are at least the two tabulated ranks plus one, separately. These covers alone impose no seventh square.
+
+\subsection{Local restrictions on the new parameters}
+For coprime integers $a,b$ the ordinary aperture satisfies
+\[
+ h(a/b)=4ab(a^2-b^2)/(a^2+b^2)^2\in8\Z_2\cap3\Z_3.
+\]
+For opposite parity the numerator has a factor eight. For two odd
+integers the denominator has valuation two and $8\mid a^2-b^2$.
+At three the denominator is a unit and the numerator vanishes modulo
+three. This includes $b=0$.
+
+All assertions in this subsection concern the specific covers in the preceding table. For rational aperture $h=8j$ in $\mathbb Z_2$, each of
+\[
+2(5+3h),\quad -3(2+3h),\quad -(2+3h),\quad
+ 6(2+3h),\quad15(2+h),\quad5(-1+3h)
+\]
+is nonsquare, already modulo 32. The fourth has valuation two with odd part 3 or 7 modulo eight. This rules out DEH, DFH, DHJ, both CE readings, DFG and DGJ. These account for seven masks.
+
+For G the cover is $w^2=t^4+18t^2+1$ after clearing denominators. The point $(t^2,tw)$ belongs to $y^2=x(x^2+18x+1)$. In the standard 2-isogeny descent the first square-class image is supported only at sign, and contains $-1$ from $(-1,4)$. The isogenous curve $y^2=x(x-16)(x-20)$ has positive classes supported at 2 and 5, and contains class 5 from the root zero. Class 2 would give
+\[
+w^2=2a^4-36a^2b^2+160b^4
+\]
+for coprime integers. Odd $a$ fails modulo four. With $a=2c$, division by 16 gives $2c^4-9c^2b^2+10b^4$, again impossible modulo four for odd $b$. Thus the product of the image sizes is four, giving rank zero. Good reductions at 3 and 7 each have four points, so torsion has order at most four, attained by $(-1,4)$ of order four. No positive square abscissa occurs. This leaves only zero and infinity on the parameter line. In total eight masks have no usable rational parameter on the listed cover.
+
+\section{Degenerate multiples on the F9-like pullback}\label{multiples}
+We now ask what happens to three sections under specialization along
+an elliptic base. This problem concerns the explicit congruent-number elliptic family $\mathrm{F4}{+}$ displayed below (arising from the parallel six-cell patterns $ABEFGJ,ABDFHJ$). On $C\colon s^2=x^3-2x$ take $G=(2,2)$ and set $\rho=1/s$. On
+\[
+ Y^2=X^3-3\rho^4X+\rho^4(\rho^4+1)
+\]
+consider
+\[
+\begin{aligned}
+ P&=(\rho^2,\rho^2(\rho^2-1)),&
+ Q&=(\rho^4,\rho^2(\rho^4-1)),\\
+ R&=\left(\frac{-1}{x^2-2},\frac{1-x^2}{x^2(x^2-2)^2}\right).
+\end{aligned}
+\]
+\begin{theorem}\label{p3}
+For $n\in\Z\setminus\{0\}$ the fibre at $nG$ is defined and smooth.
+The three points are linearly dependent over $\Z$ exactly when
+$|n|=1$. At either exception $5P+2Q=2P+R=O$.
+\end{theorem}
+The two relations follow by the chord law at $x=2$, $\rho^2=1/4$.
+For the converse we derive a uniform height estimate with a numerical
+cutoff and use local characters below the cutoff.
+
+\subsection{The source orbit}
+The point $G$ has infinite order by Nagell--Lutz, since
+$2G=(9/4,-21/8)$ is nonintegral. No nonzero multiple is two-torsion.
+Thus $s\ne0$. For $T=kG$, $k\ge2$, addition gives
+\[
+ x(T)x(T+G)=2\left(\frac{s(T)-x(T)}{x(T)-2}\right)^2 .
+\]
+Here $x(T)=2$ would give $T=\pm G$, and $s(T)=x(T)$ would force
+$T+G=(0,0)$. Induction from $G,2G$, then negation, shows that $x$ is
+a square for even $n$ and twice a square for odd $n$. In particular
+$x>\sqrt2$. Write $f=s^2=x^3-2x$. A dyadic unit $x$ would be a
+square, giving $x\equiv1$ and $f\equiv-1\pmod8$, impossible.
+For nonunit $x$, $v_2(f)$ is $3v_2(x)$ if $v_2(x)<0$ and
+$1+v_2(x)$ otherwise. Thus $|f|_2\ne1$, in particular $f\ne1$.
+The change $(u,v)=(s^2X,s^3Y)$ gives
+
+\[
+v^2=u^3-3u+B,\qquad B=f+f^{-1},\qquad \Delta=-432(f-f^{-1})^2.
+\]
+
+The sections become
+\[
+P=(1,1/s-s),\quad Q=(1/f,1/s^3-s),\quad R=(-x,(1-x^2)/s).
+\]
+In particular the sign of each ordinate matters. The chord of $P,Q$ has slope $1/s$, giving $F=P+Q=(-1,1/s+s)$. The abscissae of $D=P-R$ and $E=F-R$ are $2x-1-2/x$ and $2x+1-2/x$, respectively, by the slopes $\mp(x^2-2)/s$. Throughout this section $E$ alone denotes the difference point. Replacing $s$ by $-s$ negates the rescaled points simultaneously.
+
+\subsection{Geometric height matrix}
+
+Work over algebraically closed constants on the base $C$. We use the minimal regular elliptic surface and the corrections of \cite[Section 11.8, Table 4]{ss}. Write $O$ for its zero section.
+
+
+\noindent At each of the three simple zeros of $s$ use $(U,V)=(s^2u,s^3v)$. The minimal coefficients have orders $4,4$ and the discriminant has order $8$, giving $\mathrm{IV}^*$. The section $Q$ is smooth on the original cubic there, with $(U,V)=(1,1)$ at the special point. For $P,R$, the weighted chart in the $\mathrm{IV}^*$ step of Tate's algorithm has coordinates $U/s^2,V/s^2$ and the two nonidentity multiplicity-one lines $V/s^2=\pm1$ in the special fibre, as seen from
+  \[
+(V/s^2)^2=1+s^4+s^2((U/s^2)^3-3U/s^2).
+\]
+  Thus $P,R$ meet the two nonidentity simple components according to the signs of $1,1-x^2$ respectively. They meet the same component only at $x=0$, where their first coordinates in this chart are distinct. Each self-correction is $4/3$, and the mutual correction sums to $4/3+2(2/3)=8/3$.
+
+\noindent Above $s=1,-1,i,-i$ there are twelve distinct points. Write $q_+=x^2-x-1,\ q_-=x^2+x-1$. Then $f-1=(x+1)q_+$ and $f+1=(x-1)q_-$ are separable. The minimal discriminant has order two with unit $c_4$, giving $\mathrm I_2$ in each case. At $f=\epsilon=\pm1$ the node is $(\epsilon,0)$. The nonidentity component is met by $P$ at all six points with $f=1$, by $Q$ at all twelve, and by $R$ only at $x=-\epsilon$ (four points). Each pair meeting that component, including a self-pair, contributes $1/2$.
+
+\noindent At the unique pole of $s$ of order three take $z=x/s$ as parameter and use $(z^2u,z^3v)$. The discriminant becomes a unit. The sections $P,Q$ reduce to $(0,-1)$, whereas $R$ reduces to $(-1,0)$. There are no other bad fibres.
+
+The discriminant degree is $3\cdot8+12\cdot2=48$, so $\chi(\mathcal O_{\mathcal E})=4$. All three sections are disjoint from $O$. Their mutual intersections are
+\[
+P\cdot Q=2,\qquad P\cdot R=0,\qquad Q\cdot R=2.
+\]
+Here are details to account for multiplicities. At the pole of $s$, the abscissa is a local coordinate along the fibre at $(0,-1)$, and $z^2(1-1/f)$ has order two. Elsewhere $P,Q$ can coincide only at $f=1$, and $P,R$ only at $x=-1$. In each case their abscissae differ to first order so the blow-up of the node separates them. For $Q,R$, $1/f+x=(x^2-1)^2/f$, so the only candidates are $x=\pm1$. Use $t=x-x_0$ as parameter. The derivatives of their ordinates there are $-2/s$ and $-2x_0/s$. They separate for $x_0=-1$. For $x_0=1$ the slopes agree and the abscissa difference has order exactly two. In the blow-up chart $((u-\epsilon)/t,v/t)$ the second coordinate is nonzero at their common point, so the first coordinate measures the contact, now of order one. There are two such base points.
+
+The formula $\langle S,T\rangle=\chi+S\cdot O+T\cdot O-S\cdot T-\sum_v\mathrm{contr}_v(S,T)$ with self-intersection $-\chi$ now gives
+\[
+M_{P,Q,R}=\begin{pmatrix}1&-1&1/3\\-1&2&0\\1/3&0&2\end{pmatrix},
+\qquad M'=M_{P,F,R}=\begin{pmatrix}1&0&1/3\\0&1&1/3\\1/3&1/3&2\end{pmatrix}.
+\]
+The determinant is $16/9$. For $z=(A,B_0,C_0)$,
+\[
+3z^tM'z=2\|z\|^2+(A+C_0)^2+(B_0+C_0)^2+2C_0^2.
+\]
+This proves generic independence. The arithmetic proof below derives the leading coefficients again directly, so it does not require a qualitative specialization theorem.
+
+\subsection{Heights and size of the source point}
+
+All logarithms are base two. Write $h$ for projective logarithmic height on $\mathbb P^1(\mathbb Q)$, so $h(\infty)=0$. Use the full abscissa height normalization
+\[
+H(T)=\lim_{k\to\infty}4^{-k} h(u(2^k T)),\qquad u(O)=\infty .
+\]
+Use $H_C$ with $x$ on the source. These heights are quadratic forms by \cite[Chapter IV, Theorem 4.7 and Proposition 4.9]{milne}. The usual half-height with natural logarithms equals $(\ln 2)H/2$.
+
+For $x=A/D$ in lowest terms on the source orbit, $D>0$, duplication gives
+\[
+x(2T)=\frac{(A^2+2D^2)^2}{4AD(A^2-2D^2)}.
+\]
+The gcd has no odd divisor by coprimality and subtraction of the two quadratic factors. It is $1$ for odd $A$ and $4$ for even $A$ by the numerator valuation. The unreduced numerator lies between $A^4$ and $4A^4$. After division by the gcd the numerator lies between $A^4/4$ and $4A^4$ and exceeds the denominator since $x(2T)>\sqrt2$. Thus $|h(x(2T))-4h(x(T))|\le2$, so $|H_C(T)-h(x(T))|\le2/3$. An exact expression for $H_C(G)$ is $1+\sum_{j\ge0}4^{-j-1}(h(x(2^{j+1}G))-4h(x(2^j G)))$. The tail after $k$ terms is bounded by $2/(3\cdot4^k)$. By induction using the duplication identity (the single step is \texttt{source\_double}), $\texttt{sourceX}\ k=x(2^kG)$. The kernel check \texttt{source\_bits} puts the numerator of $x(256G)$ in $[2^{57552},2^{57553})$, and the denominator is smaller by the real bound, hence
+\[
+\frac{57552-2/3}{65536}\le H_C(G)<\frac{57553+2/3}{65536}.
+\]
+In particular for $T=nG$,
+\[
+h(x)\ge \tfrac34 n^2-\tfrac23. \tag{1}
+\]
+
+\subsection{A weighted height and its duplication error}
+
+Fix one nonzero multiple. Use the usual product-formula absolute values $|p|_p=p^{-1}$. At a place $v$ put
+\[
+\begin{gathered}
+M_v=\max(|f|_v,|1/f|_v),\qquad m_v=M_v^{1/3},\\
+h_w([N:L])=\sum_v\log\max(|N|_v,m_v|L|_v).
+\end{gathered}
+\]
+The product formula makes this well defined. It differs from $h$ by at most $\sum\log m_v=2h(f)/3$, fixed on this fibre, so it gives the same limit $H$.
+
+Locally take $|\lambda|=m_v$ in an algebraic extension, choosing $\lambda=1$ for $m_v=1$ and $\lambda=m_v$ at the real place. Put $w=u/\lambda,\ a=1/\lambda,\ b=B/\lambda^3,\ W=\max(1,|w|)$. Define
+\[
+\begin{gathered}
+U=w^4+6a^2w^2-8bw+9a^4,\qquad V=4(w^3-3a^2w+b),\\ J=\max(|U|,|V|)/W^4.
+\end{gathered}
+\]
+Duplication takes $w$ to $w'=U/V$ projectively. Set $J(\infty)=1$. Indeed for the ordinary homogeneous duplication pair in $N,L$, the outputs at $u=N/L$ are $L^4\lambda^4 U,L^4\lambda^3 V$. The homogeneous outputs never vanish simultaneously, since the smooth cubic induces a duplication morphism of degree four on the abscissa line. This gives the telescoping formula
+\[
+H(S)=h_w(u(S))+\sum_v\sum_{j\ge0}4^{-j-1}\log J_v(w_j),\qquad
+w_j=u(2^jS)/\lambda. \tag{2}
+\]
+Only the real place and primes dividing $6$ or having nonunit $f$ or $f^2-1$ can contribute, as shown below. This finite set is independent of $j$, so summation over places commutes with the limit. The estimates include infinity.
+
+For the six sections let $g_\pm$ be as follows. The last columns give the main terms of $h_w$ and $H$ in units of $h(x)$.
+
+\begin{center}
+\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}\toprule
+$S$ & $u$ & $g_+$ & $g_-$ & $d_g=\deg(g_+g_-)$ & weighted & canonical \\
+\midrule
+$P$ & $1$ & $f-1$ & $1$ & $3$ & $2$ & $1/2$ \\
+$F$ & $-1$ & $1$ & $f+1$ & $3$ & $2$ & $1/2$ \\
+$R$ & $-x$ & $x+1$ & $x-1$ & $2$ & $2$ & $1$ \\
+$Q$ & $1/f$ & $f-1$ & $f+1$ & $6$ & $4$ & $1$ \\
+$D$ & $2x-1-2/x$ & $q_+$ & $x-1$ & $3$ & $8/3$ & $7/6$ \\
+$E$ & $2x+1-2/x$ & $x+1$ & $q_-$ & $3$ & $8/3$ & $7/6$ \\
+\bottomrule\end{tabular}\end{center}
+
+Write $X_v=\max(1,|x|_v)$ and $r_{\pm,v}=|g_\pm(x)|_v/X_v^{\deg g_\pm}$. Then
+\[
+\sum_v\log(r_{+,v}r_{-,v})=-d_g h(x). \tag{3}
+\]
+We compare the local series in (2) to $\tfrac12\log(r_{+,v}r_{-,v})$. The identities controlling the comparison are
+\[
+\begin{aligned}
+U+2wV&=9(w^2-a^2)^2,\\
+U-aV&=(w-a)^4-4(2w+a)(b-2a^3),\\
+V&=4((w-a)^2(w+2a)+b-2a^3).
+\end{aligned} \tag{4}
+\]
+The sign of $a$ may be switched throughout (4).
+
+\subsection{All finite places}
+
+Write $J_j=J(w_j)$. For $|w|>1$ one has $J=1$ by the leading term of $U$. For $|w|\le1$ one always has $J\le1$.
+
+Nonunit $f$. Here $|a|<1$, $|b|=1$. If $|w|<1$ then $|V|=|4|$. If $|w|=1$ then (4) gives $J\ge|9|$. Also $r_+r_-=1$ since either $|x|>1$ and the factors are monic up to sign, or $|x|\le1$ and both $f\pm1$ are units, as are their integral factors $x+1,q_+,x-1,q_-$. Thus the series is zero at $p\ge5$, bounded in absolute value by $2/3$ at $2$, and by $(\log 9)/3$ at $3$. This exhausts $p=2$.
+
+Unit $f$, odd $p$. Here $|x|=1$. If both $f\pm1$ are units then $p\ne3$ since $f$ is a square. We have $r_+r_-=1$ and $J=1$ everywhere. Indeed, simultaneous vanishing of $U,V$ modulo $p$ would force $w=\pm1$ and then $f=\pm1$ with matching signs.
+
+It remains to consider $e=|f-\epsilon|<1$ for $\epsilon=1$ or $-1$. Use $a=\epsilon$ in (4), so $|b-2a^3|=e^2$. Put
+\[
+d(w)=\min(1,\max(|w-\epsilon|,e)),\qquad d(\infty)=1.
+\]
+For $|w|\le1$ we have
+\[
+|9|\,d^2\le J\le d^2,\qquad d(w')\ge d^2. \tag{5}
+\]
+For the upper bound use the last two identities of (4). For the lower, if $|w-\epsilon|<e$, then $|V|=e^2$. Otherwise use the first identity when $|w+\epsilon|=1$. When $|w+\epsilon|<1$ the value of $V$ is a unit since at $-\epsilon$ the cubic reduces to $4\epsilon$. For the last inequality, either $e\ge d^2$ or $|U-\epsilon V|=d^4$ by (4), and $|V|\le d^2$. The same bounds hold for $|w|>1$ and at infinity, since doubling preserves this region.
+
+At the initial point in each row of the table,
+\[
+d_0=r_+r_-,\qquad d_0=1\ \text{or}\ |w_0-\epsilon|\le e=d_0.
+\]
+Indeed $x+\epsilon$ and $q_\epsilon$ are relatively prime even after reduction, since $q_\epsilon(-\epsilon)=1$. Exactly one is small and has absolute value $e$. For $R$ use $u-\epsilon=-(x+\epsilon)$, for $Q$ use $1/f-\epsilon$, and for $D,E$ use
+\[
+u_D-1=2q_+/x,\quad u_E+1=2q_-/x,\quad
+u_D+1=u_E-1=2(x-1)(x+1)/x.
+\]
+These also explain why the complementary factor gives distance one.
+
+When $d_0=1$, (5) keeps it one. Otherwise, for $p\ge5$, $|2w_0+\epsilon|=1$, so $|U-\epsilon V|=e^2$ and $d_1=1$. Consequently the entire finite-place series for $p\ge5$ is exactly $\tfrac12\log(r_+r_-)$. At $3$ one has $d_1\ge1/3$. This follows from $d_1\ge e$ if $e=1/3$, and for $e<1/3$ and $d_0=e$ from $|2w_0+\epsilon|=1/3$, giving $|U-\epsilon V|=e^2/3$. Hence $-\log d_j\le2^{j-1}\log3$ for $j\ge1$. By (5) the absolute error at $3$ is at most
+\[
+\frac{\log9}{3}+\sum_{j\ge1}\frac{2^j\log3}{4^{j+1}}=\frac{11}{12}\log3<\frac32
+\]
+using $3^5<2^8$. This bound includes the nonunit case.
+
+\subsection{Exact corrections at 2 and 3}
+
+For completeness the two bounded series can also be evaluated exactly. This refinement is independent of the threshold argument. Write $L_p=\sum_{j\ge0}4^{-j-1}\log J_j$, so these values include the main term $\tfrac12\log(r_+r_-)$.
+
+For nonunit $f$, choose $\lambda^3$ to be the larger of $f,1/f$ in absolute value. Then $b=1+a^6$ and $|a|\le p^{-2/3}$ since $f$ is a square. Valuations of $w$ lie in $\tfrac13\mathbb Z$ for nonzero finite $w$, and $w^3$ is rational. Inputs at infinity or with $|w|>1$ give zero.
+
+
+\noindent At $2$, for $|w|=1$ the numerator is a unit and the next point is outside the unit ball or at infinity, so $L_2=0$. For $|w|=2^{-1/3}$, $w^4$ dominates in $U$ and $|V|=1/4$, so the next point is outside and $L_2=-1/3$. For $|w|\le2^{-2/3}$ we have $|U|\le2^{-8/3}$ and $|V|=1/4$. The same region persists and $L_2=-2/3$.
+
+\noindent At $3$, for $|w|\le1$ let $q=v_3(w^3+1)$, allowing $+\infty$. If $q=0$, $V$ is a unit and $w'\equiv w$ in the residue field by (4), so $L_3=0$. For $q=1$, $|V|=1/3$ and (4) gives $|w'-w|\le1/3$, whence $|w'^3-w^3|\le1/9$. Thus $q=1$ persists and $L_3=-(\log3)/3$. If $q\ge2$, $|V|\le1/9$ and $|U+2wV|=1/9$. Hence $J=1/9$, and the next point is outside the unit ball, at infinity, or has residue different from $w$ and hence different from the unique cube root of $-1$ in characteristic three. This gives $L_3=-(\log3)/2$.
+
+For unit $f$ at $3$ the sign is $+1$. If $d_0=1$, all terms are zero since an integral $w$ away from 1 gives a unit $V$ modulo 3. Otherwise put $k=v_3(f-1)$, $\delta=b-2$, $h=w-1$. Initially $|h|\le3^{-k}$ and $|\delta|=3^{-2k}$. Thus $|V|=3^{-2k}$ and $J_0=3^{-2k}$. If $k=1$, (4) gives $|w'-1|\le1/3$, preserving this case, so $L_3=-2(\log3)/3$. If $k\ge2$, the first iterate satisfies
+\[
+h_1=\frac{h^4/(4\delta)-(3+2h)}{1+h^2(h+3)/\delta}\equiv-3\pmod9.
+\]
+Indeed the denominator is $1\bmod3$ and the numerator is $-3\bmod9$. Thus $|V_1|\le3^{-4}$ and $|U_1-V_1|=3^{-4}$ from (4). It follows that $d_2=1$ and
+\[
+L_3=-(k/2+1/4)\log3.
+\]
+
+\subsection{The real place}
+
+Here $0<a=1/m<1$, $b=1+a^6$, $K=\max(1,f)$, $e=1-a^3=|f-1|/K>0$, and $b-2a^3=e^2$. Define $d=\min(1,\max(|w-a|,e))$ with value one at infinity. We claim the following uniform inequalities for every real projective input.
+\[
+2^{-15}d^2\le J\le64d^2,\qquad d(w')\ge 2^{-8}d^2. \tag{6}
+\]
+
+Write $T=\max(|U|,|V|)$. For $d<1$ we have $|w|\le2$, so (4) gives $|V|\le20d^2$ and $|U|\le41d^2$. For $d=1$ the coefficient sums give $J\le32$.
+
+For the lower bound, $|w|>4$ gives $U/W^4\ge1-16/4^3$ since the only possibly negative term is $-8bw$ with $b\le2$. For $|w|\le4$, (4) gives $(w^2-a^2)^2\le T$. If $|w^2-a^2|\ge1/8$ we are done since $W^4\le256$. Otherwise if $w\le0$, then
+\[
+V/4=w(w^2-a^2)-2a^2w+b\ge1/2.
+\]
+For $w\ge0$ and $w+a<1/4$, $V/4\ge1-3/64$. In the remaining case $|w-a|^2\le16T$ and $e^2\le T/4+6|w-a|^2\le97T$. Since $97\cdot256<2^{15}$ this proves the first part.
+
+For propagation we need only consider $e<d^2/128$. Then $|w-a|\ge d$. For $|w|\le2$, (4) gives $|U-aV|\ge d^4-20e^2\ge d^4/2$ and $T\le81d^2$ (use the coefficient bound on $[-2,2]$ if $d=1$). For $|w|>2$, $d=1$, $T/W^4\le6$ by the displayed polynomials and $|U-aV|/W^4\ge1/16-12e^2>1/32$. In either case $d(w')\ge |U-aV|/T$ if that ratio is at most one, and equals one if it exceeds one. This proves (6).
+
+Initial distance and first iterate. For $P,Q,D$ one has $e\le d_0\le2e$. The upper bound follows from $w-a=(u-1)/m$. For $Q$ use $K/(fm)\le2$ if $f\ge1/2$, and $e\ge1/2$ otherwise. For $D$ use $2K/(mx(x+1))\le2$. For $F,R,E$, $d_0\ge1/2$, since if $e<1/2$ then $m<2^{1/3}$ and $|u-1|\ge1$.
+
+We have $d_1\ge2^{-10}$ in all rows. For $F,R,E$ use (6). In the other three rows it suffices to treat $e<2^{-10}$ since $d_1\ge e$. Here $a>3/4$, $|w_0-a|\le2e$, so $|2w_0+a|\ge1$ and (4) gives $|U-aV|\ge4e^2-16e^4\ge e^2$. Also $T\le41d_0^2\le164e^2$. This proves the assertion.
+
+To compare $d_0$ with the table, $1/8\le K/x^3\le1$ by splitting at $x=2$. For $P,Q$ we have $r_+=eK/x^3$ and for $D$ we divide that expression by $1+1/x$. For the other rows $1\le r_+\le2$. In all rows $1/8\le r_-\le2$ by $x>\sqrt2$ and the explicit factors. Thus
+\[
+1/4\le d_0/r_+\le32,\qquad
+\left|\tfrac12\log d_0-\tfrac12\log(r_+r_-)\right|\le4.
+\]
+From $d_1\ge2^{-10}$ and (6), induction gives $-\log d_j+8\le18\cdot2^{j-1}$ for $j\ge1$. The upper deviation of the real series from $\tfrac12\log d_0$ is at most $\log(64)/3=2$ since $d_j\le1$. The lower deviation is bounded in magnitude by
+\[
+15\sum_{j\ge0}4^{-j-1}+18\sum_{j\ge1}2^j4^{-j-1}=5+18/4.
+\]
+This controls arbitrarily close approaches to the real singular parameter without a lower bound for $|f-1|$.
+
+\subsection{Specialization and exclusion of large relations}
+
+We first verify the weighted column of the table with absolute error at most $4$. There is no finite-place loss in $h(f)$ relative to $3h(x)$ because the polynomial is monic integral. The real comparison with $K$ gives
+\[
+3h(x)-3\le h(f)\le3h(x).
+\]
+For $P,F$, $h_w=2h(f)/3$. For $Q$, $h_w=4h(f)/3$, by splitting the places according as $|f|$ is below or above one and using the product formula. For $R$, the excess over $\sum\log m_v$ vanishes at every finite place since $|x|_v>1$ gives $m_v=|x|_v$. At infinity $x/m\le2$ (split at $x=2$), so the excess is at most one.
+
+For $D,E$ the finite excess is zero at $|x|_p\ge1$. At odd $p$ with $|x|_p<1$ it is $(2/3)\log |1/x|_p$, since $|f|_p=|x|_p$ and $|u|_p=|1/x|_p$. At $2$ with $k=v_2(x)>0$ we have $v_2(f)=k+1$ and the excess is $\max(0,(2k-4)/3)$. For $k=1$ the cancellation $v_2(2x^2\mp x-2)\ge2$ gives zero excess. For $k>1$ this valuation is one. This costs at most $4/3$ relative to $2k/3$. Since $x>1$ the finite sum of $\log^+|1/x|_p$ is $h(x)$. The real excess lies between zero and three by $|u|\le3x$ and $x/m\le2$. Thus the total weighted height in these rows lies between $(8/3)h(x)-2-4/3$ and $(8/3)h(x)+3$.
+
+Combining (2), (3), the local bounds and the weighted column, we get for each row with last entry $\kappa_S$
+\[
+|H(S)-\kappa_S h(x)|\le 4+\tfrac23+\tfrac32+4+5+\tfrac{18}{4}<20. \tag{7}
+\]
+In particular $\kappa_S$ is the weighted coefficient minus $d_g/2$. This derivation uses only the explicit duplication formula and quadraticity of the canonical height.
+
+In the basis $P,F,R$ let $L$ be the symmetric matrix representing $H$. Its diagonal is supplied by the first three rows and its off-diagonals by $2L_{ij}=H(S_i)+H(S_j)-H(S_i-S_j)$, using $P-F=-Q$. Thus $L-(h(x)/2)M'$ has diagonal errors at most $20$ and off-diagonal errors at most $30$. For any real vector $z$, bounding mixed products by $2|z_i z_j|\le z_i^2+z_j^2$ gives
+\[
+|z^t(L-(h(x)/2)M')z|\le80\|z\|^2. \tag{8}
+\]
+In the original basis put $y=(a,b,c)$, $z=(a-b,b,c)$. Then $\|z\|^2\le3\|y\|^2$. Since $z^tM'z\le(8/3)\|z\|^2$ and $|H_C(nG)-h(x)|\le2/3$, an explicit specialization bound is
+\[
+\left|H(aP+bQ+cR)-\tfrac12 H_C(nG)y^tM_{P,Q,R}y\right|\le243\|y\|^2.
+\]
+
+For the threshold use (8) directly. Write $T_3=3y^tM_{P,Q,R}y$ and $N=\|z\|^2$. By the sum of squares for $M'$, $T_3\ge2N$. A relation forces $H=0$, so $h(x)T_3/6\le80N$. By (1),
+\[
+(9n^2-8)T_3\le5760N.
+\]
+This is precisely \texttt{HeightInput} for positive indices. For $|n|\ge18$ the left side is at least $5816N$, forcing $N=0$. No assumptions on target torsion were needed here.
+
+\subsection{Exact descent on the remaining fibres}
+
+The argument here proves \texttt{DescentInput} whenever its local data and source equation hold, including for points outside the particular list. A good test prime $p\ge5$ has integral $x,s$ at $p$ and $f\bmod p\notin\{0,1,-1\}$. In particular the rational fibre is smooth and every displayed section is defined. The test polynomial is
+\[
+C_f(u)=u^3-3u+f+1/f.
+\]
+
+First find one good prime $p_0$ at which $C_f$ has no root. A rational root would be $p_0$-integral by monicity and would reduce to a root. Hence the rational group has no nonzero 2-torsion. In particular if a relation has all coefficients even, dividing all three by two still gives a relation.
+
+For each row $(p,r,k)$, the test verifies $C_f(r)=0\bmod p$. The discriminant is a unit, so Hensel's lemma gives a root $\alpha\in\mathbb Z_p$ reducing to $r$. No rational abscissa equals $\alpha$ by the preceding no-root test. On rational points the map
+\[
+S\longmapsto [u(S)-\alpha]\in\mathbb Q_p^\times/\mathbb Q_p^{\times2},\qquad O\longmapsto[1],
+\]
+is a homomorphism. Indeed the three intersections of a nonvertical line $v=\ell u+d$ with the cubic have abscissae $u_i$ counted with multiplicity. Evaluate $C_f(u)-(\ell u+d)^2=\prod_i(u-u_i)$ at $\alpha$ to get $\prod_i(u_i-\alpha)=(\ell\alpha+d)^2$. This works for tangencies too. Inverses have identical abscissae, which also deals with vertical lines. The identity case is immediate.
+
+Project a square class to a bit by taking the Legendre character of its unit part, sending squares to zero. This is additive modulo two because removing the uniformizer power is multiplicative. The three arguments $1-r,-1-r,-x-r$ in the rows below are nonzero modulo $p$, as the tests verify. Thus Euler's criterion directly gives the three bits on $P,F,R$ with weights $4,2,1$ respectively, encoded as $k$. A relation in the original basis forces every row to annihilate the parity vector of $(a-b,b,c)$. This and the halving property prove the two assertions of \texttt{DescentInput}.
+
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}\toprule
+$n$ & $p_0$ & first row & second row & third row \\
+\midrule
+$2$ & $19$ & $(11,4,7)$ & $(23,19,5)$ & $(41,7,4)$ \\
+$3$ & $7$ & $(23,19,5)$ & $(29,3,4)$ & $(43,20,3)$ \\
+$4$ & $19$ & $(23,13,5)$ & $(41,18,6)$ & $(53,9,4)$ \\
+$5$ & $13$ & $(23,17,7)$ & $(29,26,2)$ & $(41,7,4)$ \\
+$6$ & $31$ & $(29,22,4)$ & $(41,23,6)$ & $(59,36,5)$ \\
+$7$ & $37$ & $(19,10,7)$ & $(19,12,4)$ & $(29,22,5)$ \\
+$8$ & $19$ & $(23,13,5)$ & $(53,38,3)$ & $(59,35,2)$ \\
+$9$ & $37$ & $(23,19,5)$ & $(41,18,7)$ & $(59,56,3)$ \\
+$10$ & $37$ & $(11,4,7)$ & $(23,19,5)$ & $(71,33,4)$ \\
+$11$ & $37$ & $(11,8,2)$ & $(29,7,3)$ & $(43,5,6)$ \\
+$12$ & $19$ & $(71,33,5)$ & $(83,45,4)$ & $(151,85,7)$ \\
+$13$ & $73$ & $(19,10,7)$ & $(19,12,4)$ & $(43,5,6)$ \\
+$14$ & $97$ & $(43,24,6)$ & $(43,30,2)$ & $(59,40,3)$ \\
+$15$ & $19$ & $(29,7,3)$ & $(59,54,4)$ & $(71,15,2)$ \\
+$16$ & $19$ & $(41,34,2)$ & $(43,24,6)$ & $(43,30,3)$ \\
+$17$ & $37$ & $(41,18,7)$ & $(53,15,4)$ & $(71,67,1)$ \\
+\bottomrule\end{tabular}\end{center}
+
+Exact verification procedure. Start at $G$ and use the rational chord law to obtain $nG$. For each prime listed use trial division, reduce the rational coordinates with nonzero denominators, and check goodness. For the no-root column check every residue $r$ fails $fr^3+f^2+1\equiv3fr$. For the other columns check this equality and raise each of the three arguments to $(p-1)/2$ modulo $p$ to obtain $+1$ for each zero bit and $-1$ for each one bit. Finally for every nonzero three-bit vector there must be a row with dot product one modulo two. The theorem \texttt{finite\_data} verifies these integer operations and exact coverage of $2,\ldots,17$ by kernel reduction. A repeated prime in two columns supplies two distinct roots.
+
+It follows that any relation has $a-b,b,c$ even, hence $a,b,c$ even. Repeated halving contradicts the existence of a nonzero relation, since the sum of absolute values strictly decreases. This proves independence for each remaining positive index. Negating the source ordinate preserves degeneracy. Together with the height bound and the two explicit relations at $\pm G$, this proves Theorems~\ref{overview} and~\ref{p3}.
+The integer descent uses no generators of the specialized Mordell--Weil
+groups. The absence of rational two-torsion is needed only in the finite
+range.
+
+\section{The tangent and the opposite corner}\label{p1}
+Return to row H, with centre one. Write $h=h(t)=T_0/U$ and
+$k=h(s)$. Taking $u_0=(h+k)/2$, $v_0=(h-k)/2$ gives
+\[
+\begin{gathered}
+ (D,F,B,H)=(1-h,1+h,1-k,1+k),\\
+ A=1+u_0,\quad G=1+v_0,\quad J=1-u_0 .
+\end{gathered}
+\]
+Reversing $s$ interchanges $A,G$. Define
+\[
+\begin{aligned}
+ M_0&=4t^5+t^4-12t^3+2t^2-8t+1,\\
+ N_0&=t^5+8t^4+2t^3+12t^2+t-4,\\
+ d&=17+6h-7h^2,\qquad n=13-2h+5h^2 .
+\end{aligned}
+\]
+For $s=-M_0/N_0$ we have $A=(1+h)n^2/d^2$, by expanding
+$M_0^2+N_0^2=C^5d$ and the aperture numerator.
+This is the tangent section considered in the genus-seven nonexistence part of Theorem~\ref{bridges}. Its $J$ entry satisfies
+\[
+\begin{aligned}
+ d^2 J&=2d^2-(1+h)n^2=(1-h)Q(1+h),\\
+ Q(X)&=25X^4-168X^3+568X^2-32X+16 .
+\end{aligned}
+\]
+Here $d$ is positive on $[-1,1]$ and $1-h$ is a nonzero square at
+every rational parameter. Homogenize $R,L,C$ to degree two, and
+$Q$ to degree four as $Q_h$. Set
+$H_{\rm hom}(u,v)=Q_h(R(u,v)^2,C(u,v)^2)$.
+The discriminant of $Q$ is $2^{44}\cdot17$ and $Q(0)Q(2)\ne0$.
+The degree-four map $X=1+h$ branches only at $0,2,\infty$, so the
+sixteen roots of $H_{\rm hom}$ are simple. Its value at $(1,0)$ is
+409. Thus the smooth completion $\mathcal C$ of
+$y^2=H_{\rm hom}(t,1)$ has genus seven. Clearing the parameter
+denominator multiplies $y$ by $v^8$, and a rational square root of
+an integer is integral. This also describes the chart at infinity
+by using the other homogeneous coordinate.
+
+\begin{theorem}\label{empty}
+For all $u,v,w\in\Z$, $w^2=H_{\rm hom}(u,v)$ implies $u=v=0$.
+Consequently $\mathcal C(\Q)=\varnothing$.
+\end{theorem}
+\begin{proof}
+Suppose $(u,v)\ne(0,0)$.
+
+Write \(r=R(u,v),\,l=L(u,v),\,c=C(u,v)\). The input identity and the conic equation give
+\[
+ c\ne0,\qquad r^2+l^2=2c^2,\qquad
+ w^2=Q_h(r^2,c^2),
+\]
+where \(Q_h(X,Z)=25X^4-168X^3Z+568X^2Z^2-32XZ^3+16Z^4\).
+In fact this larger system is impossible. Divide \(r,c\) by their positive gcd \(b\). The equations give \(b^2\mid l^2\) and \(b^8\mid w^2\), so we can divide \(l,w\) by \(b,b^4\) respectively. Now \(\gcd(r,c)=1\). Squares modulo 4 show that even \(c\) would force both legs even, and odd \(c\) forces both legs odd.
+
+Put
+\[
+ A=5r^4+12r^2c^2+4c^4,\qquad N=rc(3r^2-2c^2).
+\]
+The key identity, by expansion, is
+\[
+ Q_h(r^2,c^2)=A^2-32N^2
+  =(A+4\sqrt2\,N)(A-4\sqrt2\,N).
+\]
+Here \(A>0\) and \(A\equiv5\bmod8\). The integer \(w\) is odd. The two integers \((A\pm w)/2\) sum to \(A\) and have product \(8N^2\). Both are nonnegative. Call the odd one \(D\). The other is divisible by 8, say \(8e\). Hence
+\[
+ D+8e=A,\qquad De=N^2.
+\]
+Let \(g=\gcd(D,e)>0\). Then \(g\mid A\) and \(g^2\mid N^2\), so \(g\mid N\). The coprime nonnegative factors \(D/g,e/g\) multiply to a square, hence are squares \(s^2,t^2\). This includes a possible zero factor. For example, for coprime \(x,y\ge0\) with \(xy=z^2\), one has \(\gcd(x,z)^2=\gcd(x^2,xy)=x\).
+
+Bounding the twist. Any common divisor \(g\) of \(A,N\) is odd. It is coprime to \(r\) since \(A\equiv4c^4\bmod r\). Use
+\[
+ 32r^5c=A\,rc+N(9r^2+2c^2).
+\]
+Cancellation gives \(g\mid c\), and then \(g\mid5r^4\), so \(g\mid5\). This step eliminates every other prime, including 17. If \(g=1\), then \(s^2\equiv A\equiv5\bmod8\), impossible. Thus
+\[
+ \boxed{g=5,\quad 5\mid c,\quad A=5s^2+40t^2,\quad N^2=25s^2t^2.}
+\]
+
+The surviving twist fails at 7. The nonzero square residues are \(1,2,4\). Since \(-1\) is a nonsquare, \(7\mid c\) would give \(7\mid r,l\), contrary to primitivity. In the following complete residue table \(X=r^2/c^2\bmod7\).
+
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcc@{}}\toprule
+\(X\) & \(2-X\) & \(Q(X)\bmod7\) \\
+\midrule
+$0$ & $2$ & $2$ \\
+$1$ & $1$ & $3$ \\
+$2$ & $0$ & $6$ \\
+$4$ & $5$ & $4$ \\
+\bottomrule\end{tabular}\end{center}
+
+Both right columns must be squares, so \(7\mid r\). Now \(N=0\bmod7\), hence \(st=0\bmod7\). But
+\[
+ 0\ne4c^4\equiv A\equiv5(s^2+t^2)\pmod7.
+\]
+The left side is a square and the right side is 5 times a nonzero square. This contradiction proves the theorem. It uses two local conditions on a global factorization.
+
+\end{proof}
+
+\subsection{The sign quotients}
+
+All equations denote smooth projective models. Use \(U=R/C,\ V=L/C,\ X=U^2,\ Y=y/C^4\) on the affine chart \(v=1\). Then
+\[
+ \mathbb Q(\mathcal C)=\mathbb Q(X)(\sqrt X,\sqrt{2-X},\sqrt{Q(X)})
+   =\mathbb Q(X)(U,V,Y).
+\]
+Indeed \(t=(2+U+V)/(U-V)\) generically. The three square classes are independent even over algebraically closed constants by valuations at \(0,2\) and a simple root of \(Q\). Thus the sign changes \(a,b,h\) of \(U,V,Y\), respectively, generate a group of order eight. On the parameter they give
+\[
+ a(t)=(1-t)/(1+t),\qquad b(t)=(t+1)/(t-1),\qquad ab(t)=-1/t.
+\]
+The lifts of \(a,b\) fix \(Y\), so \(y\) scales by \((C(t')/C(t))^4\). In particular \(\iota=ab\) negates both legs. The substitution \(1/t\) interchanges the legs with minus signs and changes \(X\) to \(2-X\), which does not preserve the quartic branch set.
+
+Each index-two subgroup fixes a quadratic subfield over \(\mathbb Q(X)\). The right column follows from the number of branch points of the double cover.
+
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcc@{}}\toprule
+Square root retained & Its square & Genus \\
+\midrule
+\(U,V,UV\) separately & \(X,2-X,X(2-X)\) respectively & $0$ \\
+\(Y\) & \(Q(X)\) & $1$ \\
+\(UY\) & \(XQ(X)\) & $2$ \\
+\(VY\) & \((2-X)Q(X)\) & $2$ \\
+\(UVY\) & \(X(2-X)Q(X)\) & $2$ \\
+\bottomrule\end{tabular}\end{center}
+
+Call the last four curves $E_Q,D_0,D_2,D_{02}$ in order. Each map from $\mathcal C$ in the table has degree four.
+
+For the order-two subgroups the following table specifies generators for the invariant fields. Set \(z=V/U,\ F(z)=z^8+136z^4+192z^2+80\). Then \(X=2/(1+z^2)\) and \(Q(X)=16F(z)/(1+z^2)^4\).
+
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcc@{}}\toprule
+Generator & Equation of quotient & Genus \\
+\midrule
+\(h\) & \(U^2+V^2=2\) & $0$ \\
+\(b\) & \(Y^2=Q(U^2)\), denoted \(C_3\) & $3$ \\
+\(a\) & \(Y^2=Q(2-V^2)\) & $3$ \\
+\(ab\) & \(((1+z^2)^2Y/4)^2=F(z)\) & $3$ \\
+\(bh\) & \((VY)^2=(2-U^2)Q(U^2)\) & $4$ \\
+\(ah\) & \((UY)^2=(2-V^2)Q(2-V^2)\) & $4$ \\
+\(abh\) & \(((1+z^2)^3UY/4)^2=2(1+z^2)F(z)\) & $4$ \\
+\bottomrule\end{tabular}\end{center}
+
+Each listed field has index two by adjoining one missing sign. The polynomials are squarefree by the branch description, with \(Q(0)Q(2)\ne0\) and \(F(\pm i)=25\).
+
+Pullback of differentials gives an isogeny decomposition
+\[
+ J(\mathcal C)\sim E_Q\times J(D_0)\times J(D_2)\times J(D_{02}).
+\]
+Indeed the four spaces have distinct sign characters, and their dimensions add to seven. This also gives \(J(C_3)\sim E_Q\times J(D_0)\). For any row of the order-two table take precisely the characters trivial on that generator.
+
+The norm descent bypasses a rational point computation on all these
+quotients. In the next case a genus-two quotient is itself useful for
+descent, even though its rank equals its genus.
+
+\section{The adjacent-corner bridge}\label{adj}
+The missing cells of $ABDEFGH$ are $C,J$. A quarter turn takes
+$AC$ to $CJ$, and the four adjacent pairs are $AC,CJ,JG,GA$.
+Now take $s=M_0/N_0$ and again put $k=h(s)$. Define
+\[
+ F_5(h)=24h^5+9h^4-484h^3-282h^2+580h+409 .
+\]
+The two identities
+\[
+ kd^2=(2+h)d^2-2(1+h)n^2,\qquad F_5=(2+h)d^2-(1+h)n^2
+\]
+give $G=(1+h)n^2/d^2$ and $A=F_5/d^2$. Thus the bridge is
+$C_9\colon w^2=F_5(h(t))$.
+
+It gives all seven squares $ABDEFGH$ with respective roots
+\[
+ w/d,\quad L(s)/C(s),\quad v,\quad 1,\quad u,\quad un/d,\quad R(s)/C(s).
+\]
+Here $u=R(t)/C(t)$ and $v=L(t)/C(t)$. The polynomial identities are in \texttt{bridge}. In particular $M_0^2+N_0^2=C^5d$ and $F_5=(2+h)d^2-(1+h)n^2$. The offsets are generically distinct up to sign and nonzero since $k=2+h-2(1+h)n^2/d^2$ is not proportional to $h$ (its constant term at zero is nonzero), and the four forms $h,k,(h+k)/2,(h-k)/2$ are pairwise nonproportional.
+
+The polynomial is squarefree. In ascending order modulo 7 start with $F_5,F_5'$ and pseudo-divide, replacing the dividend $a$ by $\operatorname{lc}(b)a-\operatorname{lc}(a)X^{\deg a-\deg b}b$ until it has smaller degree. The successive remainders are $(2,5,0,2),(6,5,6),(6,4),(3)$. None of $1,-1,-3$ is a root, and $d,n$ are coprime ($5d+7n=16(h+11)$, $d(-11)\ne0$) with $d(-1)\ne0$, so no zero of $F_5$ hits a denominator or bad H fibre. There are 20 simple branch points and the poles above infinity have even order. This quadratic cover has genus 9.
+
+On the pointed H quartic the two conjugate points are distinct generically and coincide at a good ramification point. The quartic itself is smooth there by its discriminant, and the parameter is finite projectively. Their difference specializes to $O$, so is nontorsion by the same formal-group injection. The point therefore lies outside the rational span of all old sections, giving rank at least 3.
+
+Thus $C_9$ maps to $H_2:W^2=F_5(h)$ with $W=w$. The map is the biquadratic extension adjoining $\sqrt{1+h},\sqrt{1-h}$. The finite branch sets above $1,-1$ have two points each, and infinity already has even order on $H_2$. The disjoint odd supports prove independence, and Riemann--Hurwitz gives $2g-2=4(2\cdot2-2)+4\cdot2=16$. The hyperelliptic polynomial $(1+t^2)^{10}F_5(h(t))$ has leading coefficient 409. All rational points of the smooth model project to rational $t\in\PP^1$ and thus to finite $h$.
+
+\subsection{A short 2-descent on the quotient}
+
+Use $X=24h,Y=24^2W$, so $Y^2=f(X)=24^4 F_5(X/24)$ is monic. Work in the quintic field
+\[
+g(z)=z^5+7z^4+12z^3-6z-2=0,\qquad
+ \alpha=z^4+20z^3+80z^2+80z+2.
+\]
+We have $f(\alpha)=0$. Modulo 5, $g$ is irreducible (gcd with $z^{25}-z$ is one), so $\alpha$, visibly nonrational, generates the field. The power basis is integral maximal. Indeed the discriminant is $-205824=-2^{10}3\cdot67$ and the only index question is 2. There $g\bmod2=z^4(z+1)$ and the constant term has valuation one, so Dedekind's index criterion applies. The two local factors have $(e,f)=(4,1),(1,1)$. At 3 and 67 the pairs are $(2,1),(1,3)$, from the repeated roots 1 and $-10$ and the irreducible cubic cofactors. At 3 the cofactor is $z^3+2z+1$ and at 67 it is $z^3+54z^2+38z+4$.
+
+The Minkowski bound $5! (4/\pi)\sqrt{205824}/5^5<23$ proves class number one with this certificate. At $5,7,11,13,17,19$ the factor degrees are respectively $(5),(5),(1,4),(2,3),(2,3),(1,4)$ by modular division. The two primes at 2 and the degree-one primes at 3, 11, 19 have generators
+\[
+\begin{gathered}
+z,\ z+1,\ 7+10z-17z^2-13z^3-2z^4,\\ -7-7z+18z^2+13z^3+2z^4,\ -1-2z+7z^2+6z^3+z^4.
+\end{gathered}
+\]
+Their signed norms are $2,2,-3,-11,19$ by the multiplication determinants in \texttt{norms}.
+
+Let $J=\operatorname{Jac}(H_2)$. Use the odd-degree Kummer description \cite{stoll} with base point infinity. Classes are in the square-norm kernel of the quintic algebra modulo squares, a point contributing $X-\alpha$. Only 2, 3 and 67 need be considered for odd valuations, since $\operatorname{disc} f=-2^{94}3^{13}67$. At 2 and 67 all valuations are even. Here are details accounting for general local divisor classes. Represent by closed points and take norms from their fields of definition. For an integral abscissa in any such field, its differences can be nonunits in only one of the two original local factors since their residual root sets are disjoint (at 2 the roots reduce to 0 and 1, at 67 to a double root 16 and an irreducible cubic). After norm back, the total norm is square and both residue degrees odd, forcing even valuation. At a pole the valuation of $X$ is even by the monic odd degree. One can move divisors off the branch locus. At good primes an integral abscissa reducing to a root meets a unique simple Hensel lift over its field of definition. Its difference has even valuation by the equation, and taking norms preserves even valuations. At 3 the two parities must agree.
+
+Put $B=-72-\alpha,\ C'=120-\alpha$. They come from $(-3,64),(5,128)$ on $H_2$. Both have valuation one at each prime above 3 by reduction of $\alpha$ and the norm of valuation four. Their real signs in increasing order of the real roots of $f$ are $(+,-,-),(+,+,+)$. Thus they are independent. There is no rational 2-torsion by irreducibility.
+
+After dividing by $B$ as needed, the class comes from a unit by principality. The norm-positive unit classes have dimension three by Dirichlet and the negative norm of $-1$. A basis is
+\[
+U=9+7z-18z^2-13z^3-2z^4,\quad
+ V=5+9z-13z^2-12z^3-2z^4,\quad C'/B
+\]
+where the last class is represented by the unit $C'/(Bz^2)$, as follows by comparing the norms and the valuations at $z$ below. The first two have norm one and signs $(-,+,-),(+,+,+)$. For exact sign verification the real roots of $g$ are in the intervals of radius $10^{-6}$ around $-4.246100,-2.442383,0.710248$. Substitution gives opposite endpoint signs and ordinary interval evaluation gives the stated signs and the indicated ordering of $\alpha$. The negative discriminant forces just three real roots. At the degree-one prime over 3, $V$ reduces to $2$, so this sign-invisible unit is nonsquare. The independent sign vectors of $U,C'/B$ then give the claimed basis.
+
+The real Kummer image has positive first component since a real point has $X$ at least the smallest real root and complex pairs contribute positive norms. This removes $U$. At 3 the local image has dimension one. Indeed local multiplication by two is invertible on a sufficiently small open subgroup, so the index is the order of local 2-torsion, which is two from the two irreducible factors. The image is generated by $B$ with odd parities. The even-parity $V$ is locally nonsquare, so is excluded. We obtain exactly
+\[
+\operatorname{Sel}^{(2)}(J/\mathbb Q)=\langle B,C'\rangle,\qquad
+ \operatorname{rank}J(\mathbb Q)=2,\quad \mathrm{Sha}(J/\mathbb Q)[2]=0.
+\]
+This proves the rank without an analytic assumption or saturation at odd primes. Ordinary rank-less-than-genus Chabauty does not apply. 
+
+\subsection{Empty bridge by two local tests}
+
+For coprime integers $a,b$ representing $t$ projectively,
+\[
+h=\frac{4ab(a^2-b^2)}{(a^2+b^2)^2}\in 8\mathbb Z_2\cap 3\mathbb Z_3.
+\]
+For opposite parity this follows at 2 from the even factor, and for two odd numbers the denominator has valuation two while $8\mid a^2-b^2$. At 3 the denominator is a unit and the numerator vanishes. This includes $t=\infty$. The rational parameter never gives a pole of $h$. At 3, $24h$ has valuation at least two, while $\alpha$ has valuation one in both factors by its norm and reduction. Hence the only possible classes are $B,C'$.
+
+At the ramified prime over 2 use uniformizer $z$. The quotient modulo $z^8$ is
+\[
+(\mathbb Z/4)[z]/(z^4-2),
+\]
+since $g\bmod4=(z-1)(z^4-2)$ there and the factors are coprime. Divide $-\alpha,B,C'$ by $z^{12},z^{24},z^{26}$ respectively. The resulting integral units reduce to
+\[
+A_0=3+2z^3,\quad B_0=1+2z+3z^2,\quad C_0=3+z^3.
+\]
+The exact division identities and reductions are in \texttt{field, localUnits}. As $v_z(24h)\ge24$, $X-\alpha$ gives the same first residue. The product $A_0 C_0$ cannot be square already modulo 2 by its odd cubic coefficient. Also $A_0 B_0=3+2z+z^2+2z^3$ is not square. In this quotient a square depends only on the four bits of its root modulo 2. All sixteen are checked by \texttt{dyadic}. Hence $C_9(\mathbb Q)=\varnothing$. In fact no finite rational point of $H_2$ has $h$ satisfying those two local divisibilities simultaneously.
+
+\subsection{Automorphisms and twists}
+
+The hyperelliptic involution is the entire geometric automorphism group of $H_2$. The quintic Galois group is $S_5$ by irreducibility and complex conjugation acting as a transposition (the conjugate transpositions form a connected graph by primitivity). A reduced automorphism group on the six branch points is normalized by this $S_5$. Its intersection with $S_5$ is trivial, as a nontrivial normal subgroup contains a 3-cycle, which would fix three points. Thus its order is at most six by the index. Conjugation by $A_5$ acts trivially on this group since groups of order at most six have automorphism group of order at most 24. The centralizer of $A_5$ in $S_6$ is trivial.
+
+The full geometric automorphism group of $C_9$ is $(\mathbb Z/2)^3$, all defined over $\mathbb Q$. On the hyperelliptic line $t$, the two involutions $-1/t,(t+1)/(t-1)$ preserve $h$ and generate a rational four-group $V$. It acts freely on the twenty branch points, with five blocks corresponding to the quintic roots. Write $L$ for the reduced geometric automorphism group. It acts faithfully on these points and contains $V$. Galois normalizes $L$ and centralizes $V$.
+
+By the classification of finite subgroups of $\mathrm{PGL}_2$ \cite{beauville}, an automorphism of $L$ fixing $V$ pointwise cannot have order five. Here are details. In the dihedral case the rotation order $n$ must be even, and at most twenty since a rotation has just two fixed points on the line and acts freely elsewhere. For $n>2$ the rotation subgroup is characteristic. On fixing a reflection of $V$ the only choice remaining is a unit modulo $n$, and none of these ten even $n$ has $5\mid\varphi(n)$. For the four-group itself this is immediate. The groups $A_4,S_4$ have automorphism group $S_4$, and in $\operatorname{Aut}(A_5)=S_5$ the stabilizer of one of the five four-groups has order 24. Cyclic groups cannot contain $V$.
+
+The Galois permutation group on the twenty points projects onto $S_5$ on the blocks, with kernel contained in $V^5$ since it centralizes the regular four-group on each block. Hence each 5-cycle has a lift of order five, by taking a suitable power of any lift. All these lifts centralize $L$. They generate a group projecting onto $A_5$. For a chosen block, lift each 3-cycle on the other four blocks in this generated group and take its fourth power. This fixes the chosen block pointwise since its action there is a translation. The common fixed set of these elements is exactly that block. Thus $L$ preserves each block individually. Every element of $L$ is determined by the image of one point since the stabilizer of that point in a block-preserving group fixing the blocks individually and commuting with the lifts fixes a point in each of the five blocks. A Möbius map fixing these points is the identity. Hence $|L|\le4$, proving equality. The four-group lifts with $w$ unchanged, and the hyperelliptic involution supplies the independent third generator.
+
+Consequently all $\mathbb Q$-forms of $C_9$ are obtained on normalization by the three independent square-class twists
+\[
+d_+r^2=1+h,\qquad d_-s^2=1-h,\qquad d_0W^2=F_5(h).
+\]
+Indeed the three radical sign changes give the full constant group, so descent cocycles are triples of quadratic characters. Similarly $H_2$ only has the usual constant quadratic twists. The other three character double covers involving $W$ have equations with right sides $F_5(h)$ times $1+h,1-h,1-h^2$, respectively, of genera 2, 2, 3. When $d_+=d_-=1$, rationality requires the squarefree integer $d_0\equiv1\bmod8$ and $d_0\equiv1\bmod3$ by the same divisibilities ($409$ is a unit square at both primes). These tests exclude in particular the three twists by $-1,2,-2$. This classifies the forms, leaving point sets of general twists undetermined.
+
+\subsection{Conductor including the dyadic exponent}
+
+With $h=8x+5,\ W=64(2y+x^2)$ use
+\[
+y^2+x^2y=P(x)=48x^5+152x^4+178x^3+93x^2+20x+1.
+\]
+The integral discriminant has absolute value $2^{22}3^3 67$ by the binary sextic discriminant of $4P+x^4$ divided by $2^{12}$. PARI 2.19.1 genus2red gives the odd conductor $3^2 67$ and marks the dyadic exponent unknown. For an independent check at odd primes, at 67 the reduction is one node and the discriminant valuation is one. At 3 the reduction in the finite chart is the smooth cubic with right side $x^3+2x+1$ after completing the square. At infinity the reversed sextic is $192s+609s^2+712s^3+\dots$ with $v_3(192)=v_3(609)=1$, giving tangent cone $Y^2-\overline{64}\,\pi s$ with $\pi$ the initial form of 3. This is a smooth projective conic. The $A_1$ double point therefore contributes one $(-2)$-conic after a single blowup. Thus the minimal regular special fibre has $n_{67}=1$ component at 67 (type $[I_{1-0-0}]$) and $n_3=2$ components at 3 (PARI type $[I_0\text{-}III\text{-}0]$, component group $[2]$).
+
+Here are the precise ingredients in the conductor computation.
+Write $W$ for the flat double cover defined by this equation, with
+map $\pi$ to the projective line over the valuation ring. Adjunction
+gives $\omega_W=\pi^*\mathcal O(1)$. The isolated double points
+below are resolved by point blowups of multiplicity-two hypersurfaces
+in regular threefolds. These are crepant by adjunction, so the resulting
+regular model $X$ is relatively minimal since its dualizing sheaf is
+nef. Contracting the curves of degree zero recovers the normal canonical
+model $W$. Its quotient by the involution is the smooth projective
+line, so $d_{\rm Liu}=1$ and
+$c(X)=(d_{\rm Liu}-1)/2=0$ by \cite[Th\'eor\`eme 1]{liu}.
+The splitting $\pi_*\mathcal O_W=\mathcal O\oplus\mathcal O(-3)$
+shows that $dx/(2y+x^2)$ and $x\,dx/(2y+x^2)$ give an integral basis.
+Hence the equation is minimal and its discriminant has minimal
+valuation by \cite[Proposition 2(c),(d)]{liu}. With zero correction
+the discriminant formula gives $v(\Delta_{\min})=-\operatorname{Art}(X)$,
+and \cite[Proposition 1]{liu} gives
+$-\operatorname{Art}(X)=n_p-1+f_p$ for $n_p$ geometric components.
+In particular $f_{67}=1+1-1=1$ and $f_3=3+1-2=2$.
+
+At 2 the special fibre has two rational components $y=1,1+x^2$, meeting at zero and infinity. Here are details of the resolution count.
+
+
+\noindent At infinity set $s=1/x,\ Y=s^3y$. The equation is
+$Y^2+sY=48s+152s^2+178s^3+93s^4+20s^5+s^6$.
+
+Successively blow up the origin in the $2$-chart. After $i$ steps
+substitute $s=2^i s_i$, $Y=2^i Y_i$ and divide by $2^{2i}$.
+The linear coefficient on the right becomes $48/2^i$, the quadratic
+coefficient stays 152 and higher coefficients acquire powers of two.
+For $i=0,1,2$ the tangent cone is $Y_i(Y_i+s_i)$, two lines whose
+intersection is the $2$-direction. Away from this vertex the projective
+cone is smooth, so only the origin of the next chart remains.
+At $i=3$ the cone is $Y_3^2+Y_3s_3+\pi s_3$ with $\pi$ the initial
+form of 2. This smooth conic resolves the last point. The four
+blowups add $2+2+2+1=7$ components.
+
+\noindent At zero put $Z=y-1$. Then
+$Z(Z+2+x^2)=20x+92x^2+178x^3+152x^4+48x^5$.
+The tangent cone consists of two distinct lines. After blowing up in the $x$ chart put $2=xT,\ Z=xS$. The equation becomes
+$S(S+T+x)=5xT^2+23x^2T^2+89x^2T+19x^5T^3+3x^7T^4$.
+Only the vertex $S=T=x=0$ can still be singular, since away from the intersection the exceptional lines are smooth and reduced. Blow up that vertex. Again the tangent cone consists of two lines and their intersection is in the $x$ chart. Write $T=xU,S=xV$. Now
+\[
+2=x^2U,\qquad V(V+U+1)=5xU^2+23x^2U^2+89xU+19x^6U^3+3x^9U^4.
+\]
+These two blowups add four components.
+
+\noindent At the remaining vertex $U=-1,V=0$ put $V=x+p,\ U=-1+q-p$. The ambient local parameters are $x,p,q$ since $2=x^2U$. The quadratic part is $pq$. More precisely the term independent of $p,q$ before using $2=x^2U$ is $84x-22x^2+19x^6-3x^9$, of order four with unit leading term. Terms linear in $p,q$ have coefficients of order at least three, using $2=x^2U$ (the terms of low degree are $2xp-78x(q-p)+46x^2(q-p)$). Terms of higher degree beyond $pq$ are divisible by $x$. Blowing up adds two lines. In the $x$ chart $p=xP_1,q=xQ_1$, after division by $x^2$ the new tangent cone is $P_1Q_1+x^2$ over the residue field, smooth projectively even in characteristic two. Its blowup adds one conic and finishes the resolution.
+
+The total is $n_2=2+7+4+3=16$, giving $f_2=22+1-16=7$ and conductor $2^7 3^2 67=77184$. The model identity is kernel checked. The resolution and conductor argument are mathematical proofs outside Lean.
+
+As a separate numerical diagnostic, PARI's \texttt{lfuncheckfeq}
+on \texttt{lfungenus2} for trial conductors $603\cdot2^i$,
+$i=0,\ldots,12$, returned respectively
+\[
+ -5,-3,-1,0,-1,-2,-3,-138,-4,-2,-2,0,-1.
+\]
+The isolated minimum occurs at seven. The proof uses only the
+regular model and the conductor formula.
+
+\section{Fixed apertures}
+
+Fix rational $s$ with $k=h(s)\ne0$. Then $0<|k|<1$ since $1\pm k$ are squares and 2 is not. Replacing $k$ by $-k$ swaps the last two radicals, so take $k>0$. Write
+\[
+(l_1,l_2,l_3,l_4)=(1+h,1-h,(2+h+k)/2,(2+h-k)/2).
+\]
+The four square classes are independent by their distinct simple zeros. Their roots give a degree-16 cover of the $h$ line branched at four distinct finite zeros and infinity with indices two, hence genus five. At $h=\pm k$ all four roots exist, with 16 sign choices each. These 32 rational points repeat entries.
+
+Put $R_i=\prod_{j\ne i}l_j$ for $1\le i\le4$ and $R_5=\prod l_j$. Each $Y_i^2=R_i$ is elliptic with rational branch points. Their differentials pull back into distinct sign characters, giving the full Jacobian up to isogeny by dimension. For $k=24/25$ the first added radical $\sqrt{l_3}$ already
+gives a rank gain on row H by the conjugate-difference argument
+of Section~\ref{adj}, since $-2-k$ is a good value.
+The intermediate curve obtained by taking the first three radicals alone has genus one, pointed at $h=k$. It maps by their product to factor 4 with degree four and deck group the even sign changes, acting freely. With origins adjusted this is the quotient by full 2-torsion, so the intermediate elliptic curve is isomorphic over $\mathbb Q$ to factor 4. In the $t$ chart at $s=2$ its equation is
+\[
+(5(1+t^2)\sqrt{l_3})^2=37(1+t^2)^2+50t(t^2-1).
+\]
+At $t=2$ the ordinate is 35. In fact the 32 points already identified exhaust the degenerate rational points at this $k$. A rational point cannot lie over infinity since $(1+h)/(1-h)$ has residue $-1$ there. Necessarily $|h|<1$ and all nine entries are positive. Coincidences among the four absolute offsets $h,k,(h+k)/2,(h-k)/2$ or a zero offset require $h$ in $\{0,\pm k,\pm 3k,\pm k/3\}$. The values $\pm3k$ are too large, and $1\pm k/3$ are $33/25,17/25$. At zero the required A square is $37/25$. Thus any additional rational point on this curve would give an array with seven squares and nine distinct positive entries.
+
+\subsection{Exact ranks at $s=2$ and $3$}
+
+Both give $k=24/25$. For the first four use a monic cubic with the listed roots. For the fifth the coefficients are in generalized Weierstrass order.
+
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}\toprule
+factor & model & rank & torsion invariants \\
+\midrule
+$1$ & $-50,1,49$ & $2$ & $2,2$ \\
+$2$ & $-32,16,17$ & $1$ & $4,2$ \\
+$3$ & $-67,33,35$ & $2$ & $2,2$ \\
+$4$ & $-99,1,99$ & $2$ & $2,2$ \\
+$5$ & $[1,-1,0,-125154,16979328]$ & $2$ & $2,2$ \\
+\bottomrule\end{tabular}\end{center}
+
+The abscissae are $-25h-25,25h+42,-50h-17,-50h-49$ in order. The ordinate multipliers are 250, 250, 500, 500 up to sign. For factor 5 use $t_0=1/(1+h)$ and $2X=49t_0+409$. The factored equation is $(2X-384)(2X+816)(4X-867)=(2450t_0^2 Y_5)^2$. Equivalently $4(2Y+X)^2$ is the left side. See \texttt{otherCubics, fixedTwo, quarticFive}.
+
+The following PARI/GP 2-descent \cite{pari} reproduces the ranks. The first two bounds returned by \texttt{ellrank} agree in all five cases, with third output zero. No analytic rank computation is used.
+
+\begin{lstlisting}
+k=24/25; l=[1+x,1-x,(2+x+k)/2,(2+x-k)/2];
+for(i=1,5,r=prod(j=1,4,if(i==j,1,l[j]));if(i==5,r=subst(r,x,1/x-1)*x^4);e=ellminimalmodel(ellinit(ellfromeqn(y^2-r)));print([vector(5,j,e[j]),elltors(e)[2],ellrank(e)]))
+\end{lstlisting}
+
+\subsection{Uniform positive rank for all five factors}
+
+On any of the five elliptic quotients take the points above $h=k,-k$ with product ordinates. They have different abscissae, neither a branch point. They are in the same coset modulo doubling. Indeed the split cubic Kummer coordinates are constant multiples of $h-a$ for finite branch positions $a$ in the cubic case, and of $(h-a)/(h+1)$ after sending $-1$ to infinity in the quartic case. The ratios are squares at the two points by the four radicals.
+
+Suppose both are torsion. By Mazur's classification \cite{mazur} the torsion with full rational 2-torsion is $C_2\times C_{2m}$ with $1\le m\le4$. One must account also for $m=3$. The image of doubling then has order three, so each coset consists of one point killed by two and one opposite pair. This cannot supply two distinct nonbranch abscissae.
+
+For $m=1,2$ the coset has size at most two and is stable under negation. For $m=4$, a coset of points of order dividing four contains at most one opposite pair of order four. Hence both points have order eight. The two opposite pairs in this coset are exchanged by the unique nonzero 2-torsion point divisible by four. On a monic split cubic only the largest root can be divisible by two, by the difference-square criterion.
+
+For three finite zeros $a,b,c$, translation by the root $a$ acts on $h$ by $a+(a-b)(a-c)/(h-a)$, so interchanging $k,-k$ requires
+\[
+T=a^2-k^2-(a-b)(a-c)=0.
+\]
+In factors 1, 3, 4 the leading coefficient is negative, so the largest monic root corresponds to the smallest $h$. For factor 1, $a=-2-k$ gives $-2(k-1)(k+2)$. In 3 and 4, $a=-2\pm k$ gives $1-k^2$. All fail. In 2 use the monic model
+\[
+y^2=x(x+1+k)(x+1-k),\qquad x=1+h,\quad y=2Y_2.
+\]
+At $x=1+k$ duplication gives $x(2P)=k^2/4$. For order eight this would be the abscissa of a half of $(0,0)$ and imply $k^4=16(1-k^2)$, or $(k^2+8)^2=80$, impossible over $\mathbb Q$.
+
+For factor 5 each nonzero root translation induces a Möbius involution exchanging two pairs of branch points $(-1,b),(c,d)$. If it exchanges $\pm k$ as well, writing its matrix with trace zero gives
+\[
+(k^2-b)(c+d)-(k^2+cd)(b-1)=0.
+\]
+At $b=1,-2-k,-2+k$ respectively the left sides are $4(1-k^2),2(k-1)(k^2+3k+4),-2(k+1)(k^2-3k+4)$. None vanishes. Thus each quotient has a nontorsion rational point. In particular no fixed-$s$ bridge with nonzero aperture can be settled by rank zero on these factors. At $s=2$ the Jacobian rank is nine. A single rank-one elliptic factor does not imply a Chabauty bound on this genus-five curve. Section~\ref{chab} settles the rational points via a covering elliptic curve over a quartic field.
+
+\section{Elliptic Chabauty at aperture $24/25$}\label{chab}
+\begin{theorem}
+The smooth genus-five curve at $s=2$ or $3$ has exactly the 32
+rational points over $h=\pm24/25$.
+\end{theorem}
+We follow the covering strategy of \cite[Section 2, Case 2]{diagonal}.
+The key is to place every rational point, after choosing signs, on
+one elliptic curve over a quartic field. Its rank is two. The two
+independent local conditions left by this rank allow us to isolate
+the rational parameter in each surviving residue disk.
+
+\subsection{One twist suffices}
+
+Write $X/B=5\sqrt{1+h}$ in lowest terms, $B\ne0$. All the following are integers by the rational square test and the equations
+\[
+Y^2=50B^2-X^2,\qquad 2U^2=X^2+49B^2,\qquad 2V^2=X^2+B^2.
+\]
+Indeed the denominators of the squares of $U,V$ divide two. Thus $X,B$ are odd. None of the four roots can vanish by $|h|<1$. There are no rational points over infinity, as above. We have
+\[
+2U^2+Y^2=99B^2,\qquad 17U^2-8Y^2=33V^2,\qquad
+100U^2-49Y^2=99X^2.
+\]
+Both $Y$ and $U$ are units at 3 and 11. For $Y$ use that 50 is nonsquare at both primes and $(X,B)=1$, then use the first identity. Also $V$ is a unit at 11 since $-1$ is nonsquare there. Choose the relative signs so $U\equiv -Y\bmod3$, and set $t=U/Y$. This parameter is unrelated to the previous aperture coordinate.
+
+Let
+\[
+K=\mathbb Q(\sqrt{-2},\sqrt{34}),\quad u^2=-1/2,\quad v^2=8/17,\quad w=7/10.
+\]
+Use $A=10U-7Y+99B,\ D=85U+56Y+33V$. Changing the sign of $B$ or $V$ gives the respective conjugate expressions $A',D'$ with
+\[
+AA'=-2(7U+5Y)^2,\qquad DD'=136(7U+5Y)^2.
+\]
+The common factor does not vanish since $7U+5Y\equiv Y\not\equiv0\pmod3$. Thus each change preserves the square class in $K$. Outside $2,3,11,17$ the two members of each pair have no common prime divisor. For $A$ this follows from $p\mid B,\ 7U+5Y=10U-7Y=0\bmod p$, whose determinant has magnitude 99. For $D$ one gets $p\mid V,\ 7U+5Y=85U+56Y=0\bmod p$ with determinant of magnitude 33. A common prime dividing $U,Y$ would divide $99B^2$, and $Y,B$ are coprime. Consequently each valuation there is even.
+
+At 11 both $10U-7Y$ and $85U+56Y$ vanish exactly when $U=4Y\bmod11$. If so choose the signs of $B,V$ separately to make each of $A,D$ have valuation exactly one, possible because $11\nmid BV$. Otherwise both are units. At 3 both are congruent to $U-Y\ne0$. Hence $AD$ has rational square class supported on sign, 2 and 17 and is a square modulo 3. All these possibilities are squares in $K$, since the kernel of the mod-3 character on those three generators is generated by $-2,34$.
+
+For $J=(U-uY)(5-7u)$ the trace plus twice the chosen norm root is $A$ (norm root $99B/2$). For $J'=(U-vY)(5-7v)$ it is $2D/17$ (norm root $33V/17$). In a quadratic field $(J+\sqrt{N J})^2=J(\operatorname{Tr}J+2\sqrt{N J})$. Since $2/17$ is square in $K$, the product $JJ'$ is square. Using the last identity for $X$ now shows
+\[
+d=11\cdot340^2(5-7u)(5-7v),\qquad
+ d(t-u)(t-v)(t^2-w^2)\in K^{\times 2}.
+\]
+This step handles every rational solution with the chosen signs, without assuming that known points span an auxiliary Selmer image.
+
+\subsection{The elliptic curve and exact rank bound}
+
+Use the generator $z$ with $g=z^4-64z^2+1296=0$, $u=(-z^3+28z)/144,\ v=(-z^3+100z)/612$. Indeed $z=17v/2-2u$ and the quadratic fields are independent. Set
+\[
+\begin{gathered}
+A_1=d(u+w)(v-w),\qquad A_2=d(u-w)(v+w),\\
+ T(t)=d(u^2-w^2)(t-v)/(t-u).
+\end{gathered}
+\]
+The required point lies on $E:y^2=x(x-A_1)(x-A_2)$ at $x=T(t)$. The multiplier on the square root above is $d(u^2-w^2)(u-v)/(t-u)^2$. We use the two points $P,Q$ at $t=5/7,-7$ with signs specified by the local table below.
+
+We give the local conditions for a split 2-descent. The norm of $A_1 A_2(A_1-A_2)$ has absolute value $2^{24}3^{32}5^4 7^4 11^{34}17^{12}$ and both roots are integral. Take all 15 primes $S$ over those six primes. The certified class group is $C_4\times C_2$ and the primes above 3 generate it. Thus the S-class group vanishes and square classes with even valuations outside $S$ are exactly the classes of S-units. Their dimension is $15+1+1=17$ by the unit theorem since the field has signature $(0,2)$ and one dimension of roots of unity modulo squares. The Kummer pair $(x,x-A_1)$ has this support by good reduction. At a root replace the vanishing slot by the product of the other two differences.
+
+At each completion the local Kummer space has dimension two at odd primes and six at the unique dyadic prime. This follows from full 2-torsion and the index of multiplication by two on a small formal subgroup. Use the valuation and the unit log coordinates modulo two in the multiplicative group of the residue ring modulo $\mathfrak p$ or $\mathfrak p^9$ at 2. They detect local squares by Hensel ($v_{\mathfrak p}(2)=4$ in the second case). The following GP code (start a fresh session) exhibits local points spanning those exact dimensions and imposes the resulting linear equations. It uses no height assumption on global points. In the multiline GP loop the braces allow ordinary GP line continuation.
+
+\begin{lstlisting}
+g=y^4-64*y^2+1296;
+b=bnfinit(g,1);
+z=Mod(y,g);
+u=(-z^3+28*z)/144;
+v=(-z^3+100*z)/612;
+w=7/10;
+d=11*340^2*(5-7*u)*(5-7*v);
+aa=d*(u+w)*(v-w);
+bb=d*(u-w)*(v+w);
+tx=((xx)->d*(u-v)*(u^2-w^2)/(xx-u)+d*(u^2-w^2));
+marks=apply(tx,[5/7,-7]);
+print([b.cyc,bnfcertify(b),factor(norm(aa*bb*(aa-bb)))]);
+print(apply(q->bnfisprincipal(b,q,0),idealprimedec(b,3)));
+print(apply(t->nfroots(b,x^2-t*(t-aa)*(t-bb)),marks));
+lc=((t)->my(k=idealval(b,t,pr));concat([k],Vec(ideallog(b,t/pi^k,st)))%2);
+km=((t)->my(a=t,c=t-aa,d0=t-bb);if(!a,a=c*d0);if(!c,c=a*d0);concat(lc(a),lc(c)));
+S=concat(apply(p->idealprimedec(b,p),[2,3,5,7,11,17]));
+gs=apply(vv->nfbasistoalg(b,nffactorback(b,vv)),bnfunits(b,S)[1]);
+sz=#gs;mt=matid(2*sz)*Mod(1,2);globalmat=matrix(0,2*sz);
+{for(i=1,#S,pr=S[i];pi=nfbasistoalg(b,pr[2]);st=idealstar(b,idealpow(b,pr,if(pr.p==2,9,1)),2);
+xxs=concat([0,aa,bb],marks);
+if(pr.p==2,xxs=concat(xxs,[pi^(-2),pi^2,bb+pi^11*(1+pi^2)]));
+if(pr.p==7,xxs=concat(xxs,[4,bb+(1+z)*pi]));
+L=matrix(2*(1+#st.cyc),0);
+for(j=1,#xxs,xx=xxs[j];if(j>3&&!nfislocalpower(b,pr,xx*(xx-aa)*(xx-bb),2),next);L=matconcat([L,km(xx)~*Mod(1,2)]));
+if(matrank(L)!=if(pr.p==2,6,2),error("local",i));
+H=Mat(apply(t->lc(t)~,gs));O0=matrix(matsize(H)[1],sz);M=matconcat([H,O0;O0,H]);
+D0=matker(L~)~*M;globalmat=matconcat([globalmat;D0]);mt=mt*matker(D0*mt);print1(matsize(mt)[2]," "));}
+print([sz,matrank(globalmat)]);print(Vec(lift(globalmat)*vector(2*sz,j,2^(j-1))~));
+\end{lstlisting}
+
+Here \texttt{pi} denotes the local uniformizer in the prime ideal record. The dimensions after successive local constraints in the PARI 2.19.1 ordering are
+\[
+28,26,24,22,20,18,16,14,12,10,9,7,5,4,4.
+\]
+The matrix has rank 30 on 34 columns, leaving dimension four including two torsion dimensions. Thus $\operatorname{rank} E(K)\le2$. The final line also packs the matrix rows into integers least significant column first. Only the rank matters if PARI chooses different generators.
+
+\subsection{Local uniqueness at 13}
+
+Work in $R=\mathbb Z_{13}[z]/(g)$, the product of the rings of integers of two unramified quadratic fields. Modulo 13 the factors are $z^2+6,z^2+8$. The two group orders are 180 and 148, respectively, including infinity. They can be computed by summing $1+\chi(x(x-A_1)(x-A_2))$ over each of the 169 abscissae and adding one. Neither cubic has a root collision. Take $N=6660$, their least common multiple. For a point $P_0$ in the product write
+\[
+\mathcal L(P_0)=\log_E([N]P_0)/13\in R,
+\]
+where the formal parameter is $-x/y$ and the differential is $dx/(2y)$. Modulo 13 one uses just the parameter after multiplication, divided by 13. The log converges and is additive on the formal subgroup. Its differential before division is $N\,dx/(2y)$.
+
+A solution has $13\nmid B$ since 2 is nonsquare modulo 13 and $2V^2=X^2+B^2$. The three square tests on $X/B$ leave exactly $\pm1,\pm7$ modulo 13. Thus $Y$ is a unit and $t$ is in one of the four residue classes with representatives $t_0=5/7,-7,-5/7,7$. At each, $T(t_0)$ and the ordinate are integral, with the latter a unit at both primes. Choose the following lifts modulo 169, in increasing power basis. All other choices are obtained by negation and multiplication of the ordinate by $e=6+116z^2\bmod169$, which satisfies $e^2=1$ and has opposite signs in the two factors.
+
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcc@{}}\toprule
+$t_0$ & $x$ & $y$ \\
+\midrule
+$5/7$ & $164,31,0,167$ & $153,146,1,104$ \\
+$-7$ & $132,130,44,164$ & $128,64,152,18$ \\
+$-5/7$ & $159,122,0,56$ & $126,22,47,22$ \\
+$7$ & $133,78,44,51$ & $133,101,13,94$ \\
+\bottomrule\end{tabular}\end{center}
+
+For $t=t_0+13s$ on the indicated local branch the log modulo 13 is $L+sD$ with $L=\mathcal L(P_0)\bmod13$ and $D=NT'(t_0)/(2y)\bmod13$. This follows by integrating the differential on the residue disk. The power series after the linear term has coefficients divisible by 13, since $13^{j-1}/j$ does for $j\ge2$ and the original differential has integral expansion (the ordinate is a unit). The other sign pattern gives $eL+s eD$ up to overall negation.
+
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}\toprule
+$t_0$ & $L$ & $D$ & $eL$ & $eD$ \\
+\midrule
+$5/7$ & $11,7,12,7$ & $0,2,7,2$ & $5,1,8,3$ & $11,4,10,12$ \\
+$-7$ & $8,8,2,8$ & $5,6,8,4$ & $1,3,6,9$ & $11,7,12,9$ \\
+$-5/7$ & $3,1,10,0$ & $0,6,0,8$ & $4,6,2,12$ & $0,4,0,11$ \\
+$7$ & $10,1,9,3$ & $7,8,4,10$ & $11,7,1,7$ & $0,8,8,10$ \\
+\bottomrule\end{tabular}\end{center}
+
+The vectors $L$ for the first two parameters are independent modulo 13. This proves equality in the rank bound and their full integral logs span a saturated rank-two $\mathbb Z_{13}$-submodule $M$ of $R$. All global logs lie in $M$ since they lie in its rational span. For each of the eight rows obtained by allowing the sign flip, adjoining the derivative to $M\bmod13$ gives rank three. Adjoining the constant as well gives rank four except for the first two unflipped cases. Thus only those two cases can occur. In each, the exact constant already lies in $M$. A linear functional over $\mathbb Z_{13}$ annihilating $M$ and taking the derivative to a unit gives $s$ times a unit on that entire disk. Consequently $s=0$. This argument uses only saturation over $\Z_{13}$ of the span of the two logarithms.
+
+To reproduce these vectors, continue the GP session above. The division-polynomial recurrence evaluates the parameter without affine division at infinity. Inverses of units modulo 169 use exponent $13(13^2-1)-1=2183$. The first two ordinate choices come from exact global square roots, and the other two use a local square root of 3.
+
+\begin{lstlisting}
+p=13;n=6660;md=p^2;
+red=((v0)->Mod(lift(v0)*Mod(1,md),b.pol));
+A2=-red(aa+bb);A4=red(aa*bb);B2=4*A2;B4=2*A4;B6=0;B8=-A4^2;
+divisionlog=((X,Y)->my(R=vector(n+2),j);R[1]=1;R[2]=2*Y;R[3]=3*X^4+B2*X^3+3*B4*X^2+B8;R[4]=R[2]*(2*X^6+B2*X^5+5*B4*X^4+10*B8*X^2+B2*B8*X+B4*B8);for(k=5,n+2,j=k\2;R[k]=if(k%2,R[j+2]*R[j]^3-R[j-1]*R[j+1]^3,R[j]*R[2]^2183*(R[j+2]*R[j-1]^2-R[j-2]*R[j+1]^2)));-(X*R[n]^2-R[n-1]*R[n+1])*R[n]*4*Y*(R[n+2]*R[n-1]^2-R[n-2]*R[n+1]^2)^2183);
+sr=red(4-(4^2-3)/8);
+col=((vv)->vector(4,j,polcoef(lift(lift(vv)),j-1))~);
+sgflip=red(17*u*v/2/(5-(5^2+68)/10));
+print([lift(lift(sgflip^2)),lift(lift(sr^2))]);L=[];
+{for(hh=1,4,h=[5/7,-7,-5/7,7][hh];X=tx(h);Y=red(nfroots(b,x^2-X*(X-aa)*(X-bb)/if(hh<3,1,3))[1])*if(hh<3,1,sr);
+print([h,col(red(X)),col(Y),col(Y^2-red(X*(X-aa)*(X-bb)))]);q0=divisionlog(red(X),Y);q1=red(-n*d*(u-v)*(u^2-w^2)/(h-u)^2)*(2*Y)^2183;
+print([h,col(q0)/p,col(q1)%p,col(sgflip*q0)/p,col(sgflip*q1)%p]);
+L=concat(L,[[col(q0)/p,col(q1)%p,col(sgflip*q0)/p,col(sgflip*q1)%p]]));}
+M=Mod(matconcat([L[1][1],L[2][1]]),p);
+for(j=1,4,forstep(i=1,3,2,print([j,i,matrank(matconcat([M,L[j][i+1]])),matrank(matconcat([M,L[j][i+1],L[j][i]]))])));
+\end{lstlisting}
+
+Finally $t^2=(X^2+49B^2)/(2(50B^2-X^2))$ recovers $X^2/B^2=1$ or $49$, respectively. These give $h=-24/25,24/25$. These are the only possible abscissae.
+
+There are $2^4$ independent sign choices at each surviving abscissa. This proves Theorem~\ref{bridges}.
+The argument places no bound on the number of rational points for
+other values of $k$.
+
+\subsection{Scope of the searches}
+The following bounded computations used PARI 2.19.1. They play no role in the proofs. Heights here mean the maximum of
+the absolute numerator and positive denominator in lowest terms.
+The test required positive, pairwise distinct entries with at least
+seven squares. The counts measure loop passes and can include repetitions.
+In the parallel family $y^2=x^3-n^2x$, a search on rank-two outputs
+for $1\le n\le200$ and $n=138600$ recovered Bremner's seven-square array \cite{bremner} up to scale
+at $154$ and $138600$. For each selected point pair $P,Q$ we used the centres
+$x(2iP+2jQ)$ for $0\le i\le10$, $-10\le j\le10$, with $j>0$
+when $i=0$. Given two different indices with centres $Z,Z'$ we tried
+$2Z-Z'$ and $(Z+Z')/2$ for the third. The three centres at $138600$ were
+$180625,139129,222121$. The rank interval at $113$ remained $[0,2]$.
+
+For the 16 distinct nonzero $h(t)$ at parameter height at most six we also
+used split cubics with roots $(0,2,2+h)$ and $(0,1,(3-h)/2)$.
+For abscissa $W$ the centre-one reconstructions in our downward
+convention were $(u_0,v_0)=(h,1-W)$ and
+$u_0=(1+h)/2-W,\ v_0=u_0-h$, respectively.
+When \texttt{ellrank} returned at least three points we used coefficients
+from $-2$ to 2 on each and all two-torsion translates. This gave
+432 and 2216 positive distinct passes respectively, with no new array.
+ On the F9-like covers, clearing the square
+denominators and using \texttt{hyperellratpoints} at height $10^5$
+gave, in the order of the cover table,
+\[
+ 27,30,34,2,0,30,0,0,0,46,30,0,0
+\]
+affine pairs. Discard $t=0,\pm1$ and, for arithmetic rank two,
+include all remaining finite parameters of height at most six as well.
+On smooth fibres we used the initial rational sections with positive
+ordinates and the new point when available. We took coefficients
+from $-2$ to 2 and all two-torsion translates, requiring a nonzero
+new coefficient in rank one. We inverted the pointed maps where
+defined. In row E this requires solving
+\[
+ x^2-\left(4(t^2-1)^2 X/U-2\right)x+1-h_0(t)^2=0
+\]
+for each normalized quotient abscissa $X$ and taking the nonnegative
+ordinate at each rational root on the original cubic.
+The following are the numbers passing through the chart and then
+the positivity and distinctness tests, counting CE in the GH reading.
+Both CE readings were tested. No new array occurred.
+\begin{center}\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}\toprule
+ & H & J & DEH & DEJ & CE & DEF & DEG & DFG & DGJ & E\\
+\midrule
+Chart &9880&960&4180&960&4180&13864&960&4312&4312&1240\\
+Retained &9456&720&2836&640&1508&10072&496&3248&2960&848\\
+\bottomrule\end{tabular}\end{center}
+For $s=a/b$ with $1\le b<a\le20$ there were 86 distinct positive
+apertures. Searching the $A$ radical up to height $10^4$ gave 3292
+affine pairs and no $G$ square with $|h|\ne k$. These finite searches
+give no exclusion beyond the theorems above.
+
+\section{Scope of the formal verification}
+In Theorem~\ref{atlas} the kernel verifies polynomial identities in
+commutative rings after clearing denominators. These include the
+conic, quartic and cubic changes, the section ordinates squared,
+root differences, halving identities, height determinants and
+binary character relations. The geometric interpretation, intersection
+numbers, trace sums, cohomology and saturation arguments are in the
+text. The finite-field program determines the specified traces
+independently of Lean.
+
+For Theorem~\ref{p3} the kernel checks scaling on the actual
+chord functions, the identities used in duplication and polarization,
+the numerator interval, the complete finite list and the reduction
+including integer descent. The group-law interpretation, local
+character argument and uniform canonical height estimate prove its
+two hypotheses outside Lean. For Theorem~\ref{empty} the assertion
+over all integer triples is unconditionally kernel-proved. Identifying
+it with the rational point question and computing the genus use the
+homogeneous model in the text.
+
+For the adjacent bridge the kernel checks the tangent and integral
+model identities, quintic field substitutions, multiplication
+determinants, dyadic divisions and square tests, the fixed-aperture
+translation obstructions and the covering identities. The resolution
+and conductor, number-field arithmetic, construction of the descent
+matrix, rank arguments and formal group theory are outside Lean.
+The supplied binary matrix has 30 pivots by kernel reduction. The
+kernel also checks the two global ordinate identities, both residue
+field counts and the local tables including sign and derivative tests.
+For clarity, residues modulo 169 use four digits in radix $2^{20}$
+with $z^4=64z^2+56$. Put $D_j=\psi_j$ for odd $j$ and
+$D_j=\psi_j/(2y)$ for even $j$ in the division-polynomial recurrence.
+A window of nine terms follows the binary prefixes of $N=6660$.
+With $\phi_N=x\psi_N^2-\psi_{N-1}\psi_{N+1}$, the parameter is
+\[
+ \frac{-4y\phi_ND_N}{D_{N+2}D_{N-1}^2-D_{N-2}D_{N+1}^2}.
+\]
+The certificate cross-multiplies and checks the denominator in both
+residue fields.
+
+\appendix
+\lstset{aboveskip=3pt,belowskip=3pt}
+\section{Formal specification in Lean 4.36.0}\label{app:lean}
+Extract the ten attachments preserving the indicated relative paths; with poppler, run \texttt{mkdir -p SixOfNineCert} and then \texttt{pdfdetach -saveall main.pdf} from an empty working directory.
+If a reader flattens filenames, place the six module files in
+\texttt{SixOfNineCert/} and leave \texttt{SixOfNineCert.lean} at the
+package root with the toolchain, Lake configuration and manifest.
+The manifest has no external packages. From that root run
+\begin{lstlisting}
+lake build
+grep -rnE '\b(sorry|admit|native_decide|axiom)\b' SixOfNineCert SixOfNineCert.lean
+lake env lean SixOfNineCert/AxiomCheck.lean
+\end{lstlisting}
+The grep command exits 1 with no matches. The other commands exit 0.
+The 223 explicit theorem declarations comprise 90 in the atlas, 35
+in the genus-seven proof, 37 in the multiples proof, 51 in the bridge
+and 10 in the summary. Of these, 12 use no axioms, 15 use only
+\texttt{propext}, 7 use \texttt{propext} and \texttt{Quot.sound},
+and 189 use these two and \texttt{Classical.choice}.
+
+\subsection{Definitions and data}
+Within \texttt{SixOfNineCert} the four namespaces are
+\texttt{Atlas}, \texttt{Genus7}, \texttt{F9} and \texttt{Bridge}.
+At \texttt{Test} we enter \texttt{F9.P3}, whose list
+\texttt{certificates} records the table in Section~\ref{multiples}.
+The binary matrix belongs to \texttt{Bridge.Cover}.
+
+\par\smallskip\noindent\textbf{\texttt{SixNineK3.lean}}\par\nobreak
+
+\begin{lstlisting}
+def L (t : R) := t^2-2*t-1
+def C (t : R) := t^2+1
+def Rr (t : R) := t^2+2*t-1
+def K (t : R) := 4*t*(t^2-1)
+
+def cub (A B x : R) := x*(x-A)*(x-B)
+\end{lstlisting}
+
+\par\smallskip\noindent\textbf{\texttt{Genus7Empty.lean}}\par\nobreak
+
+\begin{lstlisting}
+def Hhom (u v : Int) : Int :=
+  409*u^16 + 2800*u^15*v + 6696*u^14*v^2 + 9648*u^13*v^3 + 24700*u^12*v^4
+  + 29552*u^11*v^5 - 6120*u^10*v^6 + 22704*u^9*v^7 + 53334*u^8*v^8 - 22704*u^7*v^9
+  - 6120*u^6*v^10 - 29552*u^5*v^11 + 24700*u^4*v^12 - 9648*u^3*v^13 + 6696*u^2*v^14
+  - 2800*u*v^15 + 409*v^16
+
+def Qhom (X Z : Int) : Int := 25*X^4 - 168*X^3*Z + 568*X^2*Z^2 - 32*X*Z^3 + 16*Z^4
+
+def AbdefhjGenus7HasRationalPoint : Prop :=
+  ∃ u v w : Int, (u ≠ 0 ∨ v ≠ 0) ∧ w * w = Hhom u v
+
+def AbdefhjGenus7RationalPointsClassified : Prop :=
+  ¬ AbdefhjGenus7HasRationalPoint
+\end{lstlisting}
+
+\par\smallskip\noindent\textbf{\texttt{F9Multiples.lean}}\par\nobreak
+
+\begin{lstlisting}
+inductive Pt where
+  | zero : Pt
+  | affine (x y : Rat) : Pt
+  deriving DecidableEq, Repr
+
+def OnCurve (A B : Rat) : Pt → Prop
+  | .zero => True
+  | .affine x y => y * y = x * x * x + A * x + B
+
+instance (A B : Rat) (P : Pt) : Decidable (OnCurve A B P) := by
+  cases P <;> unfold OnCurve <;> infer_instance
+
+def neg : Pt → Pt
+  | .zero => .zero
+  | .affine x y => .affine x (-y)
+
+def add (A : Rat) : Pt → Pt → Pt
+  | .zero, P => P
+  | P, .zero => P
+  | .affine x₁ y₁, .affine x₂ y₂ =>
+    if x₁ = x₂ then
+      if y₁ + y₂ = 0 then .zero
+      else
+        let l := (3 * x₁ * x₁ + A) / (2 * y₁)
+        let x₃ := l * l - x₁ - x₂
+        .affine x₃ (l * (x₁ - x₃) - y₁)
+    else
+      let l := (y₂ - y₁) / (x₂ - x₁)
+      let x₃ := l * l - x₁ - x₂
+      .affine x₃ (l * (x₁ - x₃) - y₁)
+
+def nsmul (A : Rat) : Nat → Pt → Pt
+  | 0, _ => .zero
+  | n + 1, P => add A (nsmul A n P) P
+
+def zsmul (A : Rat) (n : Int) (P : Pt) : Pt :=
+  if 0 ≤ n then nsmul A n.toNat P else neg (nsmul A n.natAbs P)
+
+def aF9 : Rat := -2
+def bF9 : Rat := 0
+def G : Pt := .affine 2 2
+
+def aF4 (ρ : Rat) : Rat := -3 * ρ^4
+def bF4 (ρ : Rat) : Rat := ρ^4 * (ρ^4 + 1)
+def secP (ρ : Rat) : Pt := .affine (ρ^2) (ρ^2 * (ρ^2 - 1))
+def secQ (ρ : Rat) : Pt := .affine (ρ^4) (ρ^2 * (ρ^4 - 1))
+def secR (x : Rat) : Pt := .affine (-1 / (x^2 - 2)) (-(x^2 - 1) / (x^2 * (x^2 - 2)^2))
+
+def lin (ρ : Rat) (a b c : Int) (P Q R : Pt) : Pt :=
+  add (aF4 ρ) (add (aF4 ρ) (zsmul (aF4 ρ) a P) (zsmul (aF4 ρ) b Q)) (zsmul (aF4 ρ) c R)
+
+def DegenerateAt (x s : Rat) : Prop :=
+  ∃ a b c : Int, (a ≠ 0 ∨ b ≠ 0 ∨ c ≠ 0) ∧
+    lin (1 / s) a b c (secP (1 / s)) (secQ (1 / s)) (secR x) = .zero
+
+def F9DegenerateMultiplesConjecture : Prop :=
+  ∀ n : Int, n ≠ 0 → n ≠ 1 → n ≠ -1 →
+    ∀ x s : Rat, zsmul aF9 n G = .affine x s → ¬ DegenerateAt x s
+
+abbrev Test := Nat × Nat × Nat
+abbrev Certificate := Nat × Nat × List Test
+
+def primeTest (p : Nat) : Bool :=
+  5 ≤ p && (List.range (p-2)).all fun i => p % (i+2) != 0
+
+def residue (x : Rat) (p : Nat) : Nat :=
+  ((x.num % (p : Int)).toNat * (x.den % p)^(p-2)) % p
+
+def good (x s : Rat) (p : Nat) : Bool :=
+  let f := (residue s p)^2 % p
+  primeTest p && x.den % p != 0 && s.den % p != 0 &&
+    f != 0 && f != 1 && f != p-1
+
+def rootTest (s : Rat) (p r : Nat) : Bool :=
+  let f := (residue s p)^2 % p
+  (f * r^3 + f^2 + 1) % p == (3 * f * r) % p
+
+def bitTest (p r u b : Nat) : Bool :=
+  ((u+p-r)^((p-1)/2)) % p == (if b == 0 then 1 else p-1)
+
+def rowTest (x s : Rat) (w : Test) : Bool :=
+  let (p,r,k) := w
+  good x s p && r < p && rootTest s p r && 0 < k && k < 8 &&
+    bitTest p r 1 (k/4) && bitTest p r (p-1) (k/2%2) &&
+    bitTest p r (p - residue x p) (k%2)
+
+def dot (i k : Nat) : Nat :=
+  ((i/4)*(k/4) + (i/2%2)*(k/2%2) + (i%2)*(k%2))%2
+
+def fullRank (rows : List Test) : Bool :=
+  (List.range 7).all fun j => rows.any fun w => dot (j+1) w.2.2 == 1
+
+def localData (x s : Rat) (p : Nat) (rows : List Test) : Bool :=
+  good x s p && (List.range p).all (fun r => !(rootTest s p r)) &&
+    rows.all (rowTest x s)
+
+def verify (w : Certificate) : Bool :=
+  let (n,p,rows) := w
+  match nsmul aF9 n G with
+  | .zero => false
+  | .affine x s => localData x s p rows && fullRank rows
+
+def relation (x s : Rat) (a b c : Int) : Prop :=
+  lin (1/s) a b c (secP (1/s)) (secQ (1/s)) (secR x) = .zero
+
+def mask (a b c : Int) : Nat :=
+  4*((a-b)%2).toNat + 2*(b%2).toNat + (c%2).toNat
+
+def DescentInput : Prop :=
+  ∀ x s p rows, localData x s p rows = true → OnCurve aF9 bF9 (.affine x s) →
+    ∀ a b c, relation x s a b c →
+      (∀ w ∈ rows, dot (mask a b c) w.2.2 = 0) ∧
+      (a%2 = 0 → b%2 = 0 → c%2 = 0 → relation x s (a/2) (b/2) (c/2))
+
+def normSq (a b c : Int) := (a-b)^2 + b^2 + c^2
+def tripleGram (a b c : Int) := 3*a^2 - 6*a*b + 6*b^2 + 2*a*c + 6*c^2
+
+def HeightInput : Prop :=
+  ∀ (n : Nat) (x s : Rat), 18 ≤ n → nsmul aF9 n G = .affine x s →
+    ∀ a b c, relation x s a b c →
+      (9*(n : Int)^2-8)*tripleGram a b c ≤ 5760*normSq a b c
+\end{lstlisting}
+
+\par\smallskip\noindent\textbf{\texttt{AdjacentBridge.lean}}\par\nobreak
+
+\begin{lstlisting}
+def den (t : R) := (t^2+1)^2
+def num (t : R) := 4*t*(t^2-1)
+def F (h : R) := 409+580*h-282*h^2-484*h^3+9*h^4+24*h^5
+def D (h : R) := 17+6*h-7*h^2
+def N (h : R) := 13-2*h+5*h^2
+
+def P (x : R) := 48*x^5+152*x^4+178*x^3+93*x^2+20*x+1
+
+abbrev Vec := Nat × Nat × Nat × Nat
+def mul (u v : Vec) : Vec :=
+  let (a,b,c,d) := u
+  let (e,f,h,i) := v
+  ((a*e+2*(b*i+c*h+d*f))%4,(a*f+b*e+2*(c*i+d*h))%4,
+   (a*h+b*f+c*e+2*d*i)%4,(a*i+b*h+c*f+d*e)%4)
+def bits (n : Nat) : Vec := (n%2,n/2%2,n/4%2,n/8%2)
+def possible := (List.range 16).map fun i => mul (bits i) (bits i)
+def ab := mul (3,0,0,2) (1,2,3,0)
+
+def rows := [31224,60727,39203,4092618360,7995934453,3438306936,1010310684,
+  12490336801,524292,14609658722,1152599,13634606679,2184948,11505500160,
+  32,4233214,64,8425478,128,11710,256,21438,512,67108864,1024,134217728,
+  2048,268435456,4096,536870912,8192,1073741824,16384,2147483648]
+def reduceRows (rs : List Nat) (i : Nat) : List Nat :=
+  match rs.find? (fun n => n.testBit i) with
+  | none => rs
+  | some p => ((rs.erase p).map (fun n => if n.testBit i then n ^^^ p else n))
+\end{lstlisting}
+
+\subsection{Headline statements and proofs}
+The following is the complete summary module. In particular
+\texttt{multiples} takes two explicit arguments while
+\texttt{genusSevenEmpty} takes none.
+
+\par\smallskip\noindent\textbf{\texttt{MainTheorems.lean}}\par\nobreak
+
+\begin{lstlisting}
+import SixOfNineCert.SixNineK3
+import SixOfNineCert.Genus7Empty
+import SixOfNineCert.F9Multiples
+import SixOfNineCert.AdjacentBridge
+
+namespace SixOfNineCert
+
+def GenusSevenPoint : Prop :=
+  ∃ u v w : Int, (u ≠ 0 ∨ v ≠ 0) ∧ w * w = Genus7.Hhom u v
+
+theorem genusSevenEmpty : ¬ GenusSevenPoint :=
+  Genus7.abdefhjGenus7RationalPointsClassified
+
+theorem strongerDescent {r c l w : Int} (hc : c ≠ 0)
+    (h : r^2 + l^2 = 2*c^2) (hw : w^2 = Genus7.Qhom (r^2) (c^2)) :
+    False :=
+  Genus7.P1.conic_empty hc h hw
+
+open F9
+
+def ExceptionalMultiplesOnly : Prop :=
+  ∀ n : Int, n ≠ 0 → n ≠ 1 → n ≠ -1 →
+    ∀ x s : Rat, zsmul aF9 n G = .affine x s → ¬ DegenerateAt x s
+
+theorem multiples (small : P3.DescentInput) (large : P3.HeightInput) :
+    ExceptionalMultiplesOnly ∧ DegenerateAt 2 2 ∧ DegenerateAt 2 (-2) :=
+  ⟨P3.reduction small large, degenerate_at_G, degenerate_at_neg_G⟩
+
+theorem smallRange :
+    P3.certificates.map Prod.fst = (List.range 16).map (· + 2) ∧
+    P3.certificates.all P3.verify = true :=
+  P3.finite_data
+
+variable {S : Type} [Lean.Grind.CommRing S]
+
+theorem aperture (t : S) :
+    Atlas.L t ^ 2 = Atlas.C t ^ 2 - Atlas.K t ∧
+    Atlas.Rr t ^ 2 = Atlas.C t ^ 2 + Atlas.K t :=
+  ⟨(Atlas.conic t).1, (Atlas.conic t).2.1⟩
+
+theorem splitChange (A B x y r : S) (h : y^2 = Atlas.cub A B x) :
+    (r^3*y)^2 = Atlas.cub (r^2*A) (r^2*B) (r^2*x) :=
+  Atlas.twist A B x y r h
+
+open Bridge
+
+theorem adjacent (w h k : S) (hw : w^2 = Bridge.F h)
+    (hk : k*D h^2 = (2+h)*D h^2 - 2*(1+h)*N h^2) :
+    2*w^2 = (2+h+k)*D h^2 ∧ 2*(1+h)*N h^2 = (2+h-k)*D h^2 :=
+  seventh w h k hw hk
+
+theorem quotientModel (x : S) :
+    Bridge.F (8*x+5) = 4096*(4*Bridge.P x+x^4) :=
+  (integralModel x).1
+
+theorem dyadicExclusion :
+    !possible.contains ab ∧ !possible.contains (mul (3,0,0,2) (3,0,0,1)) :=
+  ⟨dyadic.2.1, dyadic.2.2.2⟩
+
+open Bridge.Cover
+
+theorem quarticData :
+    (List.range 34).foldl reduceRows rows = [0,0,0,0] ∧
+    rows.length = 34 ∧ count13 7 = 180 ∧ count13 5 = 148 :=
+  ⟨selmerMatrix.1, selmerMatrix.2, reduction13.1, reduction13.2.1⟩
+
+end SixOfNineCert
+\end{lstlisting}
+Here \texttt{count13 k} in \texttt{Bridge.Cover} counts the points of the reduction modulo $13$ over $\F_{13}[z]/(z^2-k)$ via the quadratic-character sum, including the point at infinity.
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+\end{document}

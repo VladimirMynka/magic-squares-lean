@@ -1,0 +1,1960 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,booktabs,longtable}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,listings,accsupp,embedfile}
+\newcommand{\leansymbol}[2]{\BeginAccSupp{method=hex,unicode,ActualText=#1}%
+  \ensuremath{#2}\EndAccSupp{}}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,upquote=true,literate=
+{¬}{{\leansymbol{00AC}{\neg}}}1
+{·}{{\leansymbol{00B7}{\cdot}}}1
+{×}{{\leansymbol{00D7}{\times}}}1
+{Δ}{{\leansymbol{0394}{\Delta}}}1
+{α}{{\leansymbol{03B1}{\alpha}}}1
+{β}{{\leansymbol{03B2}{\beta}}}1
+{κ}{{\leansymbol{03BA}{\kappa}}}1
+{μ}{{\leansymbol{03BC}{\mu}}}1
+{ν}{{\leansymbol{03BD}{\nu}}}1
+{τ}{{\leansymbol{03C4}{\tau}}}1
+{φ}{{\leansymbol{03C6}{\varphi}}}1
+{ψ}{{\leansymbol{03C8}{\psi}}}1
+{₁}{{\leansymbol{2081}{_1}}}1
+{₂}{{\leansymbol{2082}{_2}}}1
+{→}{{\leansymbol{2192}{\to}}}1
+{↔}{{\leansymbol{2194}{\leftrightarrow}}}1
+{∀}{{\leansymbol{2200}{\forall}}}1
+{∃}{{\leansymbol{2203}{\exists}}}1
+{∈}{{\leansymbol{2208}{\in}}}1
+{∧}{{\leansymbol{2227}{\wedge}}}1
+{∨}{{\leansymbol{2228}{\vee}}}1
+{≠}{{\leansymbol{2260}{\ne}}}1
+{≤}{{\leansymbol{2264}{\le}}}1
+{⟨}{{\leansymbol{27E8}{\langle}}}1
+{⟩}{{\leansymbol{27E9}{\rangle}}}1}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\Br}{\operatorname{Br}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\A}{\mathbb A}
+\newcommand{\F}{\mathbb F}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\Pic}{\operatorname{Pic}}
+\newcommand{\inv}{\operatorname{inv}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\tors}{\operatorname{tors}}
+\newcommand{\et}{\mathrm{\acute et}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\geom}{\overline{\Q}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\bX}{\overline X}
+\newcommand{\bU}{\overline U}
+\newtheorem{proposition}[theorem]{Proposition}
+\title[Picard lattices and Brauer--Manin obstructions]{Integral Picard lattices and Brauer--Manin obstructions on magic square surfaces}
+\author{Vladimir Mynka}
+\date{December 2026}
+\thanks{Vladimir Mynka is the sole author, directed the research and
+takes full scientific responsibility. The multi-agent workflow included
+OpenAI GPT-6.3-Astra for mathematical proofs, computations, Lean~4.36.0
+certificates and manuscript drafting, Claude Opus~5.5 for independent
+adversarial mathematical refereeing, braid-free verification of selected
+N\'eron--Severi lattices, independent Galois cohomology checks and Lean
+audits, and Gemini for orchestration and build verification.
+Section~\ref{sec:boundary} specifies the verification boundary.}
+\newcommand{\attachlean}[1]{%
+  \IfFileExists{../../lean/picard-brauer-cert/#1}%
+    {\embedfile[filespec={#1}]{../../lean/picard-brauer-cert/#1}}%
+    {\IfFileExists{#1}{\embedfile[filespec={#1}]{#1}}{}}}
+\pdfinfo{/Title (Integral Picard lattices and Brauer-Manin obstructions on magic square surfaces) /Author (Vladimir Mynka)}
+\raggedbottom
+\begin{document}
+\attachlean{lean-toolchain}
+\attachlean{lakefile.toml}
+\attachlean{lake-manifest.json}
+\attachlean{PicardBrauerCert.lean}
+\attachlean{PicardBrauerCert/Picard9of9.lean}
+\attachlean{PicardBrauerCert/BrauerManin.lean}
+\attachlean{PicardBrauerCert/MainTheorems.lean}
+\attachlean{PicardBrauerCert/AxiomCheck.lean}
+\begin{filecontents*}[nosearch]{records.cjs}
+const fs=require("node:fs"), assert=require("node:assert/strict")
+const src=fs.readFileSync(0)
+assert.equal(require("node:crypto").createHash("sha256").update(src).digest("hex"),
+ "2c262f22a83d73d30d3f97483290eaf2ae2ad1f61c099f838403ab78cd4c9d80")
+const lean=fs.readFileSync(process.argv[2],"utf8")
+const C=src.toString().split(/\[\s*\[/)[1].split(/\],\s*\[/)
+assert.equal(C.length,948)
+const chars="abcdmefgh", rad=[1,-1,2,-2,3,-3,6,-6]
+function parse(c) {
+ return c.replace(/\([0-9sqrt i*+\-]+\)/g,"1").replace(/[\]\s;]/g,"").split(",").map(l=>{
+   const terms=(l[0]=="-"?l:"+"+l).match(/[+-][^+-]+/g).map(t=>{
+     let n=t[0]=="-"?-1:1, d=1, r=0, xs=[]
+     for(let x of t.slice(1).split("*")){
+       if(/^\d/.test(x)){let [a,b]=x.split("/");n*=+a;d*=+(b||1)}
+       else if(["i","sqrt2","sqrt3"].includes(x)) r|={i:1,sqrt2:2,sqrt3:4}[x]
+       else {assert.match(x,/^[abcdmefgh](\^[234])?$/)
+         xs.push(...Array(+(x[2]||1)).fill(chars.indexOf(x[0])))}
+     }
+     return [n,d,r,xs.sort()]
+   })
+   const D=terms.reduce((a,t)=>a*t[1],1)
+   return terms.map(([n,d,r,x])=>[n*D/d,r,x])
+ })
+}
+const rec=C.map(parse)
+const mask=t=>t[2].reduce((a,k)=>a^(1<<k),0)
+const union=c=>c.reduce((a,l)=>l.reduce((b,t)=>b|(mask(t)^mask(l[0])),a),0)
+const M=JSON.parse(lean.split("def supports : List Nat := ")[1].split("]\n")[0]+"]")
+assert.deepEqual(rec.slice(416).map(union),M)
+function norm(c,m) {
+ return JSON.stringify(c.map(l=>l.map(([a,b,x],i)=>{
+    const parity=((mask(l[i])^mask(l[0]))&m).toString(2).split("1").length-1
+    return [a*Math.sign(l[0][0])*(-1)**parity,b,x]
+ })))
+}
+const keys=rec.map(c=>norm(c,0))
+function orbit(i,ids){
+ const o=new Set(Array.from({length:256},(_,m)=>norm(rec[i-1],m)))
+ assert.equal(o.size,ids.length)
+ assert.deepEqual(new Set(ids.map(k=>keys[k-1])),o)
+}
+const seq=(a,n,d=1)=>Array.from({length:n},(_,i)=>a+i*d)
+for(const i of [417,505,506,507,508,509,510,511,473,769]){
+ orbit(i,seq(i,i==473||i==769?32:16,i>=505&&i<=511?7:1))
+ if(i==417)for(let l of rec[416])if(l[0][2].length==1)l.unshift(l.pop())
+ const data="["+rec[i-1].map(l=>"["+l.map(([a,r,x])=>"("+a+","+r+",["+x+"])")+"]")+"]"
+ assert(lean.split("  ("+i+",[[")[1].replace(/\s/g,"").includes(data))
+}
+const grid=[7,0,5,2,4,6,3,8,1].map(k=>[1,Math.floor(k/3)-1,k%3-1])
+const lines=[[0,1,0],[0,0,1],[0,2,1],[0,1,2],[0,2,-1],[0,1,-2],[0,1,-1],[0,1,1],
+ [2,0,-1],[2,-1,0],[2,0,1],[2,1,0],[2,1,1],[2,1,-1],[2,-1,1],[2,-1,-1],
+ [3,-1,-1],[3,1,1],[1,0,0],[1,0,1],[1,-1,0],[1,0,-1],[1,1,0],
+ [1,-1,-1],[1,1,-1],[1,1,1],[1,-1,1],[3,1,-1],[3,-1,1],
+ [3,1,0],[3,0,1],[3,-1,0],[3,0,-1]]
+let i=1
+for(let [a,b,c] of lines){
+ const v=grid.map(([_,s,t])=>c?[c-t*a,c*s-t*b]:b?[b-s*a,b*t]:[s,t])
+ const nz=v.map(([x,y])=>!!(x||y))
+ let parent=seq(0,9), find=k=>parent[k]==k?k:find(parent[k])
+ for(let l of rec[i-1]){
+   if(l[0][2].length==2){
+     assert(l.every(([n,r,[x,y]])=>!r&&x==y))
+     for(let h of [0,1]) assert(l.reduce((z,[n,r,[k]])=>z+n*v[k][h],0)==0)
+   }else{
+     assert(l.every(t=>t[2].length==1))
+     const x=l[0][2][0]
+     if(l.length==1){assert(!nz[x]);continue}
+     assert.equal(l.length,2)
+     const y=l[1][2][0]
+     assert(nz[x]&&nz[y]&&find(x)!=find(y))
+     parent[find(x)]=find(y)
+     for(let h of [0,1]){
+       let [u,w]=l.map(([n,r,[k]])=>n*n*rad[r]*v[k][h]);assert(u==w)
+     }
+   }
+ }
+ for(let x=0;x<9;x++) for(let y=0;y<x;y++) if(nz[x]&&nz[y])
+   assert.equal(find(x)==find(y),v[x][0]*v[y][1]==v[x][1]*v[y][0])
+ let n=2**nz.filter((q,k)=>q&&find(k)!=k).length
+ orbit(i,seq(i,n));i+=n
+}
+assert.equal(i,417)
+\end{filecontents*}
+\embedfile[filespec={records.cjs},mimetype={text/plain}]{records.cjs}
+\begin{filecontents*}[nosearch]{meridians.cjs}
+const assert=require("node:assert/strict")
+const range=n=>Array.from({length:n},(_,i)=>i),cells=range(9),bits=r=>cells.filter(i=>r>>i&1)
+const grid=cells.map(i=>[1,Math.floor(i/3)-1,i%3-1])
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0)
+const cross=([a,b,c],[d,e,f])=>[b*f-c*e,c*d-a*f,a*e-b*d]
+const perms=range(8).map(k=>cells.map(i=>{let [a,b]=grid[i].slice(1);if(k&1)[a,b]=[b,a];return 4+(k&2?-3:3)*a+(k&4?-1:1)*b}))
+const move=(r,p)=>bits(r).reduce((s,i)=>s|(1<<p[i]),0)
+const masks=["","E","A","B","AB","AC","AE","AF","AJ","BD","BE","BH"].map(s=>511-[...s].reduce((r,l)=>r+(1<<[7,0,5,2,4,6,3,8,1]["ABCDEFGHJ".indexOf(l)]),0))
+const reps=[500,380,469,504,492,476,444,252,442,485,365,490,378,462,350,238,495]
+const S=[0,1,0],D=[0,0,1],M=[1,0,0],A=[3,1,1],B=[2,1,0]
+const lines=[[A],[],[S],[S,B],[],[S],[],[S],[[0,1,1]],[A],[D,M],[S,B],[S,B],[S],[D,S,[1,-1,-1]],[D,S,M,1],[M,2,3]]
+const ks=[[-2],[],[1],[1,-1],[],[1],[],[1],[1],[-2],[1,-1],[1,-3],[1,3],[1],[1,1,2],[1,1,-1,3],[1,-1,3]]
+const rad=[1,-1,2,-2,3,-3,6,-6],cl=a=>{let i=rad.findIndex(x=>a*x>0&&Number.isInteger(Math.sqrt(a*x)));assert(i>=0);return i}
+const trip=[[1,1,0],[1,0,1],[0,1,-1],[0,0,1],[0,1,1],[1,0,-1],[0,1,0],[1,-1,0]].map(P=>[cells.reduce((s,i)=>s+(!dot(P,grid[i])<<i),0),P])
+function data(T){
+  let cs=[],ns=[]
+  for(let r=1;r<=511;r++)if((r&T)==r){
+    let b=bits(r)
+    if(b.length==4&&!trip.some(([t])=>(t&r)==t)){
+      let L=cross(cross(grid[b[0]],grid[b[1]]),cross(grid[b[2]],grid[b[3]]))
+      let a=b.reduce((s,i)=>s*(L[2]?L[2]-grid[i][2]*L[0]||L[2]*grid[i][1]-grid[i][2]*L[1]:L[1]?L[1]-grid[i][1]*L[0]||L[1]*grid[i][2]:grid[i][1]||grid[i][2]),1)
+      cs.push({r,L,k:cl(a)})
+    }
+    let j=reps.findIndex(q=>perms.some(p=>move(q,p)==r))
+    if(j>=0){
+      let h=perms.findIndex(p=>move(reps[j],p)==r)
+      for(let [z,l] of lines[j].entries()){
+        let L=l
+        if(Array.isArray(l)){let [a,b,c]=l;L=[a,h&2?-1:1,h&4?-1:1];L[1]*=h&1?c:b;L[2]*=h&1?b:c}
+        cs.push({r,L,k:cl(ks[j][z]),h})
+      }
+    }
+  }
+  for(let [t,P] of trip)if((t&T)==t){
+    let a=bits(T-t).map(i=>cl(dot(grid[i],P))), g=a.slice(1).map(x=>x^a[0])
+    let chars=range(1<<g.length).map(x=>bits(x).reduce((s,i)=>s^g[i],0))
+    ns.push({t,g,chars})
+  }
+  return {cs,ns}
+}
+const hist=l=>range(8).map(i=>l.filter(x=>x==i).length)
+
+
+// The following formulas encode the real wiring. Arithmetic constraints
+// on the ordering are listed separately in the accompanying text.
+function frac(u,v){assert(v!=0);return v<0?[-u,-v]:[u,v]}
+const compare=([a,b],[c,d])=>a*d-b*c
+const initial=([a,b,c])=>frac((4*b+c)*101*67,4*(6767*a+67*b+101*c))
+const xy=([m,s,d])=>[frac(268*(101*s-m),27068*d-404*m-67*(101*s-m)),m]
+const param=(l,h,m,s,d)=>l==1?3*m*m-4*(s*s+d*d)+(h?-4:4)*s*d:m*m-s*s-(l==2?1:-3)*d*d
+function arrange(T){
+  let a=bits(T), ev=[]
+  for(let i of a)for(let j of a)if(i<j){
+    let P=cross(grid[i],grid[j]), b=a.filter(k=>dot(grid[k],P)==0)
+    if(i==b[0]&&j==b[1]){
+      let [x,y]=xy(P)
+      ev.push({x,y,P,b,t:b.reduce((s,k)=>s+(1<<k),0)})
+    }}
+  ev.sort((u,v)=>compare(u.x,v.x))
+  let N=1
+  for(let e of ev){e.off=N;N+=e.b.length+(e.b.length==3)}
+  return {a,ev,N}
+}
+function col(arr,r,L,h,unit=-1) {
+  let {a,ev,N}=arr, out=range(N).map(()=>0), b=bits(r)
+  let seq=b.map(i=>({i,s:-1,v:+(i==unit),m:initial(grid[i])}))
+  let aux=[],coinc=-1,gap=[]
+  if(Array.isArray(L)){
+    coinc=a.find(i=>cross(L,grid[i]).every(x=>x==0))??-1
+    aux.push({i:9,s:1,v:1,m:initial(L)})
+    if(coinc>=0)assert(!b.includes(coinc))
+  }else if(L){
+    // Isolating intervals and relative signs in the text.
+    let [u,v]=L==1?(h?[-13534,12938]:[-10476,10344]):L==2?[-10447,10174]:[-8998,9024]
+    aux.push({i:9,s:1,v:1,m:[u,10000]},{i:10,s:1,v:L==3?1:-1,m:[v,10000]})
+    if(L==3)gap.push({x:[-12081,10000],side:-1},{x:[30541,10000],side:1})
+  }
+  seq.push(...aux);seq.sort((a,b)=>compare(a.m,b.m))
+  const prod=l=>l.reduceRight((s,o)=>o.v+o.s*s,0)
+  out[0]=prod(seq)
+  function swap(j,pos=true){
+    let x=seq[j],y=seq[j+1]
+    if(pos)y.v=x.s*y.v+(1-y.s)*x.v
+    else x.v=y.s*(x.v+(x.s-1)*y.v)
+    seq[j]=y;seq[j+1]=x
+  }
+  function reverse(j,n){for(let i=1;i<n;i++)for(let k=j+i-1;k>=j;k--)swap(k)}
+  let events=ev.map(e=>({...e,B:e.b.filter(i=>b.includes(i))}))
+  if(L==1)for(let i of b){
+    let [_,s,d]=grid[i],v=h?-s:s,p=6+6*v+3*d,q=-6*(1+v+d)
+    let a=p?-q:1,c=2*p
+    let contact=[6*a*a-6*a*c+2*c*c,(h?-1:1)*(6*a*a-6*a*c+c*c),3*a*a-6*a*c+2*c*c]
+    assert(!dot(contact,grid[i])&&!param(L,h,...contact))
+    let [x,y]=xy(contact)
+    events.push({x,y,B:[i],tangent:i,P:contact})
+  }
+  for(let e of events.concat(gap).sort((a,b)=>compare(a.x,b.x))){
+    let {x,y,P,B,off}=e
+    if(e.side){
+      if(e.side<0){
+        let j=seq.findIndex(o=>o.i==9);assert(j==4&&seq[j+1].i==10&&seq[j].v==seq[j+1].v)
+        while(j>0){swap(j-1);swap(j,false);j--}
+      }else{
+        let j=0
+        while(j<4){swap(j+1);swap(j,false);j++}
+        assert(seq[j].v==seq[j+1].v)
+      }
+      continue
+    }
+    let ids=B.slice(), tang=-1
+    if(L&&B.length){
+      if(Array.isArray(L)){if(!dot(P,L))ids.push(9)}
+      else if(e.tangent!=null||!param(L,h,...P)){
+        // Sign of the fibre derivative at the collision
+        let [m,s,d]=P
+        let der=L==1?3*m*6767-4*(67*s+101*d)+(h?-2:2)*(67*d+101*s):
+         m*6767-67*s-(L==2?1:-3)*101*d
+        let den=27068*d-404*m-67*(101*s-m)
+        assert(der*den!=0)
+        ids.push(der*den<0?9:10)
+        if(L==1)tang=e.tangent
+        else tang=B.find(i=>{let [m,s,d]=P
+          return cross([m,-s,(L==2?-1:3)*d],grid[i]).every(x=>x==0)})??-1
+      }
+    }
+    if(ids.length==0)continue
+    let j=seq.findIndex(o=>ids.includes(o.i)),n=ids.length
+    let part=seq.slice(j,j+n)
+    assert(part.every(o=>ids.includes(o.i)))
+    let old=part.map(o=>o.v)
+    function half(){
+      reverse(j,n)
+      if(tang>=0){
+        let k=seq.findIndex(o=>o.i==tang),w=seq.findIndex(o=>o.i>=9&&ids.includes(o.i))
+        assert(Math.abs(k-w)==1);swap(Math.min(k,w))
+      }}
+    if(e.b?.length==3&&B.length%2==0)out[off+3]=2*prod(part)
+    half();let next=seq.slice(), tmp=part.map(o=>o.v);half()
+    for(let [k,o] of part.entries()){
+      if(o.i>=9||B.length<2)assert.equal(o.v,old[k])
+      else out[off+e.b.indexOf(o.i)]=o.v-old[k]
+      o.v=tmp[k]
+    }
+    seq=next
+  }
+  assert.equal(out[0],prod(seq))
+  if(aux.length==2)[aux[0].m,aux[1].m]=[aux[1].m,aux[0].m]
+  assert(seq.every((o,j)=>!j||compare(seq[j-1].m,o.m)>0))
+  return out
+}
+
+
+const mod=65536,lo=x=>x&-x
+function insert(B,x){
+  let n=x.length
+  for(let j=0;j<n;j++){
+    if(!x[j])continue
+    if(!B[j]||lo(x[j])<B[j][j]){
+      let a=x[j]/lo(x[j]),v=1
+      for(let k=0;k<4;k++)v=Math.imul(v,2-Math.imul(a,v))&65535
+      for(let k=j;k<n;k++)x[k]*=v
+      let y=B[j];B[j]=x;x=y
+      if(!x)return
+    }
+    let y=B[j],c=x[j]/y[j]
+    for(let k=j;k<n;k++)x[k]-=c*y[k]
+  }
+}
+function snf(rows,n){
+  let a=rows.map(x=>x.slice()),s=[]
+  for(let j=0;j<n;j++){
+    let p,q,w=mod
+    outer:for(let i=j;i<a.length;i++)for(let k=j;k<n;k++){
+      let u=lo(a[i][k])
+      if(u&&u<w){p=i;q=k;w=u;if(u==1)break outer}
+    }
+    assert(w<mod)
+    s.push(Math.log2(w));[a[p],a[j]]=[a[j],a[p]]
+    for(let i=j;i<a.length;i++){let b=a[i];[b[j],b[q]]=[b[q],b[j]]}
+    let b=a[j],r=b[j]/w,v=1
+    for(let k=0;k<4;k++)v=Math.imul(v,2-Math.imul(r,v))&65535
+    for(let i=j+1;i<a.length;i++){
+      let d=a[i],c=(d[j]/w*v)&65535
+      if(c)for(let k=j;k<n;k++)d[k]-=c*b[k]
+    }
+  }
+  return s
+}
+const parity=x=>{x^=x>>>8;x^=x>>>4;return 0x6996>>>(x&15)&1}
+const sg=(r,s)=>1-2*parity(r&s)
+function lattice(T){
+  let arr=arrange(T),{a,ev,N}=arr,{cs,ns}=data(T)
+  let sheets=range(512).filter(s=>(s&T)==s&&s<1<<a.at(-1)),m=sheets.length
+  let v=[],idx=range(9).map(()=>[])
+  for(let i of a)for(let s of sheets){
+    let t=s^(1<<i);if(t>sheets.at(-1))t^=T
+    if(s<t){if(t-(t&-t)==s&&i!=a.at(-1))continue
+      idx[i][s]=v.length+1;idx[i][t]=-idx[i][s];v.push([i,s])}
+  }
+  let r0=v.length,n0=1+cs.length,n=r0+n0
+  assert.equal(r0,a.length*m/2-m+1)
+  let G=[1,2,4].map(g=>[1,...cs.map(({k},j)=>sg(k,g)*(j+2))])
+  let ex={}
+  for(let {t,g,chars} of ns){
+    let e=ev.find(e=>e.t==t)
+    let b=bits(T-t)
+    ex[e.off+3]=s=>n0+ns.slice(0,ns.findIndex(o=>o.t==t)).length*chars.length+b.slice(1).reduce((u,i,j)=>u+(((s>>i^s>>b[0])&1)<<j),0)
+    for(let [z,h] of G.entries()){
+      let d=g.reduce((u,k,i)=>u+((k>>z&1)<<i),0)
+      h.push(...range(chars.length).map(x=>n-r0+1+(x^d)))
+    }
+    n+=chars.length
+  }
+  let w=range(N).map(()=>range(9).map(()=>new Int32Array(512)))
+  for(let r=1;r<=511;r++)if((r&T)==r&&!parity(r))for(let i of bits(r)){
+    let c=col(arr,r,null,0,i)
+    for(let j=0;j<N;j++)if(c[j])for(let s of sheets){
+        let z=w[j][i][s]+sg(r,s)*c[j]
+        assert.equal(z,z|0)
+        w[j][i][s]=z
+      }
+  }
+  let C=cs.map(o=>col(arr,o.r,o.L,o.h)),B=[]
+  for(let j=0;j<N;j++){
+    let l=[]
+    for(let i of a)for(let u of sheets)if(w[j][i][u]&&((i==a.at(-1)?u<(T^u^(1<<i)):!(u>>i&1)))){
+      let f=w[j][i][u]/(m/2);assert(Number.isInteger(f));l.push([i,u,f])
+    }
+    for(let s of sheets){
+      let row=new Uint16Array(n)
+      for(let [i,u,f] of l){let z=idx[i][u^s];if(z>0)row[z-1]+=f;else if(z<0)row[-z-1]-=f}
+      if(ex[j])row[r0+ex[j](s)]=1
+      if(!j)row[r0]=1
+      for(let k=0;k<cs.length;k++)row[r0+1+k]=sg(cs[k].r,s)*C[k][j]
+      insert(B,row)
+    }
+  }
+  for(let i=0;i<r0;i++)assert.equal(B[i][i],1)
+  let H=B.slice(r0).map(x=>x.slice(r0))
+  let sn=snf(H,n-r0)
+  return {G,H,sn,n:n-r0}
+}
+function calc(T){
+  let F=lattice(T), {G,H,sn,n}=F, D=[]
+  audit(T,F)
+  for(let g of G)for(let v of H){
+    let x=v.map((z,i)=>Math.sign(g[i])*v[Math.abs(g[i])-1]-z)
+    insert(D,x)
+  }
+  let rho=hist([0,...data(T).cs.map(o=>o.k),...data(T).ns.flatMap(o=>o.chars)])[0],u=sn.reduce((s,x)=>s+x,0),d=[]
+  for(let j=1;j<=4;j++){
+    let b=D.map(x=>x.slice())
+    for(let v of H)insert(b,v.map(z=>z<<j))
+    let val=snf(b,n)
+    d.push(val.reduce((s,x)=>s+x,0)-u-rho*j)
+  }
+  assert.equal(d[0],d[3])
+  console.log(T,'index',u,'snf',range(1+Math.max(...sn)).map(i=>sn.filter(x=>x==i).length).join(),'coh',d.join())
+}
+
+
+function isolate(){
+  for(let [l,h,r,u,v] of [[1,0,238,-10476,10344],[1,2,427,-13534,12938],
+   [2,0,495,-10447,10174],[3,0,495,-8998,9024]]){
+    for(let [j,z] of [u,v].entries()){
+      for(let k of [-1,1]){
+        let y=z+k,m=y*6767,s=-67670000+67*y,d=-16917500+101*y
+        let val=((a,b,c)=>l==1?3n*a*a-4n*(b*b+c*c)+(h?-4n:4n)*b*c:a*a-b*b-(l==2?1n:-3n)*c*c)(BigInt(m),BigInt(s),BigInt(d))
+        assert(k*(2*j-1)*Math.sign(Number(val))>0)
+        let before=bits(r).filter(i=>compare(initial(grid[i]),[y,10000])<0).length
+        assert.equal(before,l==1?6*j:l==2?1+6*j:2+4*j)
+        if(l==1){
+          if(h)s=-s
+          let a=3*m-2*s-2*d,b=6*(m-s)
+          let sig=[m-s,a,b,a-b,3*a-2*b,3*a-b,2*a-b].reduce((z,x)=>z*Math.sign(x),1)
+          assert.equal(sig,h?1:-1)
+        }
+        if(l==3)assert(BigInt(s)**2n>4n*BigInt(d)**2n)
+      }
+    }
+  }
+  for(let [j,z] of [-12081,30541].entries()){
+    for(let k of [-1,1]){
+      let x=z+k, s=4n*BigInt(x)*6767n,d=(40000n+BigInt(x))*6767n
+      let A=6767n**2n-67n**2n+3n*101n**2n,B=-67n*s+303n*d,C=3n*d*d-s*s
+      assert((B*B-A*C)*BigInt(k*(2*j-1))>0n)
+      let left=bits(495).filter(i=>{let [_,b,c]=grid[i]
+        let e=BigInt(b)*s+BigInt(c)*d
+        return A*e>B*BigInt(6767+67*b+101*c)})
+      assert.deepEqual(left,j?[5,6,7,8]:[0,1,2,5])
+      for(let e of arrange(511).ev)assert(Math.abs(compare(e.x,[z,10000]))>e.x[1])
+    }
+  }
+}
+
+
+function dual(H,sn){
+  let a=1<<Math.max(...sn)
+  let X=H.map((b,j)=>{
+    let x=range(H.length).map(()=>0)
+    for(let i=j;i>=0;i--){
+      x[i]=((i==j?a:-dot(H[i],x))/H[i][i])%a;assert(Number.isInteger(x[i]))
+    }return x})
+  return {a,X}
+}
+
+function audit(T,F){
+  let {H,G,sn,n}=F,{a,X}=dual(H,sn)
+  let {cs,ns}=data(T),m=1<<(bits(T).length-1)
+  for(let g of G)for(let v of H){
+    let w=v.map((z,i)=>Math.sign(g[i])*v[Math.abs(g[i])-1]-z)
+    for(let x of X)assert(dot(w,x)%a==0)
+  }
+  let gram=[m,...cs.map(({r,L})=>-m/2*(bits(r).length==4?2:L==1?16:L>=2?8:r==495?6:4)),...ns.flatMap(o=>o.chars.map(()=>-2))]
+  let pairs=[]
+  for(let i=0;i<cs.length-1;i++)if(cs[i].r==cs[i+1].r&&cs[i].k==cs[i+1].k)pairs.push(i+1)
+  let v=gram.reduce((s,x)=>s+Math.round(Math.log2(Math.abs(x)==3*m?m:Math.abs(x))),0)-2*pairs.length-2*sn.reduce((s,x)=>s+x,0)
+  let lx=X.filter(x=>x.some(Boolean))
+  for(let x of lx)for(let y of lx){
+    let z=x.reduce((s,t,i)=>s+t*y[i]*gram[i],0)
+    for(let i of pairs)z+=m*(x[i]*y[i+1]+x[i+1]*y[i])
+    assert(z%(a*a)==0)
+  }
+  console.log(T,'Gram integral, G stable, determinant valuation',v)
+}
+isolate()
+for(let T of [...masks,238])calc(T)
+\end{filecontents*}
+\embedfile[filespec={meridians.cjs},mimetype={text/plain}]{meridians.cjs}
+\begin{abstract}
+The surface with nine signed square roots has geometric Picard
+number 426 and rational Picard number 222. We give a proof of these
+ranks, announced by B\k{a}k, using a local determinant comparison
+at 3. We locate the two missing directions in a published collection
+of rank 424. For all twelve types with seven or more roots we
+compute the integral saturation by meridians and give explicit
+generators of the algebraic Brauer group modulo constants. On the
+nine-root resolution this group has order eight. The full compact
+Brauer quotient is finite. On the distinct nonzero locus the algebraic
+Brauer condition forces all finite components to be a single rational
+point.
+\end{abstract}
+\maketitle
+
+\section{The surfaces and the results}
+A magic square has common sum three times its centre $m$, as one
+sees by adding the four lines through the centre. Opposite cells
+therefore sum to $2m$. With the first and third entries of the top
+row written $m+S,m+D$, the array is
+\[
+ m\mathbf 1+\begin{pmatrix}
+ S&-S-D&D\\ -S+D&0&S-D\\ -D&S+D&-S
+ \end{pmatrix}.
+\]
+Write $L_k=m+iS+jD$ with $k=3(i+1)+(j+1)$ for $-1\le i,j\le1$.
+Thus $A,B,C,D,E,F,G,H,J$ in row order have indices
+$7,0,5,2,4,6,3,8,1$. We distinguish the cell name from the parameter
+$D$ by context. Identify a set $T$ of indices with $\sum_{k\in T}2^k$.
+
+In $\PP^{|T|-1}$ let $V_T$ be cut out by $\sum a_k z_k^2=0$ for
+all relations $\sum a_k L_k=0$ on $T$. The forms span the plane
+dual in our range. Hence squaring the coordinates gives a morphism
+to $[m:S:D]$, with $z_k^2=L_k$ after compatible scaling.
+Let $X_T\to V_T$ be the minimal resolution and $U_T\subset X_T$
+the inverse image of the locus where \emph{all nine} values are
+nonzero and pairwise distinct. Positivity will be imposed separately
+at the real place. A hole means an unmarked cell, with no restriction
+on whether its value is a square. Grid reversals and interchange
+give the eight symmetries. On pairs of holes there are two orbits
+with the centre, two each within the corners and the edge midpoints
+of the array, and two mixed orbits. Together with three single-hole
+orbits and the full set these give Table~\ref{tab:main}.
+
+Write $X=X_T$, $U=U_T$, $N=\Pic(\bX)$ and
+$\Gamma=\Gal(\geom/\Q)$. Put $\Br_1(X)=\ker(\Br(X)\to\Br(\bX))$,
+using cohomological Brauer groups. The all-ones point $P_0$ lies
+on the smooth part of $V_T$ and splits the constants on $X$.
+\begin{theorem}\label{th:geom}
+For $\widetilde V=X_{511}$ one has
+$\rk\NS(\widetilde V_{\geom})=426$. The 256 exceptional classes
+and the 948 records of \cite{data}, with one reduced curve cycle
+per record, span a space of dimension 424 over $\Q$. The quotient
+has basis given by the pulled-back sheet differences over
+\[
+ Q_1:\ m^2=S^2+D^2,\qquad Q_2:\ m^2=S^2-3D^2
+\]
+on the double plane branched at the eight noncentral lines.
+\end{theorem}
+
+Auel and Singer \cite[\S\S3--5]{as} obtained the Hodge bound 544
+and proposed a lower bound 518. Theorem~\ref{th:geom} shows that
+this lower bound does not hold: the classes posted with \cite{as}
+together with the 256 exceptional curves span rank 424, and the full
+geometric Picard number is 426. B\k{a}k's preprint of 4 December
+2026 \cite{bak} announced 426, the ranks for the smaller surfaces
+and their rational Galois representations. We use his type labels,
+splitting curves, reflection idea and choice of separating primes.
+Our independent upper bound uses direct counts on singular double
+planes and a skew pairing over $\Q_3$. It requires neither the Tate
+conjecture nor the Artin--Tate formula. B\k{a}k \cite[\S9.5]{bak}
+reported 424 conditionally on corrections to the intersection
+matrix and asked which directions were missing. We work directly
+with equations. Individual components of a reducible record are
+\emph{not} counted separately. The five-root classification
+\cite{five} supplies context for the projections. No numerical
+Picard bound from that classification enters the proof.
+
+\begin{theorem}\label{th:arith}
+For the twelve masks in Table~\ref{tab:main}, $N=\NS(\bX)$ is free
+of rank $\rho$ and $\Pic(X)$ has rank $\rho_{\Q}$. The integral
+lattice with Galois action is specified in Sections~\ref{sec:lattice}
+and~\ref{sec:meridian}. One has
+\[
+ \Br_1(X)/\Br(\Q)\simeq H^1(\Gamma,N)\simeq(\Z/2)^h.
+\]
+The indicated symbols form a basis, and every nonzero coset
+obstructs weak approximation.
+\end{theorem}
+\begin{table}[ht]
+\caption{Picard ranks and algebraic Brauer groups.}
+\label{tab:main}
+\centering\small
+\begin{tabular}{crrrcrrl}
+\toprule
+Holes&$T$&$\rho$&$\rho_\Q$&Galois multiplicities&$h_0$&$h$&Basis\\
+\midrule
+--&511&426&222&222 57 84 28 19 8 8 0&60&3&I, II, III\\
+E&495&150&82&82 5 32 4 15 4 8 0&36&3&I, II, III\\
+A&383&164&86&86 18 34 15 5 2 4 0&22&1&III\\
+B&510&157&86&86 23 21 7 11 5 4 0&27&2&III, IV\\
+AB&382&56&30&30 6 7 4 4 2 3 0&12&1&III\\
+AC&351&61&32&32 4 13 8 1 1 2 0&9&0&--\\
+AE&367&54&31&31 1 12 2 4 0 4 0&11&1&III\\
+AF&319&57&32&32 7 10 4 2 1 1 0&7&0&--\\
+AJ&381&60&33&33 9 12 6 0 0 0 0&3&0&--\\
+BD&506&56&32&32 9 4 1 5 3 2 0&12&1&III\\
+BE&494&54&30&30 1 8 0 9 2 4 0&16&2&III, IV\\
+BH&254&58&36&36 13 0 0 7 2 0 0&10&1&V\\
+\bottomrule
+\end{tabular}\par\smallskip
+\begin{minipage}{0.94\linewidth}\footnotesize
+The multiplicities refer to the square classes $1,-1,2,-2,3,-3,6,-6$
+in order. The column $h_0$ gives the binary rank of first cohomology
+before saturation. Symbols I--V are defined in Section~\ref{sec:az}.
+\end{minipage}
+\end{table}
+
+\begin{theorem}\label{th:open}
+For these masks $\Br(\bX)^\Gamma$ and $\Br(X)/\Br(\Q)$ are finite,
+and $U(\A_\Q)^{\Br(X)}$ is nonempty even with positive real entries.
+For restricted adeles one has
+\[
+ U(\A_\Q)^{\Br(U)}=U(\A_\Q)^{\Br_1(U)}
+ =\bigcup_{P\in U(\Q)}\{P_f\}\times C(P),
+\]
+where $P_f$ is diagonal at all finite places and $C(P)$ is the
+connected component of $P$ in $U(\mathbb R)$.
+\end{theorem}
+Thus the open condition is equivalent for existence to finding a
+rational point, also with positivity. The open questions left by
+Theorems~\ref{th:geom}--\ref{th:open} are summarized in
+Section~\ref{sec:open}.
+
+\section{Deck characters and double planes}
+The ratios $L_i/L_b$, $i\in T\setminus\{b\}$, are independent
+modulo squares by valuation at their own lines. The cover has degree
+$M=2^{|T|-1}$ with group of sign changes modulo common sign.
+Its characters are the even subsets $R\subset T$, acting by products
+of signs. These deck characters are defined over $\Q$ and are
+distinct from the quadratic Galois characters in Table~\ref{tab:main}.
+
+In the following array each point is paired with the mask of the
+three lines through it.
+\[
+\begin{array}{c|rrrrrrrr}
+t&7&73&273&146&84&292&56&448\\ \hline
+m&1&1&0&0&0&1&0&1\\
+S&1&0&1&0&1&0&1&-1\\
+D&0&1&-1&1&1&-1&0&0
+\end{array}
+\]
+The other crossings are $[1:\pm1:\pm1]$, $[1:\pm1:\pm2]$ and
+$[1:\pm2:\pm1]$, with independent signs. This accounts for
+$8\cdot3+12=36$ pairs. Nonzero three-row determinants have absolute
+value at most four. The configuration persists at every prime $p\ge5$.
+Locally the nonvanishing roots give \'etale factors. Two vanishing
+roots are regular parameters, while three give a single ordinary
+node by the midpoint relation $x^2+y^2=2z^2$. There are
+$2^{|T|-4}$ nodes per retained triple, hence 256 for $T=511$.
+Isolated singularities and the complete intersection criterion imply
+normality. Blowing up the nodes gives disjoint $(-2)$-curves and,
+by the same local equations, smooth proper models at the good primes.
+
+For nonempty $R$, multiplication of roots gives the quotient by the
+character kernel,
+\[
+ W_R:\quad w^2=\prod_{k\in R}L_k,\qquad \deg w=|R|/2 .
+\]
+Indeed the normal double plane has the required function field.
+Finite pushforward and averaging identify rational cohomology of
+a quotient with invariants, also for rational $\ell$-adic coefficients.
+Thus the $R$-part on the singular cover is the anti-invariant
+part on $W_R$. Resolution adds the exceptional classes in degree two
+by the resolution exact sequence and nonsingular exceptional pairing.
+The stabilizer at each node is generated by the three vanishing
+signs. Its orbit contributes one copy of $R$ exactly when the
+triple misses $R$. Write $z_T(R)$ for the number of such retained
+triples, $t(R)$ for the number contained in $R$ and $n=|R|$.
+
+\begin{lemma}
+Put $d=\binom{n-2}{2}-t(R)$ and $g=\binom{n/2-1}{2}$ for $n>0$,
+with small upper arguments giving zero. For $R=\varnothing$ put
+$(d,g)=(1,0)$. The $R$-part of $H^2(X)$ has dimension $d+z_T(R)$
+and holomorphic dimension $g$.
+\end{lemma}
+\begin{proof}
+A crossing of precisely two selected lines gives $A_1$, including
+a triple of the original arrangement met twice. A selected triple
+gives $D_4$. Blow up each triple, branching along the new exceptional,
+then each branch crossing, leaving the latter exceptionals out of the
+branch. On the smooth double cover the exceptional trees consist of
+one curve or a central curve with three arms. Their classes are
+invariant, with components and intersections rational at good primes.
+The invariant dimension on the resolution is $1+\binom n2+t(R)$.
+The branch union has Euler number $2n-\binom n2+t(R)$, so the
+singular double plane has Euler number six minus this quantity.
+The direct image of its structure sheaf is
+$\mathcal O\oplus\mathcal O(-n/2)$ and the singularities are rational.
+Hence irregularity and the odd Betti numbers vanish on the resolution.
+Removing the exceptional contribution and the plane gives $d$.
+Crepant adjunction gives $K=(n/2-3)H$ with $H$ a plane pullback,
+whence $g$. For the trivial character use the plane directly.
+\end{proof}
+The summands are orthogonal. Comparison and Lefschetz $(1,1)$
+allow us to compute algebraic dimensions on the double planes.
+Equivalently pull back divisors off the singular points and close
+them up modulo the exceptional span. Geometric ranks do not change
+on extending algebraically closed fields.
+
+\subsection{Splitting curves}
+Let $a(R)$ be the algebraic rank before adding $z_T(R)$.
+For $n\le4$ we have $a=d$. With the type conventions of
+\cite[Table~4]{bak}, the remaining data are as follows. The column
+$o$ counts masks in the orbit, and a subscript on a curve gives
+the splitting square class. A linear form stands for its zero line.
+\begin{center}\small
+\begin{tabular}{crrrrrl}
+\toprule
+Type&$R$&$o$&$t$&$d$&$a$&Curves\\\midrule
+6a&500&4&3&3&1&$(3m+S+D)_{-2}$\\
+6b&380&8&3&3&0&--\\
+6c&469&4&3&3&1&$S_1$\\
+6d&504&4&2&4&2&$S_1,(2m+S)_{-1}$\\
+6e&492&8&2&4&0&--\\
+6f&476&8&2&4&1&$S_1$\\
+6g&444&8&2&4&0&--\\
+6h&252&8&2&4&1&$S_1$\\
+6i&442&4&2&4&1&$(S+D)_1$\\
+6j&485&4&2&4&1&$(3m+S+D)_{-2}$\\
+6k&365&2&2&4&2&$D_1,m_{-1}$\\
+6l&490&4&1&5&2&$S_1,(2m+S)_{-3}$\\
+6m&378&4&1&5&2&$S_1,(2m+S)_3$\\
+6n&462&8&1&5&1&$S_1$\\
+6o&350&4&1&5&3&$D_1,S_1,(m-S-D)_2$\\
+6p&238&2&0&6&4&$D_1,S_1,m_{-1},Q\ (3)$\\
+8a&383&4&6&9&0&--\\
+8b&255&4&5&10&0&--\\
+8c&495&1&4&11&3&$m_1,Q_1\ (-1),Q_2\ (3)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For each six-line splitting line, the six restricted binary forms
+fall into three proportional pairs. Divide each by its first nonzero
+coefficient and take one normalized factor per pair to form $g_0$.
+Then $w=\pm\sqrt c\,g_0$ where $c$ is the product of those coefficients.
+The test \texttt{lineCertificates} checks proportionality and that
+$c$ times the indicated class is a positive square. For type 6p take
+\[
+ (m,S,D)=(6u^2-6uv+2v^2,6u^2-6uv+v^2,3u^2-6uv+2v^2).
+\]
+On this conic $Q$ the restrictions in increasing order are
+$v^2,3(u-v)^2,3u^2,(3u-2v)^2,(3u-v)^2,3(2u-v)^2$.
+For 8c the product is
+\[
+ (m^2-S^2)(m^2-D^2)\big((m^2-S^2-D^2)^2-4S^2D^2\big).
+\]
+On $m=0,Q_1,Q_2$ one may take, respectively,
+\[
+ w=SD(S^2-D^2),\qquad 2\sqrt{-1}\,S^2D^2,\qquad
+ 2\sqrt3\,D^2(S^2-4D^2).
+\]
+Each sheet over a smooth rational curve $C$ maps isomorphically to
+$C$ on strict transform by finite birationality. Its difference
+$\delta_C=C^+-C^-$ transforms by the indicated quadratic character.
+Adjunction gives $\delta_C^2\le-4-2(n/2-3)\deg C$. The only
+repeated characters within these rows occur for the axes in 6o
+and 6p. Their only meeting lies over the unbranched $[1:0:0]$,
+so the cross term has absolute value two and the determinant is
+at least twelve. This proves the lower inequalities.
+\section{An upper bound by local comparison}
+Use geometric Frobenius $F$ before twisting, and write $\chi$ for
+the quadratic character extended by zero. The trace on the
+anti-invariant part for $q=p^k$ is
+\[
+ A_q=\sum_{P\in\PP^2(\F_q)}\chi\left(\prod_{r\in R}L_r(P)\right).
+\]
+Indeed each fibre contributes $1+\chi$. In the trace formula
+\cite{milne} the resolution correction $q(\binom n2+t(R))$
+cancels the extra invariant classes. Equivalently apply the trace
+formula directly to the singular double plane, where only degree
+two contributes to the difference from the base. For sextics use
+$[1:s:z],[0:1:z],[0:0:1]$.
+
+\subsection{The octic reflections}
+For 8a and 8c take $(s,z)=(S,D)$ on $m=1$. For 8b take
+$(S+D,S-D)$ and replace $w$ by $4w$. Then
+\[
+ w^2=H(s)(1-z^2)(A-z^2)(C-z^2),\quad A=(a+s)^2,\quad C=(a-s)^2,
+\]
+with $(a,H)=(1,1-s),(2,1-s),(1,1-s^2)$ in type order. Let
+$\sigma$ negate $z$ and fix $s,w$. The two eigentraces are
+\[
+ B_q^\pm=\sum_{s,v\in\F_q}\chi\big(H(1-v)(A-v)(C-v)\big)
+ \begin{cases}1 &(+),\\ \chi(v)&(-)\end{cases}
+ +I^\pm .
+\]
+For the ordinary count the substitution $v=z^2$ has multiplicity
+$1+\chi(v)$. For the twist $z^q=-z$ it has multiplicity
+$1-\chi(v)$. Take the half-sum and half-difference. Infinity is
+branched in 8a,b. For 8c use $S=1$ there, giving $z^2(1-z^2)^2$
+with the remaining point branched. Thus $(I^+,I^-)=(-1,q-2)$
+in 8c and $(0,0)$ otherwise.
+
+By topological Lefschetz for a finite order action (equivariant
+triangulation), the anti-trace of $\sigma$ is the Euler number
+of the fixed base off the branch. The weight-four lift fixes
+both sheets there. The isolated fixed point is branched, and on
+$z=0$ there are respectively $3,4,3$ branch points. The traces
+$-1,-2,-1$ give dimensions $(4,5),(4,6),(5,6)$.
+In 8c the second reflection has trace $-1$ by interchange of $S,D$.
+Their product fixes $m=0$ with four branch points and one isolated
+unbranched point, again giving $-1$. Thus in order $++,+-,-+,--$
+the dimensions are $2,3,3,3$. The two conics span $++$ by their
+sheet formulas, and the line gives one $--$ class. The mixed
+spaces are exchanged over $\Q$. Removing the conics from the plus
+block leaves one mixed space. Remove its copy and the line from
+the minus block. The remaining two dimensions contain
+$dS\wedge dD/w$ and its conjugate, so are transcendental.
+
+\subsection{Recovering the determinants}
+Number the sextic rows from 0 to 15 and the octic blocks from
+16 to 21, plus before minus. Use the primes $5,7,11,13,17,19,23$.
+For a known sheet difference of class $\kappa$ subtract the
+powers of $p(\kappa/p)$ from the traces, with the additional
+mixed-space subtraction just described for block 21.
+For a residual space of dimension $d'$ write
+$\det(1-UF)=\sum_j(-1)^je_jU^j$ and $s_k=\operatorname{tr}F^k$.
+Newton's identities and the invariant pairing after twisting give
+\[
+ e_1=s_1,\quad 2e_2=s_1^2-s_2,\quad
+ 6e_3=s_1^3-3s_1s_2+2s_3,\quad
+ e_{d'-j}=\eps p^{d'-2j}e_j,
+\]
+where $\eps=\det(F/p)$. In degree six the middle coefficient
+vanishes for $\eps=-1$.
+
+At $\ell=2$ the determinant after twist is a quadratic character
+unramified outside 2 and 3 by good reduction and the rational
+subspaces removed. Its class lies in $\{\pm1,\pm2,\pm3,\pm6\}$.
+Comparing these eight possibilities against the available traces
+and the real sign below gives the unique list
+\[
+\begin{gathered}
+ -2,-2,-2,-1,6,3,3,-3,-3,-6,-1,-3,-6,2,-6,-3,\\
+ 3,-6,6,-2,3,-3 .
+\end{gathered}
+\]
+The checks \texttt{signs}, \texttt{sufficient} and
+\texttt{allPolynomials} implement these steps. The same polynomials
+apply at $\ell=3$ since the counts of all powers and the rational
+twists determine them independently of $\ell$.
+
+For block 19 (8b minus), subtract the base from the two fixed-set
+Euler numbers for complex conjugation and its composite with
+$\sigma$. The half-difference is the compactly supported Euler
+integral over $\mathbb R^2$ of
+\[
+ \operatorname{sgn}\big(v(1-s)(1-v)((2+s)^2-v)((2-s)^2-v)\big).
+\]
+Indeed $z$ is real or purely imaginary, $v=z^2$, and the two
+contributions at zero cancel. Infinity is branched. For distinct
+roots the integral along $v$ is $\operatorname{sgn}(1-s)$,
+by alternating signs on five open intervals of Euler number $-1$.
+Coalescence of the first or last pair adds $\operatorname{sgn}(1-s)$,
+and coalescence of the middle pair subtracts it. The outer collisions
+are at $\pm2,0$, the middle at $\pm3,\pm1$. The fibre at 1 vanishes.
+The baseline integrates to zero, the corrections at opposite
+values of absolute value 2 and 3 cancel, and those at $0,-1$
+cancel. The involution thus has trace zero in dimension six, also
+after twisting, hence negative determinant. At $11,17,19$ the
+nonzero middle coefficients force positive determinant. These
+conditions select $-2$.
+
+\subsection{Noncyclotomic factors}
+In odd degree first divide by $1-\eps pU$. For the reciprocal
+remainder $f$ of degree $2h$ compute $p^hx^hf(1/(px))$ in
+$y=x+x^{-1}$ by the recursion for $x^j+x^{-j}$. A root of unity
+would have $\varphi(N)\le6$, hence
+\[
+ N\in\{1,2,3,4,5,6,7,8,9,10,12,14,18\},
+\]
+by multiplying prime-power totients. Divide by the minimal
+polynomials of $\zeta_N+\zeta_N^{-1}$, including $y\mp2$.
+The nonzero remainders in \texttt{onePrime} exclude every
+cyclotomic eigenvalue after normalization in the following rows.
+\[
+\begin{array}{c|rrrrrr}
+ &6\mathrm e&6\mathrm g&6\mathrm n&8\mathrm a+&8\mathrm b+&8\mathrm b-\\\hline
+ p&5&11&7&11&19&11\\
+ 2h&4&4&4&4&4&6
+\end{array}
+\]
+
+\begin{lemma}\label{lem:skew}
+Suppose the noncyclotomic degree at each of two good primes
+$p\ne3$ is the same even number $e$. Let $P_p$ be the corresponding
+monic untwisted factor. If the valuations at 3 of
+$P_p(p)P_p(-p)$ have different parities, the transcendental
+dimension of the block exceeds $e$.
+\end{lemma}
+\begin{proof}
+Over $\Q_3$ take the orthogonal complement of geometric divisor
+classes in the twisted block. It is a fixed nondegenerate Galois
+space by comparison and Hodge index. Divisors have finite action,
+so the complement has dimension at least $e$. In case of equality
+$A=F/p$ on it has no eigenvalue $\pm1$, and $\det A=1$ by reciprocal
+pairing. For its pairing matrix $B$, the invertible skew matrix
+$B(A-A^{-1})$ has square determinant. Consequently
+\[
+ \det B\equiv\det(1-A)\det(1+A)
+ \equiv P_p(p)P_p(-p)\pmod{\Q_3^{\times2}} .
+\]
+Here inversion preserves the square class and the scaling contributes
+a square. This contradicts the differing parities.
+\end{proof}
+The following are the two-prime divisions and products in
+\texttt{twoPrimes}. In each case $e=d'-1$.
+\begin{center}\small
+\begin{tabular}{lccrr}
+\toprule
+Block&Primes&$e$&First product&Second product\\\midrule
+6b&5,7&2&1600&9408\\
+6f,6j,6m&5,7&2&2400&7840\\
+6h,6i,6l&5,11&2&2400&34848\\
+8a minus&7,11&4&73758720&884550656\\
+8c mixed&7,11&2&4704&34848\\
+\bottomrule
+\end{tabular}
+\end{center}
+The remaining sextic residuals have dimension two, used up by
+types $(2,0)$ and $(0,2)$. This proves all values of $a(R)$
+without inferring algebraicity from a cyclotomic factor.
+Summing over the even masks for $T=511$ gives the following
+dimensions, with $z=z_{511}(R)$.
+\[
+\begin{array}{c|rrrrrrrr}
+ n&\#R&\#\text{orbits}&z&d&g&h^{1,1}&z+a&\text{records and nodes}\\\hline
+ 0&1&1&8&1&0&9&9&9\\
+ 2&36&8&120&0&0&120&120&120\\
+ 4&126&23&120&78&0&198&198&198\\
+ 6&84&16&8&344&84&184&96&96\\
+ 8&9&3&0&87&27&33&3&1\\\hline
+ \text{Total}&256&51&256&510&111&544&426&424
+\end{array}
+\]
+In particular $\rho=766-256-84=426$, subtracting the sextic and
+octic transcendental dimensions. We justify the last column next.
+
+\section{The posted cycles}
+We use the one-based order of \texttt{Comps.m} in \cite{data}.
+Take the strict transform of the reduced one-dimensional cycle of
+each record on $V_{511}$. Include all exceptional curves separately.
+This convention makes the answer independent of any primality
+assumption on the records.
+
+\subsection{Projection and sign sums}
+A total pullback from a five-root projection is invariant under the
+omitted signs, so modulo exceptional classes its support has size
+at most four. The components of a pullback can have larger support.
+For a complete sign orbit over a plane curve, sum the components
+with coefficients given by the sign of a split product. Over the
+generic point this recovers the pullback of the sheet difference
+up to a common positive multiplicity. Indeed the components partition
+according to the two values of that product, and the signs act
+transitively on each fibre of the quotient map. Any discrepancy on
+passing to strict transforms is exceptional, by restriction to the
+smooth open away from finitely many points of the nodal model.
+
+For comparison, all total pullbacks of lines on five-root surfaces,
+together with the exceptional curves, have rank $256+1+78=335$.
+Given four lines without a triple, one may adjoin a fifth with at
+most one triple. The six old pairs account for at most six incidences
+among five choices. If there is a triple, join it to the remaining
+pair intersection. The restrictions group into a triple and a
+pair of proportional forms, so fixing the within-group root ratios
+gives lines in root space. The old four restrict in pairs and the
+sign sum gives their nonzero difference. If there is no triple,
+the five dual points determine a smooth conic since no three are
+collinear. The dual conic is tangent to the five lines, so its
+parametrization makes each form a constant times a square and gives
+lines upstairs. On the four-line double plane the lifts have
+self-intersection zero by adjunction and intersect at the tangencies.
+Their difference is nonzero. The unsigned sums supply the plane
+class. This proves equality.
+
+\subsection{The upper bound on the records}
+The first 416 records form 33 complete sign orbits over lines
+with grid representatives
+\[
+ \begin{gathered}
+ S,\quad 2S+D,\quad S+D,\quad 2m-D,\quad 2m+S+D,\\
+ 3m-S-D,\quad m,\quad m+D,\quad m-S-D,\quad 3m+S .
+ \end{gathered}
+\]
+For each line discard a vanishing restriction and group the others
+by proportionality. A spanning tree of ratio equations fixes the
+relative signs in each group. Different groups have distinct
+simple zeros, hence independent ratios modulo squares and no
+further splitting. The attachment \texttt{records.cjs} verifies
+the trees, the squared ratios and the complete sign orbits. A
+selected zero coordinate can be reversed freely, as can an entire
+group of odd selected size. Thus a contribution to 495 requires
+that all eight noncentral factors be nonzero and paired. Inspection
+of the ten representatives leaves only records 305--320 over
+$m=0$. Their transitive abelian permutation representation contains
+each character at most once.
+
+For any equation take the parity vector of each monomial minus
+that of its first monomial, over $\F_2$. The orthogonal group of
+the span of these vectors over all equations of a record preserves
+the ideal. Thus the cycle can have support only in that span.
+For each of records 417--948 even the union of the difference
+supports misses a noncentral variable. The check
+\texttt{outsideCentre} uses file order \texttt{abcdmefgh}, in
+which the noncentral mask is again 495. Consequently the projection
+of the entire span to 495 has dimension at most one. This argument
+does not require the span to be stable.
+
+\subsection{Attaining the bound}
+The first 416 supply all the splitting lines in the sextic rows
+and the octic line. Pairing tests give 70 four-line directions,
+leaving precisely
+\[
+ 99,\ 141,\ 165,\ 225,\ 270,\ 330,\ 354,\ 396.
+\]
+Use the 16 translates of 417 (records 417--432) and those of
+$j=505,\ldots,511$ (records $j+7k$, $0\le k<16$).
+Their active coordinates consist of the centre and one missing
+four-set each. Add the translates of 473 and 769 in 473--504 and
+769--800, giving the two masks of type 6p. The script compares
+equations after clearing denominators and normalizing signs.
+
+Here is the algebraic test on the ten representatives. Solve
+the active linear equations using the first terms as pivots,
+leaving two free variables (take $a,b$ free for 417).
+In \texttt{records} each active root is a binary linear form
+multiplied by a radical encoded by bits for $\sqrt{-1},\sqrt2,\sqrt3$.
+The three rows of plane coefficients act on $(u^2,uv,v^2)$.
+The test \texttt{recordEquations} checks invertibility, the selected
+squares and every equation with inactive even powers replaced by
+plane forms. Since three independent forms determine the plane
+coordinates and the linear equations already cut out a line in
+active root space, the remaining roots have no further restrictions.
+The invertible substitution gives distinct tangencies, hence the
+eight nonzero four-line differences as above. For both sextics
+the radical product has class 3, independent of the three line
+directions. Complete sign sums therefore supply every required
+direction. This gives $335+88+1=424$. The missing two classes
+are precisely supplied by $Q_1,Q_2$ in the quotient, proving
+Theorem~\ref{th:geom}. This is a calculation of rational span.
+\section{Integral generators and Galois action}\label{sec:lattice}
+First $X(\mathbb C)$ is simply connected. Smooth the complete
+intersection by a general deformation nonzero in the smoothing
+parameter at every node. The complements of small Milnor balls
+are diffeomorphic by proper submersion with boundary. Each Milnor
+fibre retracts to a two-sphere, as does each replacement disc
+bundle in the resolution. Both kill the fundamental group of the
+connected link in van Kampen. Apply Lefschetz to the smooth
+complete intersection (see also \cite{dimca}). Universal coefficients
+give torsion-free $H^2$, and duality gives $H^3=0$. Irregularity
+vanishes. By the exponential sequence $N$ is the primitive
+lattice of integral $(1,1)$ classes in $H^2$.
+
+Let $H$ denote the plane pullback and $h_X=H/2$ the root hyperplane.
+Use the following ordered generators of $\Lambda\subset N$.
+\begin{enumerate}
+\item Take $H$.
+\item In increasing mask order take the sheet differences for every
+four-set without a triple and every curve of the sextic and octic
+table contained in $T$. For four lines join the intersection of
+the first pair to that of the last pair, in increasing order.
+For larger sets transport the table in its given order by the
+first grid symmetry taking the representative to the mask.
+Number symmetries from 0 to 7, with bits for interchanging axes,
+reversing the first and reversing the second, applied in that order.
+\item Take the individual exceptional curves in the order of the
+triple array and increasing binary label within each triple.
+\end{enumerate}
+Use exceptional-orthogonal pullbacks of differences. More precisely,
+sum strict components with the sign of the product sheet, counting
+multiplicity two over a coincident branch line. At a triple meeting
+$R$, a vanishing selected sign reverses the divisor and fixes the
+exceptional class, so their pairing vanishes. At a disjoint triple
+on the curve the sheet sign is constant locally. A smooth plane
+equation there pulls back with order two on the exceptional by
+the local quadratic model. Add twice the signed exceptional.
+This gives the unique perpendicular lifting by nonsingularity of
+the exceptional pairing. In particular it is integral.
+
+For the four-set line, the two pairs are proportional separately.
+The splitting constant is computed from their first nonzero
+binary coefficients as before. The anti-rank is $1-t(R)$, and
+the difference has norm $-2$ on the double plane when $t(R)=0$.
+Together with the higher rows this proves independence and full
+rank. The nonexceptional action is diagonal, with entries the
+splitting characters. The exceptional part must be recomputed
+for each $T$.
+
+Indeed at a retained triple $t$ over $P$ put $b=\min(T\setminus t)$.
+Normalize the root at $b$ to one. The node labels are all signs of
+$\sqrt{L_i(P)/L_b(P)}$ on the remaining indices outside $t$.
+Thus each Galois generator translates the label by its vector
+of sign changes. The tangent conic is defined over the node field,
+and conversely its contraction recovers the node. Substitution
+gives the following rule \emph{on the masks of Table~\ref{tab:main}},
+using only retained triples. Put $\iota=\sqrt{-1}$.
+\[
+\begin{array}{c|l}
+t&\text{node field}\\\hline
+7,73,292,448&\Q(\sqrt2)\\
+146,56&\Q(\iota)\\
+273,84&\Q(\iota,\sqrt2)\quad\text{except }84\text{ on BH, giving }\Q(\iota)
+\end{array}
+\]
+Fewer retained ratios can shrink the field. The character list
+of each permutation block consists of all subset products of the
+ratio classes, with repetitions. For 511 this gives
+\[
+\begin{array}{c|rrrrrrrr}
+ &1&-1&2&-2&3&-3&6&-6\\\hline
+ H&1&0&0&0&0&0&0&0\\
+ 4&50&0&0&4&12&4&8&0\\
+ 6&58&8&4&8&6&4&0&0\\
+ 8&1&1&0&0&1&0&0&0\\
+ \text{exceptional}&112&48&80&16&0&0&0&0
+\end{array}
+\]
+In Table~\ref{tab:main} we keep the same order of the eight characters.
+For every mask the multiplicities are checked by \texttt{row}
+and the signed matrix traces in \texttt{verify}. The minimal
+splitting field is $\Q(\iota,\sqrt2,\sqrt3)$ except on AJ and BH,
+where respectively $\sqrt3$ and $\sqrt2$ are omitted, by the
+character supports. Saturation cannot enlarge it since $N$ is
+torsion-free. Use $G$ of order eight throughout, allowing a kernel.
+
+The point $P_0$ and Hochschild--Serre over $\Q$ give \cite{cts}
+\[
+ \Pic(X)=N^\Gamma,\qquad \Br_1(X)/\Br(\Q)=H^1(\Gamma,N).
+\]
+Inflation gives $H^1(G,N)$ since a continuous
+homomorphism from a profinite group to a discrete free lattice
+vanishes. For $\Lambda$ the permutation summands have zero first
+cohomology by Shapiro. On a nontrivial sign summand commutation
+with a negative element forces the cocycle to vanish on the
+kernel and have constant integer value on the negative coset.
+Every such value works and the coboundaries give exactly the even
+values. This proves the column $h_0=\dim_{\F_2}H^1(G,\Lambda)$.
+
+\subsection{The Gram form and odd saturation}
+The norms of $H$ and the exceptionals are $M,-2$. Multiply
+the following norms by $M/2$ by projection formula on a common
+resolution.
+\[
+\begin{array}{c|rrrrr}
+ &4\text{ line}&6\text{ line}&6\text{ conic}&8\text{ line}&8\text{ conic}\\\hline
+ \delta^2&-2&-4&-16&-6&-8
+\end{array}
+\]
+Each sheet has square $-2-(n/2-3)\deg C$. Paired crossings
+separate after blowing up, whereas the six simple tangencies of
+$Q$ give six intersections. The octic line passes through four
+double crossings. Substitution for $Q_1$ gives four triples,
+and for $Q_2$ two triples and four double crossings. At each
+triple the conic is tangent to one branch. After the first blowup
+it passes transversely through the crossing of that branch with
+the branch exceptional and separates at the next blowup.
+Distinct deck or Galois characters are orthogonal. The two axes
+of 6o and 6p have determinant 12 before scaling. Away from 2
+split off the exceptional lattice by its pairing and use the
+integral character projectors on the remainder. Each block has
+odd determinant part 1 or 3. An odd index would have its square
+dividing the determinant in one block, which is impossible.
+
+\begin{lemma}\label{lem:sign}
+For the orientations used in the meridian computation the relative
+sign of the two axes in every 6o and 6p pair is $+1$. Their
+intersection before scaling is $+2$.
+\end{lemma}
+\begin{proof}
+Use the affine chart
+\begin{equation}\label{eq:chart}
+ m=y,\qquad S=x+y/101,\qquad D=1+x/4+y/67 .
+\end{equation}
+Orient both lines by positive initial meridian weight at large
+negative $x$, using access paths on the same side of the real
+punctures. Their relative sign at $P=[1:0:0]$ is
+$(-1)^{k/2+N_1+N_2}$, where $k$ counts the selected initial
+strands between the two lines and $N_i$ counts paired zeros on
+line $i$ before $x_P$. Indeed passing each intervening simple
+zero continues the square root by a quarter turn, while each
+simple zero of the splitting polynomial reverses its sign.
+The two axis slopes in $y/|x|$ at the left end are $101$ and
+$67/4$. The selected slopes are
+$(i+j/4)/(1+i/101+j/67)$, all below both, so $k=0$.
+On each axis the paired zeros occur at ratios $-1,0,1$ of $m$
+to the remaining coordinate, for both types and their images.
+In the chart
+\[
+ x=\frac{268(101S-m)}{27068D-337m-6767S},\qquad x_P=268/337 .
+\]
+On $D=0$ the three values are negative, and on $S=0$ their
+absolute values are at most $268/(27068-337)$. Thus $N_1=N_2=3$.
+The two matching sheets meet once each.
+\end{proof}
+
+\section{Saturation by meridians}\label{sec:meridian}
+In this section use $-E$ for each exceptional generator in the
+ordered basis of $\Lambda$. Let $B$ be the square row matrix
+constructed below. The answer, with precisely the preceding
+Galois action on ambient coordinates, is
+\begin{equation}\label{eq:test}
+ N=\{u\in\Z[1/2]^\rho:Bu\in\Z^\rho\}.
+\end{equation}
+For example, the half of an integral vector $a$ exists exactly
+when $Ba$ is even. This includes $H/2$ and the halves
+$(\deg(C)H\pm\delta_C)/2$ with the indicated pullback convention.
+Testing only these halves would lose the higher elementary divisors.
+
+\subsection{A topological criterion}
+Work over $\mathbb C$ and delete the exceptional curves and the
+inverse images of the branch lines, the auxiliary splitting curves
+and the line at infinity of \eqref{eq:chart}. Write $Y$ for the
+complement. A rational linear combination of the deleted divisors
+has integral class precisely when its component coefficients
+modulo $\Z$ are the values on positive meridians of a homomorphism
+$\pi_1(Y)\to\Q/\Z$. Indeed, remove the finitely many singular and
+intersection points first, which does not change $H^1,H^2$ by
+real codimension four. The residue sequence contains
+\[
+ H^1(Y,\Q/\Z)\longrightarrow\bigoplus_C\Q/\Z
+ \xrightarrow{\ \sum c_C[C]\ }H^2(X,\Q/\Z).
+\]
+The coefficient sequence identifies the kernel of reduction from
+rational cohomology with the integral image. Apply Lefschetz
+$(1,1)$ and odd saturation. It suffices to use 2-primary weights.
+
+The base is an affine plane curve complement and $Y$ its connected
+unbranched sign cover. Take a regular vertical fibre in
+\eqref{eq:chart}. Its centre is off all curves by their leading
+coefficients. The affine Zariski--van Kampen presentation takes
+puncture meridians as generators and requires each local braid
+around a critical value to fix them \cite{dimca}. Indeed, over
+a large disc punctured at the critical values, the moving points
+give a bundle with an outside section. Restoring a critical fibre
+kills the section loop, since the nondeleted part of the fibre is
+a connected smooth divisor in the complement. This leaves the
+braid relations. Exhaustion by discs gives the affine presentation.
+The product of finite meridians acts trivially on sheets and
+is inverse to the meridian of infinity. Thus its weight plus
+the coefficient of $H$ vanishes on each sheet.
+
+Assign a weight to each generator lift starting at each sheet.
+Weights add along paths, and every lifted relation must have zero
+weight. Modulo differences of vertex potentials these assignments
+give precisely the homomorphisms upstairs, by a spanning tree
+of the lifted presentation complex. The square of a branch
+meridian is an upstairs meridian. After its prescribed part is
+removed, the unknowns satisfy
+\[
+ v_i(s+e_i)=-v_i(s)
+\]
+where $e_i$ flips root $i$. Represent a sheet $s$ by the mask
+with highest retained bit clear. Set weights to zero along edges
+clearing the lowest set bit in each nonzero vertex. This leaves
+$r_0=|T|M/2-M+1$ free edge variables.
+
+\subsection{Computing the relations}
+The sheet permutations are fixed, so the weights superpose linearly.
+For a character $R$ write a generator as $(s,v)$ with $s=-1$ on
+a selected branch and $+1$ otherwise, and weight $v$ times the
+starting character. Then
+\[
+ (s,v)(t,w)=(st,v+sw),\qquad
+ (a,b)\longmapsto(aba^{-1},a)
+\]
+give composition and the chosen adjacent half twist. The new
+first weight is $s_a v_b+(1-s_b)v_a$.
+
+For a signed curve keep its own punctures and the branches of $R$.
+Give each auxiliary puncture the continued sheet sign. For a
+coincident branch line assign this same single weight, since $R$
+omits the branch and its square must count twice. For the unknown
+branch columns forget all auxiliaries. These deletions are valid
+because a discarded strand acts trivially with zero weight in
+the given column. Conjugation of a translation by $(s,v)$ multiplies
+its weight by $s$ independently of $v$. Return around an auxiliary
+therefore holds by single-valuedness of the product sheet along
+its split curve. A cluster with only one retained branch gives
+no further relation by preservation of the cluster product once
+the other strands return. This also handles the prescribed part
+of a coincident branch. Thus auxiliary-only crossings and their
+transports disappear, including the nonreal ones. The retained
+diagrams have real critical values, with independent clusters
+at the same value acting in disjoint discs.
+
+Start at the left in increasing $y$. At each crossing reverse
+the contiguous cluster by a positive half twist. For a tangency
+append one more swap of the tangent pair, since their difference
+has order two while the distinct linear parts rotate by a half
+turn. Apply this operation twice to record the differences of
+returning branch weights from entering weights, and once for
+onward transport. This realizes access paths with small detours
+on the same side. For the free columns start with a unit at
+branch $i$ for each even $R$ containing $i$. If the response in
+a given row is $c_{R,i}$, the coefficient of the oriented edge
+at $u$ on sheet $s$ is
+\[
+ \frac{1}{M/2}\sum_{R\ni i}c_{R,i}\chi_R(s+u),
+\]
+where $\chi_R$ is the deck character. This is Fourier inversion
+on antisymmetric functions, pairing $u$ with $u+e_i$. It is
+performed on integral linear forms before reduction. All divisions
+are exact, so no division of torsion weights is required.
+
+At a triple, square the ordered product of \emph{all} approaching
+meridians. A small enclosing circle moves to a transverse disc
+in the central fibre. The three vanishing roots are units times
+a square root of the transverse parameter. Two turns therefore
+give one positive turn in the radial coordinate of the blown-up
+node. The sheet modulo the three flips labels the exceptional,
+up to translation commuting with Galois. For odd selected count
+the squared weight vanishes. For two selected branches it is
+twice the entering product weight. For zero selected branches a
+passing auxiliary contributes its exceptional correction, which
+cancels. Equate the resulting weight to the exceptional coefficient,
+thus adding a unit in the $-E$ column.
+
+\subsection{Conic continuations}
+The equation of $Q$ is $3m^2-4S^2-4D^2+4SD=0$. Reverse $S$ for
+427. Its contacts follow from the six displayed binary squares,
+including the parameter at infinity. For the octics use the
+equations of Theorem~\ref{th:geom}. At a crossing the sign of
+the fibre derivative distinguishes lower and upper roots.
+Here are isolating centres for $y/|x|$ at the left end, in units
+of $10^{-4}$ with radius one unit. The counts give the numbers of
+preceding selected branches.
+\[
+\begin{array}{c|rrcc}
+ &\text{lower}&\text{upper}&\text{counts}&\text{relative sign}\\\hline
+ Q\ (238)&-10476&10344&0,6&-\\
+ Q\ (427)&-13534&12938&0,6&-\\
+ Q_1&-10447&10174&1,7&-\\
+ Q_2&-8998&9024&2,6&+
+\end{array}
+\]
+Substitute $x=-1$ in the homogeneous leading part of the chart
+and test the two endpoints by integer arithmetic. The splitting
+polynomial has equal signs at the two roots in each row. For 238
+use $u/v=(3m-2S-2D)/(6(m-S))$, restoring the factor $(m-S)^3$
+in the sign, and for 427 reverse $S$. The octic formulas give
+the other two signs. Passing $2j$ intervening zeros contributes
+$(-1)^j$, giving the last column with the first weight positive.
+
+For the first three conics the vertical direction is interior,
+giving two real strands throughout. For $Q_2$ the discriminant
+in $y$ has its two zeros at centres $-12081,30541$ with the same
+units and radius in $x$. Between them the roots are conjugate.
+At each endpoint four selected strands are to their left.
+Slide the upper point over these four to the far left and the
+lower point under them, one positive and one negative swap per
+strand. Keep them there during the gap and undo the slide on
+exit. Each open half plane is contractible with the real strands
+on its boundary. The weights agree at each coalescence so the
+local exchange has no effect. The routine \texttt{isolate} tests
+the discriminant signs and ordering inequalities at the endpoints.
+
+\subsection{Elimination and cohomology}
+Stack all relations over all starting sheets, free columns first.
+Elimination gives a unit pivot in every free column. Eliminate
+them and let $L$ be the remaining row lattice at 2 in the dual
+coordinates. The residue criterion now says that the solutions
+are its dual, giving \eqref{eq:test} for a row basis $B$. Here
+and below the dual uses evaluation of linear forms, independently
+of the intersection pairing. The signed permutations act by the
+same matrices on dual coordinates.
+
+Let $J=\sum_g(g-1)L$, with $g$ running through the three generators.
+For a $\Z_2$-lattice write $L^\vee=\operatorname{Hom}(L,\Z_2)$.
+Taking invariants of
+\[
+ 0\to L^\vee\to\operatorname{Hom}(L,\Q_2)
+ \to\operatorname{Hom}(L,\Q_2/\Z_2)\to0
+\]
+and averaging the rational term identifies $H^1(G,L^\vee)$ with
+the cokernel of $\operatorname{Hom}(L/J,\Q_2)\to
+\operatorname{Hom}(L/J,\Q_2/\Z_2)$. Maps on the free part lift,
+and rational maps kill torsion. Hence the cokernel is the character
+dual of $\tors(L/J)$. Since $|G|$ kills cohomology, this computes
+the entire group. If the torsion factors have orders $2^{e_i}$,
+the free rank is $\rho_\Q$ and
+\begin{equation}\label{eq:dj}
+ d_j=\log_2[\Z_2^\rho:J+2^jL]-\log_2[\Z_2^\rho:L]-j\rho_\Q
+ =\sum_i\min(j,e_i).
+\end{equation}
+Equivalently the torsion of the cokernel of
+$x\mapsto((g-1)x)_g$ on $N$ gives $H^1(G,N)$.
+Indeed a rational coboundary integral on generators is integral
+on the group, and every cocycle is rationally a coboundary.
+
+\begin{table}[ht]
+\caption{Saturation of $\Lambda$. The index column is
+$\log_2[N:\Lambda]$. Multiplicities start at $2^0$.
+The last row is auxiliary.}\label{tab:sat}
+\centering\small
+\begin{tabular}{rrrr}
+\toprule
+$T$&Index&Smith multiplicities&$(d_1,d_2,d_3,d_4)$\\\midrule
+511&596&249 7 9 92 52 15 2&3 3 3 3\\
+495&267&61 3 16 52 14 4&3 3 3 3\\
+383&222&91 5 6 45 15 2&1 1 1 1\\
+510&244&76 4 11 49 14 3&2 2 2 2\\
+382&91&22 2 9 21 2&1 1 1 1\\
+351&89&29 3 5 20 4&0 0 0 0\\
+367&85&22 2 9 19 2&1 1 1 1\\
+319&75&29 3 5 18 2&0 0 0 0\\
+381&66&36 4 1 16 3&0 0 0 0\\
+506&92&22 2 9 20 3&1 1 1 1\\
+494&106&15 1 13 22 2 1&2 2 2 2\\
+254&101&22 2 9 20 4 1&1 1 1 1\\\midrule
+238&50&0 1 10 8 0 1&1 1 1 1\\
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:sat} gives the computation by the exact arithmetic
+procedure in Appendix~\ref{app:lean}. Every row has $d_1=d_2$,
+so no exponent exceeds two in the group and $h=d_1$.
+\section{Five Azumaya algebras}\label{sec:az}
+For each four-mask $R$ below take the rows $(1,i,j)$ in increasing
+order and set $a_k=(-1)^k\det(\text{omit row }k)$, starting at
+zero. Locally $z_k$ indexes these four roots in that order.
+We have $\sum a_kz_k^2=0$ and $\prod a_k=12$. With $u=(0,1,2,5)$
+put
+\[
+ p_k=\sum_j a_ju_j^2-2u_k\sum_j a_ju_j,\qquad
+ F_R(z)=\sum_k a_kp_kz_k .
+\]
+Use the normalized quaternion algebra
+\begin{equation}\label{eq:symbol}
+ A_{R,R'}=\left(3,\frac{F_R(z)F_{R'}(\mathbf1)}
+                         {F_{R'}(z)F_R(\mathbf1)}\right)
+\end{equation}
+whenever the union is contained in $T$.
+\[
+\begin{array}{c|ccrr}
+ &R,R'&R\cup R'&F_R(\mathbf1),F_{R'}(\mathbf1)&\text{mask at }3\\\hline
+ \mathrm I&169,172&173&-50,-18&45\\
+ \mathrm {II}&163,226&227&-32,-162&195\\
+ \mathrm {III}&106,298&362&-50,-18&360\\
+ \mathrm {IV}&142,394&398&-2,-72&390\\
+ \mathrm V&102,142&238&-32,-2&238
+\end{array}
+\]
+The first four unions are the translates of $ABCDG$ of \cite{five}.
+The last is the six-root K3 of type 6p.
+
+\begin{proposition}
+The five algebras extend to algebraic Azumaya classes on each
+indicated $X$. Their evaluations on the single sign changes of
+$P_0$ give the last column and prove the lower bounds $h$ of
+Table~\ref{tab:main} independently of the meridian computation.
+\end{proposition}
+\begin{proof}
+The point $p$ is the residual intersection on the line from
+$\mathbf1$ in direction $u$. Its entries are nonzero. After
+rescaling by $p_k$ the four coefficients become
+$a,b,c,-a-b-c$, with $a+c\ne0$. Subtract the last new coordinate
+from the first three to obtain $x,y,z$. On the tangent section
+$ax+by+cz=ax^2+by^2+cz^2=0$. The identity
+\begin{align*}
+ &(a(a+c)x+aby)^2-abc(-a-b-c)y^2\\
+ &\qquad=a(a+c)\big(c(ax^2+by^2+cz^2)
+             +(ax+by+cz)(ax+by-cz)\big)
+\end{align*}
+exhibits two lines conjugate over $K=\Q(\sqrt3)$, since the
+coefficient product is $12(\prod p_k)^2$. Projection has no base
+point because the four forms span the plane dual. Choose one line
+from each tangent pair and let $D'$ be the difference of the
+pullbacks. For the function $f$ in \eqref{eq:symbol} we obtain
+$\operatorname{div}f=D'+\sigma D'$ with $\sigma$ the nontrivial
+automorphism of $K$. Push forward from $X_K$ the two pieces
+$\mathcal O\oplus\mathcal O(D')j$, with $jb=\sigma(b)j$ and
+$j^2=f$. Multiplication by $f$ identifies
+$\mathcal O(D'+\sigma D')$ with $\mathcal O$, so the algebra is
+locally a matrix algebra after the \'etale base change. The Picard
+cocycle is zero on the kernel of the quadratic character and
+$[D']$ on its other coset, up to sign.
+
+All symbols specialize to zero at $P_0$. Let $P^{[i]}$ flip
+just the $i$th root. The evaluation mask is
+$\sum_i2^i(2\inv_3 A(P^{[i]}))$ using invariants in
+$\{0,1/2\}$, with unused bits zero. For $r=3^e u'$ with $u'$
+a unit, $(3,r)_3$ splits exactly when $(-1)^eu'\equiv1\bmod3$.
+Thus strip powers of $-3$ from the product of the four tangent
+values, equivalent to the ratio modulo squares. The finite check
+\texttt{tangents} excludes zero values and gives the displayed masks.
+
+At infinity all five split. At $p\ge5$ where 3 is nonsquare,
+scale each tangent pole to be primitive. The quadric is unimodular.
+Complete the pole to a hyperbolic plane over $\Z_p$.
+The complementary binary form is anisotropic modulo $p$, so
+a primitive point reducing onto the tangent reduces projectively
+to the pole. In that chart the tangent coordinate is a unit times
+a binary norm of even valuation. Off the tangent the valuation
+is zero. At the sign points both arguments of each normalized
+linear form are primitive and pole scaling cancels. Split primes
+contribute zero automatically. By reciprocity the masks at 2
+therefore agree with those at 3.
+
+For each mask take the binary span of the available evaluation
+vectors. Appendix~\ref{app:lean} gives its order in each case.
+Any constant relation evaluates trivially by normalization at
+$P_0$. Thus the indicated independent masks give the lower bounds.
+\end{proof}
+
+Comparing with Table~\ref{tab:sat} gives equality. In particular
+on 511 and 495, I, II, III are independent, IV is their sum, and
+V is I plus II. The equalities follow from injectivity of the
+evaluation map and the bitwise sums. On 238, V generates and
+pulls back to the generator on BH, which contains no union from
+I--IV. AF has trivial algebraic quotient. For any nonzero coset
+choose a flip with invariant $1/2$ at 3, using $P_0$ elsewhere.
+Local constancy excludes a weak-approximation neighbourhood of
+this adele from rational points. Indeed a proper model makes
+the evaluations zero outside finitely many places for the given
+representative. One may perturb away from the coincidence lines
+and preserve positivity at infinity. This completes
+Theorem~\ref{th:arith}.
+
+\section{Compact Brauer groups and restricted adeles}
+We give a direct finiteness argument for the surfaces of general
+type here. For the K3 finiteness theorem see Skorobogatov and
+Zarhin \cite{sz}. By Kummer, comparison, primitivity and $H^3=0$,
+\[
+ \Br(\bX)[\ell^\infty]=
+ \left(H^2_{\et}(\bX,\Z_\ell(1))/(N\otimes\Z_\ell)\right)
+ \otimes_{\Z_\ell}\Q_\ell/\Z_\ell .
+\]
+The lattice in parentheses is free. Rationally it has the
+transcendental blocks already computed, retaining only masks
+contained in $T$. For the next table use the monic untwisted
+polynomial $P_p$ after removing all algebraic factors. In 8c
+minus remove only the line, keeping its mixed space. To reproduce
+the table, read the coefficients of $\det(1-UF)$ as descending
+monic coefficients $c_j$. For each eigenvalue $\lambda=p(\kappa/p)$
+take $b_0=1$, $b_j=c_j+\lambda b_{j-1}$, drop the terminal zero
+and continue. Evaluate the resulting row at $p$ by Horner's rule.
+\begin{center}\small
+\begin{tabular}{lcrr}
+\toprule
+Block&$p_1,p_2$&$P_{p_1}(p_1)$&$P_{p_2}(p_2)$\\\midrule
+6a,c&11,17&88&544\\
+6b&5,7&200&1568\\
+6d,k&5,13&80&208\\
+6e&5,19&2000&438976\\
+6f&5,7&400&784\\
+6g&11,13&85184&140608\\
+6h,i,l&5,11&400&1936\\
+6j,m&13,17&5408&18496\\
+6n&7,23&10976&1557376\\
+6o&5,7&60&168\\
+6p&7,13&84&624\\
+8a plus&11,13&21296&140608\\
+8a minus&13,17&281216&5030912\\
+8b plus&5,19&2000&109744\\
+8b minus&11,17&7496192&171051008\\
+8c plus&5,7&400&392\\
+8c minus&7,19&32928&5926176\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Two primes per block serve only to ensure a choice $p\ne\ell$
+for every $\ell$. On that twisted block
+$\det(1-F/p)=P_p(p)/p^{\deg P_p}\ne0$.
+At a fixed $\ell$ the rational decomposition suffices. Replace
+the lattice by the direct sum of its intersections with the
+blocks. Each block has finite fixed torsion by the determinant
+test, and multiplication by a fixed power of $\ell$ maps the
+original torsion module to this one with finite kernel.
+
+For almost all $\ell$ we need integral projectors. For odd $\ell$
+average the deck signs and the reflections. The latter act on
+the double planes and can be transported by the graph and transpose
+graph of the map to a resolved double plane, dividing by its
+degree, a power of two. Exceptional errors are divisor classes
+and disappear in the quotient. Indeed pullback followed by
+pushforward there is multiplication by the degree, and the
+reverse composition gives the character-kernel sum modulo divisors.
+Thus outside the finitely many prime divisors of the displayed
+determinants and denominators each block has zero invariant torsion.
+This proves finiteness of $\Br(\bX)^\Gamma$ and hence of
+$\Br(X)/\Br(\Q)$ since $H^1(G,N)$ is finitely generated and killed by eight.
+
+Choose representatives of this finite quotient and spread them
+over a proper model outside a finite set. Their evaluations vanish
+there by properness and $\Br(\Z_p)=0$. Enlarge the set so that
+the smooth geometrically integral open has an integral point at
+every remaining prime, by Lang--Weil \cite{lw} on a spread and
+Hensel's lemma. At each exceptional place perturb $P_0$ within
+a simultaneous evaluation neighbourhood. The cover is \'etale
+there and the forbidden lines have empty interior. At the real
+place retain positivity. This gives a restricted adele in $U$
+orthogonal to every compact class by reciprocity at $P_0$.
+The integral tails also work in the weak-approximation argument.
+
+\section{The open condition}
+Let $D_X=X\setminus U$ be reduced, including the exceptionals
+over deleted points. Purity \cite{cts} gives exactness at the first
+two nonzero terms of
+\[
+ 0\longrightarrow\Br_1(X)/\Br(\Q)\longrightarrow
+ \Br_1(U)/\Br(\Q)\xrightarrow{\partial}
+ \bigoplus_{Z\subset D_X}H^1(k(Z),\Q/\Z)
+\]
+where $Z$ runs over boundary prime divisors over $\Q$. An extending
+class that is geometrically zero on $U$ is geometrically zero
+on $X$ by injectivity into the function field. This also preserves
+the injection of constants. Algebraic residues are characters of
+the component constant fields. There is no surjectivity assertion.
+
+In particular units must enter any descent description. If $P_D$
+is free on geometric boundary primes, localization gives
+\[
+ 0\to\geom[U]^*/\geom^*\to P_D\to N\to\Pic(\bU)\to0 .
+\]
+The extended Picard complex
+$[\geom(X)^*/\geom^*\to\operatorname{Div}\bU]$ in degrees $-1,0$
+is quasi-isomorphic to $[P_D\to N]$ by localization and properness.
+Indeed, the complex
+\[
+ [\geom(X)^*/\geom^*\oplus P_D\to\operatorname{Div}\bX],\qquad
+ (f,D)\mapsto\operatorname{div}f+D,
+\]
+projects to each complex with acyclic kernel. Over $\Q$ we have
+$H^3(\Q,\mathbb G_m)=0$. Thus truncated Hochschild--Serre gives
+\[
+ \mathbb H^1(\Gamma,[P_D\to N])\simeq\Br_1(U)/\Br(\Q).
+\]
+Since $H^1(\Gamma,P_D)=0$ by Shapiro, we obtain
+\[
+ \Br_1(U)/\Br_1(X)\simeq
+ \ker\big(H^2(\Gamma,P_D)\to H^2(\Gamma,N)\big).
+\]
+Here the absolute Galois group matters.
+
+For a rational unit $f$ and any finite character $\psi$ of $\Gamma$,
+the cyclic algebra $(\psi,f)$ belongs to $\Br_1(U)$ and has residue
+$\ord_Z(f)\psi|_{k(Z)}$. In particular use $z_i/z_b$ for distinct
+retained indices. Each mask retains an index-grid corner $i\in\{0,2,6,8\}$ (cells $B,D,F,H$).
+The order along a generic component over $L_i=0$ is one.
+At corner 0 the other forms restrict to $aS+bD$ with
+$a,b\in\{0,1,2\}$, not both zero. Proportional groups have ratios
+1 or 2 up to inversion. Distinct groups have independent projective
+square classes by their distinct simple zeros. The constant fields
+therefore lie in $\Q(\sqrt2)$, and symmetry handles the other corners.
+Thus $(-1,z_i/z_b)$ has genuine ramification. Varying $\psi$ gives
+an infinite subgroup modulo constants since the kernel is contained
+in the characters killed by that quadratic extension.
+
+\begin{proof}[Conclusion of Theorem~\ref{th:open}]
+We spell out the split-torus argument over $\Q$, compare \cite{lx}.
+Fix a retained $b$. The root ratios and the units
+\[
+ L_i/z_b^2,\qquad (L_i-L_j)/z_b^2\quad(i\ne j)
+\]
+for all nine entries give a closed torus embedding together with
+their inverses. Indeed the ratios recover the root coordinates
+and the additional inversions impose the open conditions.
+
+On a restricted adele each unit has idelic value. Orthogonality
+to $(\psi,f)$ for every finite $\psi$ makes its global reciprocity
+image trivial. Divide by the rational number with the given finite
+valuations and real sign. The result is positive at infinity with
+finite part in $\widehat{\Z}^{\,*}$. Dirichlet characters of all
+conductors separate this group by cyclotomic reciprocity. Thus all
+finite values coincide with one rational number and the real
+sign agrees. Applied to the root ratios, this forces one diagonal
+rational point of $U$, since its equations and inequations already
+hold in a completion.
+
+The other units fix the real signs of entries and differences.
+With $z_b=1$ the allowed parameters in $L_b=1$ form an intersection
+of open linear half-planes, and the chosen root signs give
+continuous square roots there. Thus this chamber is connected,
+and signs cannot change on a component. Conversely any real point
+in the chamber has the same evaluation as the rational point
+for each Brauer class by local constancy. Reciprocity gives the
+claimed equality even for $\Br(U)$.
+\end{proof}
+
+Only the full family of finite characters is used to deduce
+diagonality. An integral model requiring the selected roots and
+all their squared differences to be units already has no
+$\Z_2$-points, since odd squares agree modulo eight. Clearing
+denominators of a rational configuration imposes no such unit
+condition.
+\section{Verification boundary}\label{sec:boundary}
+\subsection{What the kernel verifies}
+The embedded Lean package proves finite identities and algebraic
+lemmas. Its inputs are the specified arrangement, the 261 power
+traces over the indicated finite fields, the encoded record data,
+and the twelve masks. It checks trace arithmetic, polynomial
+reconstruction, determinant filtering, cyclotomic exclusions,
+valuation comparisons, character sums, the initial lattice action
+and cocycle reductions, the tangent and evaluation calculations
+and the Frobenius witnesses for finiteness. The theorem on divisor
+counts adds the entries of the stated character rule. Identifying
+that rule with geometry, interpreting the finite algorithms and
+proving the cohomological and adelic implications are arguments
+in this paper. The external transcription check and the meridian
+calculation are separate executable computations.
+
+\subsection{Independent checks and the upper bounds}
+An independent braid-free calculation was carried out during
+adversarial refereeing (see the footnote on the first page). Its
+code is not among the PDF attachments, so the following results
+cannot be rerun from this PDF; Theorems~\ref{th:geom}--\ref{th:open}
+do not depend on them. It builds a curve lattice $L_C$
+from $h_X$, all nodes and the following curves. Join pairs of
+intersection points of the retained arrangement, grouping nonzero
+restrictions by proportionality. Keep two to four groups, take all
+relative signs and include components inside a branch hyperplane.
+Use one root per group with the quadratic relations on its squares.
+For five or six lines without a triple take the conic tangent to
+the first five, keeping the six-line case when also tangent to
+the sixth. Use the full set of tangencies, taking all sign choices
+up to common sign and adjoining the remaining root equations.
+This includes the eight curves in $z_E=0$ on BH.
+
+The independent computation used good reduction at 1009, split
+for the radicals. Compute intersections of distinct curves by
+the degree of the zero-dimensional scheme given by the sum of
+their ideals (the eventual Hilbert function). For each shared
+node check distinct tangent directions and subtract one. A curve
+through a node meets its exceptional once. The diagonal is
+$2g-2-(|T|-6)\deg C$ by adjunction. These intersection numbers
+specialize on the resolved model. Quotient the Gram matrix by
+its integral radical, which gives the curve lattice by Hodge
+index since $h_X^2>0$. Transport the radical signs on the curve
+labels and take the torsion of the generator-difference cokernel.
+Here $h_C$ denotes the resulting binary rank of $H^1(G,L_C)$.
+\[
+\begin{array}{c|rrrrrr}
+ T&\#\text{curves}&\#\text{nodes}&\rk L_C&\det L_C&
+ \rk L_C^G&h_C\\\hline
+ 173&81&0&6&-1&2&1\\
+ 238&196&0&20&-48&12&1\\
+ 350&170&4&20&-96&12&0\\
+ 254&136&24&58&-3\cdot2^{36}&36&1
+\end{array}
+\]
+On 173 unimodularity proves saturation. On 238 and 350 the
+discriminant factors are respectively $(4,12)$ and $(4,24)$.
+In each case there is one nonzero isotropic order-two class.
+The exclusion test is to enumerate $v\bmod 2L_C$ with
+$(v,L_C)\subset2\Z$ and $v^2\equiv0\bmod8$, and in the extension
+by $v/2$ enumerate vectors of square $-2$ perpendicular to
+$h_X$ or $5h_X-\sum E$, respectively, outside $L_C$.
+The orthogonal lattices are negative definite. The respective
+counts up to sign are 12 and 15. Both polarizations are ample. In the nodal
+case each of the four node multiplicities is bounded by the degree
+of a noncontracted curve, and each exceptional has positive
+intersection. Since one sign of a $(-2)$-class on a K3 is effective
+by Riemann--Roch \cite{huy}, neither extension is possible.
+No odd index has square dividing the determinant. These three
+saturation proofs are braid-free.
+
+On 254 the nonunit invariant factors are ten 2's, four 4's, five
+8's and one 24. This agrees exactly with the meridian lattice,
+including determinant, rational rank and first cohomology.
+It does not exclude simultaneous undersaturation. For \emph{all}
+seven-, eight- and nine-root rows the upper bounds on $H^1$ use
+the braid-meridian calculation of Section~\ref{sec:meridian}.
+The independent primal cohomology computation checks the resulting
+lattices. Integrality, Galois stability and the characteristic
+congruence $v^2\equiv (|T|-6)h_Xv\bmod2$ are consistency tests.
+Changing the sign in Lemma~\ref{lem:sign} fails integrality on
+eight of the nine tested masks with axis pairs. The six-root
+checks include 238 and 427, related by symmetry. The $Q_1,Q_2$
+columns affect only 495 and 511. Their isolations, relative signs
+and the conjugate-pair slide for $Q_2$ have only the indicated
+consistency checks in the independent review. The symbol lower
+bounds, rational ranks and finiteness argument do not require
+these saturation upper bounds.
+
+\subsection{What remains open}\label{sec:open}
+Three questions remain open beyond Theorems~\ref{th:geom}--\ref{th:open}:
+\begin{enumerate}
+\item Whether $U_T(\Q)\ne\emptyset$ is open for the nine-root mask $T=511$ (a $3\times3$ magic square of nine distinct squares), for all three eight-root masks $T\in\{495,383,510\}$, and for seven of the eight seven-root orbits (only the $AF$ orbit $T=319$ has a known rational point, namely Bremner's square). Theorem~\ref{th:open} shows that the open Brauer--Manin set is nonempty precisely when $U_T(\Q)$ is, so it yields neither an obstruction nor an existence proof.
+\item While $\Br(X)/\Br_1(X)$ is proved finite for all twelve masks in Table~\ref{tab:main}, its exact order is not determined.
+\item For all seven-, eight-, and nine-root rows of Table~\ref{tab:main}, the upper bound $h\le d_1$ on algebraic Brauer rank rests on the executable braid-meridian saturation computation of Section~\ref{sec:meridian}; braid-free saturation proofs exist only for the auxiliary masks $173, 238, 350$ outside Table~\ref{tab:main}.
+\end{enumerate}
+
+\appendix
+\section{Formal specification in Lean~4.36.0}\label{app:lean}
+The PDF contains eight package files and two separate text
+attachments with the executable arithmetic checks. Extract with
+package-relative paths. For example, with Poppler and the PDF
+in the parent directory of a fresh working directory, run
+\begin{lstlisting}
+mkdir -p PicardBrauerCert
+pdfdetach -saveall ../main.pdf
+lake build
+grep -rnE '\b(sorry|admit|native_decide|axiom)\b' \
+  PicardBrauerCert PicardBrauerCert.lean
+lake env lean PicardBrauerCert/AxiomCheck.lean
+\end{lstlisting}
+The grep command returns status 1 with no matches. Lake uses
+the pinned Lean toolchain and no external packages. The audit
+covers 388 theorems in \texttt{Picard9of9}, 24 in
+\texttt{BrauerManin} and five below. Of 417 theorems, two use
+no axioms, 116 use only \texttt{propext}, four use
+\texttt{propext} and \texttt{Quot.sound}, and 295 use these two
+and \texttt{Classical.choice}.
+
+\subsection{Definitions and statements}
+We print \texttt{MainTheorems.lean} in full. The columns of
+\texttt{charTotals} are $b_2,g,h^{1,1},\rho$ and the record span
+including nodes (the last column is entered as $\rho_R-2$ for
+$R=495$ and $\rho_R$ otherwise, by Section~4). The triples in \texttt{rankTable} are
+$(\rho,\rho_\Q,h_0)$. Evaluation orders are lower bounds before
+comparison with \eqref{eq:dj}. The two compatibility tests identify
+the higher splitting characters and the two polynomial witnesses
+per block across the modules.
+\begin{lstlisting}
+import PicardBrauerCert.Picard9of9
+import PicardBrauerCert.BrauerManin
+
+namespace PicardBrauerCert
+set_option maxHeartbeats 0
+set_option maxRecDepth 100000
+
+def columnSum (j : Nat) : Nat :=
+  (([0,2,4,6,8].map Picard.charTotals).map fun r => r[j]!).sum
+
+theorem divisorCounts :
+    columnSum 0 = 766 ∧ columnSum 3 = 426 ∧ columnSum 4 = 424 := by
+  unfold columnSum
+  rw [Picard.characterRanks]
+  decide
+
+def curveSigns (i : Nat) : List Int :=
+  if i < 16 then Picard.split[i]! else
+  if i == 18 then Picard.split[21]! ++ Picard.split[20]! else []
+
+theorem sameInputs :
+    Brauer.inputs = (List.range 19).map (fun i =>
+      (Picard.rep i, (curveSigns i).map Brauer.cls)) := by decide +kernel
+
+open Brauer
+
+def ranks (t : Nat) := (row t)[3]!
+
+theorem rankTable : family.map ranks =
+    [[426,222,60],[150,82,36],[164,86,22],[157,86,27],
+     [56,30,12],[61,32,9],[54,31,11],[57,32,7],
+     [60,33,3],[56,32,12],[54,30,16],[58,36,10]] := by
+  simp only [family, List.map_cons, List.map_nil, ranks,
+    rank511.1, rank495.1, rank383.1, rank510.1, rank382.1, rank351.1,
+    rank367.1, rank319.1, rank381.1, rank506.1, rank494.1, rank254.1]
+  decide
+
+theorem evaluationSpanOrders :
+    family.map spanRank = [8,8,2,4,2,1,2,1,1,2,4,2] := lower
+
+def agrees (i : Nat) (w : Witness) : Bool :=
+  let j := Picard.primes.idxOf w.1
+  j < 7 && w.2.1 == Picard.appendix[i]![j]!
+
+theorem fixedSpaceTest :
+    frob.length = 22 ∧
+    ((List.range 22).all fun i =>
+      let (l,u,v) := frob[i]!
+      l == Picard.split[i]! && agrees i u && agrees i v) = true ∧
+    (frob.all fun (l,u,v) =>
+      u.1 != v.1 && hit l u && hit l v) = true :=
+  ⟨noFixed.1, by decide +kernel, noFixed.2⟩
+
+end PicardBrauerCert
+\end{lstlisting}
+
+\subsection{Finite-field arithmetic}
+The list \texttt{fields} is ordered by prime and then degree.
+The quadratic and cubic equations are $t^2=a$ and $t^3=a+bt$,
+with irreducibility checked by absence of a ground-field root.
+The character is Euler's criterion applied to the determinant
+of multiplication in the power basis, since the norm exponent
+times $(p-1)/2$ is $(q-1)/2$. Encode negative characters by
+set bits in base-$p$ digit order. For an offset, rotate each
+digit inside its blocks without carry, using the repeated-strip
+mask $(2^q-1)/(2^{pd}-1)$ at digit place $d$. Exclusive-or
+forms the product sign. Remove the union of zero positions and
+subtract twice the remaining negative count from the nonzero
+count. The routine \texttt{bits} adds adjacent counts at widths
+$1,2,4,8$ using alternating masks $(2^N-1)/(2^i+1)$ with $N$
+rounded up to a multiple of 16. Sum the lanes modulo 65535,
+which exceeds every field size.
+
+For sextics extract the factors constant in the row variable
+and the other leading signs. For octics extract $-H$ and use
+offsets $-1,-A,-C$, adjoining zero in the minus case.
+The individual trace equalities use \texttt{traceAt}. For the
+three large cubic sums in block 19 the mask equalities use
+512-bit slices, the subtotals use 160 rows, and the final slice
+in each range ends at $q=1331,4913,6859$, respectively.
+The polynomial array \texttt{appendix} has 22 rows of seven
+coefficient lists. In particular the 8c minus polynomial there
+includes the mixed factor.
+
+\subsection{Reproducing the two external checks}
+Use Node.js with its standard library. The first command verifies
+the digest of the pinned file before checking the record orbits
+and transcription. The second requires no external input.
+\begin{lstlisting}
+repo=BenSinger2005/A-Geometric-Approach-to-3-x-3-Magic-Squares-of-Squares
+rev=558c99945561bc3eb7a07c01c2ce72798b9cfea7
+curl -fsSL "https://raw.githubusercontent.com/$repo/$rev/Comps.m" |
+  node records.cjs PicardBrauerCert/Picard9of9.lean
+node meridians.cjs
+\end{lstlisting}
+The following specifies the reduction for Table~\ref{tab:sat}.
+The routines named here are in \texttt{meridians.cjs}.
+\begin{enumerate}
+\item \texttt{data} constructs the ordered columns of
+Section~\ref{sec:lattice}. After \texttt{isolate}, use
+\texttt{arrange} to sort crossings by rational $x$ in
+\eqref{eq:chart}. Allocate the infinity row, one return row
+per branch in each cluster and one extra row per triple.
+\item \texttt{col} computes each character response, adding
+contacts and gap endpoints for the relevant conic only.
+\texttt{lattice} performs Fourier inversion with checked integer
+division, deletes tree edges, inserts exceptional labels and
+expands all rows over the sheets. For mask $T$,
+\texttt{lattice(T).H} is $B$ of \eqref{eq:test}.
+\item Work modulo $2^{16}$. In \texttt{insert} exchange an
+incoming row with a pivot of larger valuation, scale the new
+pivot by the inverse of its odd part, then clear the column.
+Starting from 1, four updates $v\gets v(2-av)$ invert odd $a$.
+The operations preserve the span over the residue ring.
+Check that all $r_0$ free pivots are units. In \texttt{snf}
+choose a minimum valuation in each remaining rectangle, clear
+its column and drop its row. Column additions clearing that
+row leave the lower rectangle unchanged.
+\item \texttt{calc} repeats the reduction for the rows
+$(g-1)B$ (meaning the differences of the transformed rows)
+together with $2^jB$ for $1\le j\le4$. Sum the Smith valuations
+to obtain each logarithmic index in \eqref{eq:dj}. In every
+full-rank reduction a nonzero pivot is required throughout.
+Thus all Smith valuations are strictly below 16. Each actual
+row lattice contains $2^{16}\Z_2^\rho$ and equals the inverse
+image of its reduction, so any integral lift of the returned
+square matrix gives the same test. No bound on prospective
+denominators is assumed.
+\end{enumerate}
+The isolating comparisons use integer endpoint tests with
+\texttt{BigInt} for large products. Reduction uses 16-bit
+residues, with products below $2^{32}$ or explicit low-word
+multiplication. The supplementary routine \texttt{audit} checks
+Gram integrality and stability separately from the index
+calculation.
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+\end{document}

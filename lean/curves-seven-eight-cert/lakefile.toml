@@ -1,0 +1,6 @@
+name = "CurvesSevenEightCert"
+version = "0.1.0"
+defaultTargets = ["CurvesSevenEightCert"]
+
+[[lean_lib]]
+name = "CurvesSevenEightCert"
