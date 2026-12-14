@@ -1,0 +1,1972 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,booktabs,longtable}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,listings,accsupp,embedfile}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\Br}{\operatorname{Br}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\usepackage{graphicx}
+\newcommand{\fit}[1]{\sbox0{#1}\ifdim\wd0>\linewidth
+  \resizebox{\linewidth}{!}{\usebox0}\else\usebox0\fi}
+\emergencystretch=2em
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\title[Carlson's theorem and magic square certificates]{Carlson's theorem, octic curves and Lean certificates for magic square surfaces}
+\author{Vladimir Mynka}
+\date{December 2026}
+\thanks{Vladimir Mynka, sole author, directed the research and takes full
+scientific responsibility. The multi-agent workflow included OpenAI
+GPT-6.3-Astra for mathematical proofs, computations, Lean~4.36.0
+certificates and manuscript drafting, Claude Opus~5.5 for independent
+hostile mathematical refereeing, independent PARI/SymPy verification
+and Lean audits, and Gemini for orchestration and build verification.
+Lean verifies the specified arithmetic certificates and the rational
+descent on the indicated section. The geometric arguments, interpretation
+of packed integers and enumerations identified in Section~\ref{audit}
+remain outside Lean.}
+\pdfinfo{/Title (Carlson's theorem, octic curves and Lean certificates for magic square surfaces) /Author (Vladimir Mynka)}
+\newcommand{\attachlean}[1]{%
+  \IfFileExists{../../lean/carlson-wave3-cert/#1}%
+    {\embedfile[filespec={#1}]{../../lean/carlson-wave3-cert/#1}}%
+    {\embedfile[filespec={#1}]{#1}}}
+\begin{document}
+\raggedbottom
+\attachlean{lean-toolchain}
+\attachlean{lakefile.toml}
+\attachlean{lake-manifest.json}
+\attachlean{Wave3_G_SevenNineOctics.lean}
+\attachlean{Wave3_H_EightNineCarlson.lean}
+\attachlean{AxiomCheck.lean}
+\begin{abstract}
+We give a proof of Carlson's exclusion of nondegenerate curves of
+genus at most one on the nine-root magic surface over
+$\overline{\Q}$. Nine symmetric differentials force a common
+resultant divisor of degree 27184, exhausting the degree allowed
+by specialization. On seven roots the genus-zero bound rises to ten
+for the hourglass. Two genus-one octics attain the bound eight,
+one with rank zero and one without a $2$-adic point. On eight roots
+the arithmetic bounds rise to fourteen in genus zero and ten in
+genus two. The latter bound also holds on nine roots.
+We give Lean certificates for the elimination and describe companion
+proofs for Picard lattices, local lifting and rational parametrizations.
+\end{abstract}
+\maketitle
+
+\section{Introduction and main results}
+Write the physical array and the grid of coefficients side by side,
+\[
+ \begin{matrix}A&B&C\\D&E&F\\G&H&J\end{matrix}
+ \qquad\qquad
+ \begin{matrix}D&C&H\\J&E&A\\B&G&F\end{matrix}.
+\]
+The common sum is $3m$ where $m=E$. Subtracting opposite entries
+from $2m$ and using the first row and column gives precisely
+$L_{ij}=m+iS+jD$ with $S=A-m$ and step $D=C-m$,
+$i,j\in\{-1,0,1\}$ increasing rightwards and upwards on the second
+grid. Conversely these formulae give all eight sums.
+We distinguish the step $D$ from the cell by context.
+Index $L_{ij}$ by $3(i+1)+j+1$. A mask sums $2^k$ over retained
+indices $k$. Types 8a, 8b and 8c omit respectively $A,H,E$,
+giving $383,255,495$. A reflection gives the alternative 510 for 8b.
+On seven roots a pair of letters names the holes.
+
+The signed roots of the retained entries are homogeneous coordinates.
+Their squares must belong to the indicated net of linear forms.
+The finite map to the magic plane forgets the individual signs.
+Throughout, degree is hyperplane degree on the root surface, denoted
+by $D$ in Section~\ref{seven} and $N$ in Section~\ref{eight}.
+Genus means geometric genus. Arithmetic curves are geometrically
+integral over $\Q$. Nondegeneracy requires that the nine entries be
+generically nonzero and pairwise distinct. On seven roots we require
+admissibility as in \cite{four}, namely intersection with the real
+open set where all nine are positive and distinct. This does not
+assume a rational point on the normalization.
+
+The five-square charts of \cite{one} and the six-square pencils
+of \cite{two} suggest adding a square by a double cover. The genus
+of the normalization then depends on coincident odd divisors.
+A second difficulty appears under reduction, where several components
+can replace a single curve. We use both the character spaces of
+\cite{three} and the specialization method of \cite{four} to control
+such limits. On nine roots there is a direct geometric test on the
+tangent direction. It works without a degree cutoff.
+
+\begin{center}\small
+\fit{\begin{tabular}{lll}\toprule
+Surface or certificate & Scope & Conclusion\\\midrule
+Nine roots over $\overline{\Q}$ & $g=0,1$ & no nondegenerate curve \cite{carlson}\\
+BH over $\Q$ & $g=0$ & $D\ge10$\\
+AB, BE over $\Q$ & $g=1$ & minimum $D=8$ on both\\
+All seven-root types & $g=1$, $D=8$ & no fourfold map to elliptic $Y$\\
+8a, 8b, 8c over $\Q$ & $g=0,1$ & $N\ge14,12$ respectively\\
+8a, 8b, 8c and 9 over $\Q$ & $g=2$ & $N\ge10$\\\midrule
+Embedded Lean package & $31+114$ theorems & octics, tensors and resultants\\
+Pure Lean companion & 122 theorems & ranks 424/426, 12 lattices, 100 lifts\\
+Mathlib companion & 183 theorems & 22 charts, reciprocity, descent\\
+\bottomrule\end{tabular}}
+\end{center}
+Only the two displayed octics assert attainment of a new minimum.
+The bound twelve in genus one on eight roots is recalled from
+\cite{four}. None of these exclusions settles the nine-square point
+problem.
+
+\section{Carlson's theorem in every degree}\label{nine}
+\begin{theorem}[Carlson, nondegenerate case]\label{carl}
+Every integral curve of normalization genus at most one on the
+nine-root surface over $\overline{\Q}$ lies in the locus of a zero
+or two equal entries.
+\end{theorem}
+
+We use the nine tensors and three matrices of \cite{carlson}.
+The integer lists attached to this paper define the witnesses in
+full. Their provenance plays no role in the verification. We first
+obtain a necessary rank condition, then compute the cost of each
+exceptional line in the slope elimination. Only the arithmetic at
+one prime is needed to show that these costs exhaust the common
+divisor. We also give the independent specialization from the referee
+calculation. We do not use the classification of degenerate curves.
+\subsection{Regularity and the rank condition}
+
+Over an algebraically closed field of characteristic zero use
+\[
+x=(m-S)/D,\quad y=(m+S)/D,\quad
+ P=(x^3-x)(y^3-y)((x+y)^3-4(x+y)).
+\]
+The nine branch lines in this chart are precisely the factors of $P$. The cover adjoins square roots of their ratios. At a smooth point of one line it is locally a square root of the transverse parameter up to étale factors. At a double crossing these are independent square roots. Blow up the eight triple points of the plane. On a triple chart the three vanishing forms have shape $t,t s,t(a+bs)$ up to units in a suitable frame. Thus at a generic exceptional point the ramification index is two, and at its crossing with a strict branch line the two parameters have independent radicals. This proves smoothness of the normalized cover of the blowup by the same local tests. It maps to the root surface by the extended ratios, taking a nonvanishing cell as denominator locally. Away from the nodes it is an isomorphism, so a curve meeting the nondegenerate locus has the same normalization on this model.
+
+For each witness use
+\[
+\eta=\frac{\sum_{k=0}^{24} A_k\,dx^kdy^{24-k}}{P^{12}},\qquad
+ A_k=(x^3-x)^{12-\lfloor k/2\rfloor}(y^3-y)^{12-\lfloor(24-k)/2\rfloor}Q_k.
+\]
+A coefficient of $dt^K ds^{24-K}$ with transverse parameter $t$ and ramification index $e$ is regular after pullback if its order $v$ satisfies $ev+(e-1)K\ge0$. This follows by differentiation of a uniformizer power after étale extension. Divisorial regularity suffices for a vector bundle on a smooth surface. The divisorial tests are as follows. We verify them over the integers below.
+
+\par\smallskip\noindent$\bullet$\enspace The six coordinate lines follow from the displayed factors. For $v=x+y$ change to $(x,v)$ by substituting $y=v-x$, $dy=dv-dx$. Call the coefficient of $dx^Jdv^{24-J}$ in the numerator $W_J$. At $v=0,\pm2$ its order must be at least $\lceil J/2\rceil$.
+\par\smallskip\noindent$\bullet$\enspace At each finite triple point $(a,b)=(0,0),(\pm1,\pm1)$ put $x=a+t,y=b+st$. After extracting $t^{24-K}$ the numerator coefficient is $\sum_{k\le K}\binom{24-k}{K-k}s^{K-k}A_k(a+t,b+st)$. Twice its order must be at least $24+K$ since the denominator has order 36. Terms of order 24 and above need no checking.
+\par\smallskip\noindent$\bullet$\enspace At generic infinity $x=1/t,y=s/t$ use the same sum with $A_k$ replaced by $t^{78}A_k(1/t,s/t)$. The differential transformation has factor $t^{-24-K}$ up to sign and the inverse denominator contributes $t^{108}$. Hence the transformed sum must have order at least $K-6$. All total degrees are at most 78.
+\par\smallskip\noindent$\bullet$\enspace At the three exceptional divisors over infinity keep $x,y,v$ respectively finite and invert the other independent coordinate. The denominator contributes 72 to the order and each differential in the inverted direction costs two before ramification. The resulting bounds are $2\deg_y A_k\le72+3k$, $2\deg_x A_k\le144-3k$, $2\deg_x W_J\le144-3J$ with $v$ fixed in the last one. Both individual degrees of $A_k$ are also checked to be at most 64.
+
+Let $N$ here denote the row of nine numerators with $dx=1,dy=u$. Restrict the regular tensors to the normalization of a candidate curve. A rational curve has no nonzero regular 24-canonical section. On an elliptic curve such sections are constant multiples of a common one. Thus on the dense open where $x$ is a parameter the row is proportional to a constant row or zero. Differentiating along the tangent graph shows that the three rows
+\[
+N,\quad N_x+uN_y,\quad N_u
+\]
+have rank at most two. Indeed the derivative of the first row is
+$N_x+uN_y+(du/dx)N_u$, proportional to $N$ when $N$ is generically
+nonzero. When $N$ vanishes identically its derivative vanishes as
+well. For the other slope chart put $w=1/u$, $\widetilde N=w^{24}N(1/w)$. If $x$ is constant, take $y$ as the parameter from the outset. The three-row determinants transform as $\widetilde M(w)=-w^{71}M(1/w)$ with the roles of $x,y$ interchanged in the derivative row, since the term proportional to the first row in the third derivative row drops out. In particular compactifying to \emph{formal} degree 71 handles vertical tangents. The rank condition extends to the closed tangent graph, which surjects onto the affine part of the plane image by properness.
+
+Compress the nine columns by each of the three fixed matrices specified below and take the three determinants $M_j$. Every tangent point must kill all three by multilinearity. On the generic pencil member $y=c(x-2)+5$, with $c$ transcendental, their degrees in $x,u$ are bounded by $233,71$ since the row bounds are $78,77,78$ and the top slope term cancels. Form the two binary resultants with the first determinant against the second and third in the slope direction. Using $z$ as the homogenizing coordinate, homogenize in $x$ to degree $2\cdot71\cdot233=33086$. A common tangent gives a common root of both forms. Extra roots are harmless for this implication.
+
+More explicitly, number the determinants from zero. The nine rows
+of \texttt{matrices} in \texttt{Wave3H.Modular} are the following
+column weights, taken in successive groups of three.
+\[
+\begin{pmatrix}
+-4&-5&8&0&-8&-5&-7&2&-2\\
+0&7&-2&6&1&-7&1&6&5\\
+-9&-2&-9&8&-5&8&0&4&8\\\hline
+0&3&-5&-4&-1&-3&-2&-1&2\\
+4&8&3&2&6&4&-7&-1&3\\
+-6&9&6&-3&6&1&-6&4&5\\\hline
+-1&-5&-9&5&3&-6&1&8&9\\
+-1&-1&3&0&8&-7&-4&-7&-2\\
+5&5&-3&-4&-6&8&8&5&-2
+\end{pmatrix}.
+\]
+Thus for each block $W$ we take the determinant after right
+multiplication by $W^{\mathsf T}$. Write $R_1,R_2$ for the
+resultants of $M_0$ with $M_1,M_2$. Their gcd over $\Q(c)$ will
+be determined by thirteen lines in the magic plane.
+
+\subsection{Integer witnesses and the map to the modular table}
+
+For $k=0,\ldots,24$, the Lean definition \texttt{block}$k$ contains nine lists, one per tensor in source order. Row $j$ stores the coefficients of $y^j$ in $Q_k$. At position $h$ the exponent of $x$ is $2h+r$, where $r=(k+j)\bmod 2$. The 80-bit integer there, read from the right, is the signed coefficient plus $p2^{42}$ with $p=67108763$. Every position through the upper degree limit is included, even for zero coefficients. Other positions are zero by definition. These literals define the tensors.
+
+Put $a=12-\lfloor k/2\rfloor$, $b=12-\lfloor(24-k)/2\rfloor$. Theorems \texttt{tensorBlock0} through \texttt{tensorBlock24} check the dimensions and coefficient bounds. The row length is determined by the largest allowed $x$ exponent
+\[
+d_j=\min(64,\lfloor(144-3k)/2\rfloor,78-3b-j)-3a.
+\]
+The last row is $\min(64,\lfloor(72+3k)/2\rfloor)-3b$. Multiplication by the explicit factors in the regularity calculation therefore gives the stated total and separate degree bounds and the first two exceptional bounds at infinity. The factors themselves enforce the six coordinate-line conditions. No interpolation or comparison of leading digits is used to infer the support.
+
+Lean also verifies all 53,325 residues in the modular table at $c=-2$. In the 160-bit representation below, \texttt{openRow} puts successive 80-bit digits into every second slot using masks that separate blocks of 16, 8, 4, 2 and 1 digits. The additional shift by $r$ restores parity. The bias vanishes modulo $p$. At $Y=9-2x$ the step for a pair of polynomials is
+\[
+(f,g)\mapsto(fY+q_j,gY+f).
+\]
+Horner in descending row order thus gives the restriction and the partial $y$ derivative of $Q_k$. Next multiply successively by the factors $x^3-x$ and $Y^3-Y$, updating the derivative by the product rule with derivatives $0$ and $3Y^2-1$. If $F,G$ are the results, the restricted partial $x$ derivative is $F'+2G$. The index of a slot is a sum of powers of two. Masking the slots with each index bit, multiplying by its weight, summing and shifting down one slot implements $F'$.
+
+All row operations use at most 80 slots. Before reduction a slot is below $2^{78}$. The biased inputs are checked below $2^{72}$. The unreduced cubic has coefficients bounded by $(p-2)^3+30p^2$, and the other operations before compression are bounded by $2^{72}+240p^2$. Theorems \texttt{rowReciprocal} and \texttt{rowSize} check the scalar reduction with precision 104, quotient width 56, and these size inequalities. The three polynomials occupy blocks of 80 slots. Multiplying by the packed matrix weights and adding over nine tensors computes all nine column triples, with a bound $9(p+9)p<2^{67}$ per slot. The results are compared with the same \texttt{tab} literals used by the determinant computation. Each group in that table contains 79 residues, so the comparison also checks the padding slot. The polynomial interpretation uses the degree and no-carry arguments just given.
+
+\subsection{Two exact radial checks}
+
+The theorems \texttt{radial0} through \texttt{radial8} take their inputs from the same \texttt{block} lists and work in characteristic zero. In both tests set $s=2^{144}$. The coefficients to be checked as polynomials in $s$ have absolute value at most
+\[
+25\cdot2^{24}\cdot 2^{13}\cdot37\cdot19\cdot2^{72}<2^{144}.
+\]
+Indeed a source row has at most 19 entries and there are at most 37 rows. Multiplication by the explicit factors costs at most $2^{a+b}$ in the coefficient sum. The binomial terms and their addition cost at most another $25\cdot 2^{24}$. The theorem \texttt{radialBounds} checks this estimate. For a polynomial $F(t,s)$ with all relevant $s$-degrees below $h$, setting $t=s^h$ makes divisibility by $t^m$ equivalent to the vanishing of every coefficient below $t$-order $m$. In one direction this is immediate. In the other, a least nonzero base-$s$ coefficient would have to be divisible by $s$, impossible by the size bound. This argument works with signed coefficients. The Lean tests implement divisibility by bit masks.
+
+At the origin, substitute $x=t$, $y=st$ and divide out $t^{12}$. The remaining term for index $k$ is
+\[
+Q_k(t,st)(t^2-1)^a(s^3t^2-s)^b t^{k\bmod 2}.
+\]
+Only terms of $Q_k$ of total degree below twelve can contribute. Function \texttt{originQ} visits exactly the indices $j,r+2h$ satisfying $j+r+2h<12$ and removes the coefficient bias modulo $t^{12}$. In the local numerator the $s$-degree at original $t$-order below 24 is at most $23+24$, including the differential transformation. Use $t=s^{48}$. For $K=1,\ldots,24$ the check after summing with the binomial weights is divisibility by $t^{\lceil K/2\rceil}$. At $K=0$ the extracted factor already suffices.
+
+At generic infinity take the reciprocal-coordinate numerator of the regularity calculation. All total degrees of $A_k$ are even by the parity convention and $a+b=12+(k\bmod2)$. Put $R=t^2$. The term $x^i y^j$ of $Q_k$ receives the factor
+\[
+s^j R^{(78-3(a+b)-i-j)/2}(1-R)^a(s^3-sR)^b.
+\]
+Function \texttt{atTop} enumerates just the source terms with the indicated exponent in $[0,8]$. For a row with $x$ parity $r$ the exponents are $h,h-1,\ldots,h-\mathrm{len}+1$, where $h=(78-3(a+b)-j-r)/2$. The program uses the negatives of both binomials and corrects by $(-1)^{a+b}$. The $s$-degree including the differential weight is at most $64+24$. Thus take $R=s^{90}$ and check divisibility by $R^{\lceil(K-6)/2\rceil}$ for $7\le K\le24$. Smaller $K$ imposes no condition.
+
+\subsection{Diagonal lines and the remaining exceptional direction at infinity}
+
+Use $L=2^{256}$ and $V=L^{80}$. Theorems \texttt{diagonal0} through \texttt{diagonal8} substitute $(x,y)=(L,V-L)$ directly into each integer numerator. The definition \texttt{diagonalQ} separates 80-bit source digits into 512-bit slots, removes the bias, multiplies by $L^r$ for parity $r$, and evaluates the resulting $y$ polynomial by Horner. All these operations use exact signed arithmetic after digit expansion. For each $J$ compute the integer
+\[
+w=W_J(L,V)=\sum_{k\le J}(-1)^{J-k}\binom{24-k}{J-k} A_k(L,V-L).
+\]
+For the polynomial $W_J(x,v)$, the $v$-degree is at most 64 and the $x$-degree at most 78. Its coefficient sum in absolute value is bounded by
+\[
+M 2^{64},\qquad M=25\cdot2^{24}\cdot 2^{13}\cdot37\cdot19\cdot2^{72}.
+\]
+This uses the substitution $y=v-x$ and the same numerator bound as before. By \texttt{diagonalBounds} this is below $2^{220}$. The program adds $2^{220}$ to every digit in a $65\times80$ array of base-$L$ slots. No borrow or carry remains because the resulting coefficients lie between zero and $2^{221}$. The mask checks that the digits for $x$-exponents at least $1+\lfloor(144-3J)/2\rfloor$ are exactly the bias in every row. This is the exceptional bound with $v$ fixed.
+
+For $c=0,2,-2$ the same theorem checks
+\[
+(V-c)^{\lceil J/2\rceil}\mid w.
+\]
+To see why this is sufficient, write $W_J(x,c+t)=\sum H_i(x)t^i$. Now the coefficient sum is bounded by $M4^{64}<L$ since the coefficient sum of $c+t-x$ is at most four. Each $H_i$ has degree at most 78, so $|H_i(L)|<L^{79}<V-2$. If the first nonzero polynomial below the required order is $H_i$, then $H_i(L)\ne0$ by the signed-digit test, but $V-c$ divides this nonzero integer, a contradiction. This proves all three diagonal-line regularity conditions without truncating a series or selecting numerical points as evidence.
+
+\subsection{Four off-origin affine triple points}
+
+The parity of the stored support makes $A_k(-x,-y)=A_k(x,y)$. Negating both coordinates preserves the local order tests because one can negate the transverse parameter and leave the direction parameter unchanged. It suffices to check $(1,1)$ and $(1,-1)$.
+
+For $b=\pm1$ write $P_K(t,s)$ for the local numerator sum in the regularity calculation with arguments $(1+t,b+st)$. It has $t$-degree at most 78, $s$-degree at most $64+K$, and coefficient sum bounded by $M2^{78}<2^{224}-1$ by the two substitutions, where $M$ is as in the diagonal test. Lean \texttt{finiteBounds} checks this arithmetic. Let $L=2^{224}, V=L^{80}$. At $t=L-1,s=V$ the two coordinates are $L,b+V(L-1)$. The program uses the same bias removal and Horner evaluation as in the diagonal check, now with 448-bit spacing for the $x$ coefficients of fixed parity.
+
+Expand $P_K=\sum_i p_i(t)s^i$. Each $|p_i(L-1)|<L^{79}$. Adding $L^{79}$ in each of 89 base-$V$ slots therefore recovers these signed evaluations individually. The \texttt{plus} and \texttt{minus} families test that subtracting the bias leaves a multiple of $(L-1)^{12+\lceil K/2\rceil}$ in each slot up to $64+K$. The bias addition does not affect the test because its own residue is subtracted. The coefficients of each $p_i$ are strictly smaller than $L-1$ in absolute value. A first nonzero coefficient at any smaller $t$-order would have to be divisible by $L-1$, which is impossible. These integer divisibilities therefore give the full two-variable polynomial vanishing required at all four points.
+
+\subsection{Two modular upper bounds}
+The arithmetic is over the prime field of order 67108763 at $c=-2$. Specialize all three rows \emph{after} differentiation. For the term $c_0 x^a y^b$ the coefficient coming from the $i$th binomial term at $y=9-2x$ contributes its value times $a$ one slot down for the $x$ derivative, and times $-i/2$ one slot down for the $y$ derivative. The latter is integral for $i>0$.
+
+Evaluate at the 33087 consecutive residues from zero through 33086. This is a unisolvent domain for the full polynomials. Compute the three determinants by column expansion and verify vanishing in slope slot 72. At each abscissa let $a_i,b_i$ denote the two sets of slope coefficients. If both slope degrees fall, infinity is common. If just the first drops to $n$, the extra factor is $(-b_{71})^{71-n}$, and for a drop of the second to $m$ it is $a_{71}^{71-m}$. These follow from multiplying by the homogenizing variable. For actual degrees $n,m$ with remainder degree $r$ the update is $(-1)^{nm}b_m^{n-r}$ times the resultant of the second input and the remainder, by evaluation at the second input's roots. Zero remainder gives zero for positive divisor degree. Divided differences and conversion of the falling-factorial basis recover the coefficient arrays. The modular sums before reduction have magnitude below $100p^2$, within signed 64-bit range.
+
+The returned degrees are $30164,30164$ with affine gcd degree $24262$. The common infinity contribution is 2922. A primitive homogeneous gcd over $\mathbb Z[c]$ divides both by Gauss's lemma. It cannot specialize to zero because the first resultant remains nonzero. Its degree therefore cannot exceed $27184$. This direction uses no probabilistic inference. Lean \texttt{upperArithmetic} checks trial divisors through 8192, the arithmetic of the degree bound and size inequalities. This full interpolation is external. We give a second verification of the resultant identities below.
+
+The referee independently repeated the formal resultant and interpolation
+calculation with $c=7$ and $p'=67108859$. In this case $y=7x-9$.
+Both specializations give the following exact data, with infinity
+measured in the degree-$33086$ homogenization.
+\begin{center}\small
+\begin{tabular}{rrrrrr}\toprule
+$c$ & prime & $\deg R_1(x,1)$ & $\deg R_2(x,1)$ & affine gcd & infinity\\\midrule
+$-2$ & 67108763 & 30164 & 30164 & 24262 & 2922\\
+7 & 67108859 & 30164 & 30164 & 24262 & 2922\\\bottomrule
+\end{tabular}
+\end{center}
+For the second calculation the finite roots of the gcd are
+\[
+ 0,\ \pm1,\ 9/7,\ 10/7,\ 8/7,\ 9/8,\ 11/8,\ 7/8,\ 3/2,\ 11/6,\ 7/6.
+\]
+Their multiplicities are the corresponding line costs derived below.
+Each calculation gives an upper bound by divisibility alone.
+The second is external to Lean. For a proof using neither interpolation
+run, start with the following nonvanishing and content certificates.
+
+\subsection{Arithmetic of the first specialization}
+From now on use $p=67108763$ and $c=-2$. We describe first how
+the packed integers in \texttt{Wave3H.Modular} give ordinary
+polynomials. Nonzero evaluations will justify the local length
+calculation before we identify the complete resultant arrays.
+
+\emph{Arithmetic encoding.} A sequence of polynomial coefficients in increasing order occupies consecutive 160-bit slots of a natural number. Input literals are hexadecimal, with eight hex digits per residue, low degrees at the right. The balanced joins and \texttt{combine} use blocks of 128 residues, except possibly the most significant block. The function \texttt{spread} expands contiguous 32-bit slots to stride 160 by successively separating halves of size $k=16384,8192,\ldots,1$. Within each pair of blocks the second block moves by $128k$ bits. The mask selects only the first $32k$ bits in each $160k$-bit period. The first and moved second block cannot contaminate each other since $128k\ge64k$. Function \texttt{widen} does the same for 128 residues. The actual inputs to the identities are the expanded integers.
+
+Multiplication realizes convolution whenever coefficient sums are below the slot base. The code checks the stated digit bounds. In particular even 30165 products of two 26-bit integers fit under $2^{67}$. For a digit $z<2^{67}$, theorem \texttt{reciprocal} verifies exactly
+\[
+\left\lfloor\frac{(z+1)\lfloor2^{96}/p\rfloor}{2^{96}}\right\rfloor=\lfloor z/p\rfloor.
+\]
+The numerator fits in 160 bits, the quotient in 44. Adding one in each slot, multiplying once by the scalar, shifting by 96 and taking the low 44 bits of every slot therefore computes all quotients simultaneously. Subtracting $p$ times the result has no borrow. The variants of this operation differ in the number of slots. Whenever a difference is required, the subtrahend is first reduced and a copy of $p$ per slot is added to the minuend. The coordinate interpretation of these operations is a structural argument. Lean checks the scalar lemma, bounds and specific packed equalities.
+
+\emph{Coefficient table and determinants.} Each \texttt{col0} through \texttt{col8} holds one compressed column of the three matrices in order, as three tables for $N,N_x,N_y$ evaluated at $y=9-2x$. These are the 53,325 coefficients of the table \texttt{tab} in the same order, 79 per row. The conversion reads each 79-element group in reverse into a hex literal padded to eight digits per element. A slope exponent uses a stride of 256 $x$-coefficients. The program differentiates the first row in the slope direction and forms $N_x+uN_y$ before taking the determinants. Each two-factor convolution has at most $25\cdot79$ products per coefficient and the three positive or three negative terms together at most $3\cdot25\cdot79$ products after intermediate reduction. The $x$-degree never reaches 256, and the maximum slope degree before cancellation is 72. \texttt{rowBounds}, \texttt{firstPair} and \texttt{secondPair} check the degree restrictions, including cancellation in slot 72.
+
+\emph{Nonvanishing.} At $x=1000$ the two univariate resultants computed by \texttt{pointNormalizations} are 25383804 and 35173898, equal to the values of the proposed arrays $A,B$ there. For the point evaluation, slot 255 of each slope block after multiplication by the reversed 256 powers is the dot product, since the preceding block stops strictly before that slot. Both slope degrees are 71. The first division has equal degrees and contributes minus the leading coefficient of the divisor. Each subsequent step has consecutive degrees and a one-degree drop, contributing the square of the divisor leading coefficient. The terminal degree-one against degree-zero resultant is the constant divisor. Each inverse is checked by multiplication and an unexpected degree pattern returns zero. The nonzero values thus certify these computations independently of interpolation. In addition, \texttt{ordinary} independently double-certifies coprimality at $x=1000$ via an explicit Bézout certificate.
+
+For the local content check, \texttt{contentAt13} sets $u=13$ and computes the derivatives of orders $12,3,3,12,3,3,12,12,3,0,0,0$ of the first determinant at the twelve finite intersections listed below, including order zero where applicable. Each value is nonzero, and the specialized polynomial has degree 233 in $x$. The factorials through order 12 are units. Thus, given the generic lower orders, the first form has exactly the required content. The leading coefficient supplies the test at infinity.
+
+\subsection{Lower bound in a free line coordinate}
+
+At each special line use a transverse parameter $e$ and a free coordinate $s$ along the line. In the following table the slope coordinate is the displayed centre plus $t$, up to rescaling $t$ by a unit of $\mathbb Q(s)$. For vertical lines interchange $x$ and $y$ and use reciprocal slope. At infinity take $x=1/e,y=s/e$ and multiply the three rows by $e^{78},e^{77},e^{78}$ respectively. This is exactly the required homogenization of the determinant.
+
+\begin{center}\small
+\fit{\begin{tabular}{ll}\toprule
+Chart & Centre and profile\\\midrule
+$x=s,y=e$ and exchanged & 0 A\\
+$x=s,y=\pm1+e$ and exchanged & 0 B\\
+$x=s,y=-s\pm2+e$ & $-1$ A\\
+$x=s,y=-s+e$ & $-1$ C and 1 F\\
+$x=s,y=s+e$ & 1 D and $-1$ E\\
+$x=s,y=s+2i+e$, $i=\pm1$ & 1 F and $(s+3i)/(s-i)$ E\\
+infinity & $s$ G\\
+\bottomrule\end{tabular}}
+\end{center}
+
+The final column gives twice the area of the bounded complement in the first quadrant before translation. For each profile the support in exponents of $e,t$ must lie in the convex hull of the listed points plus the positive quadrant, translated by $(\gamma,0)$.
+
+\begin{center}\small
+\fit{\begin{tabular}{llll}\toprule
+Profile & $\gamma$ & Points & Twice area\\\midrule
+A & 12 & (0,47) (23,1) (24,0) & 1105\\
+B & 3 & (0,65) (32,1) (33,0) & 2113\\
+C & 3 & (0,66) (1,63) (29,7) (36,0) & 2138\\
+D & 0 & (0,19) (1,16) (17,0) & 291\\
+E & 0 & (0,2) (2,0) & 4\\
+F & 0 & (0,1) (1,0) & 1\\
+G & 0 & (0,55) (2,52) (52,2) (56,0) & 2922\\
+\bottomrule\end{tabular}}
+\end{center}
+
+For the second centre on $x+y=0$, apply F to the determinant
+\emph{after} dividing by $e^3$. The common content is charged once
+on this line. At $c=-2$ the twelve finite intersections have
+abscissae
+\[
+0,1,-1,9/2,4,5,7,11,9,3,7/3,11/3.
+\]
+They are distinct modulo $p$.
+To transfer a support bound to the generic pencil, on each finite line the transverse coordinate is a nonzero scalar times displacement from the intersection. The moving coordinate $s$ is affine in this displacement, and at infinity $s=c+(5-2c)e$. Thus coefficients acquire only nonnegative extra orders. Use the centre as a function of the moving $s$ throughout the local calculation. This is an invertible local change of slope variable and preserves intersection length. In particular it avoids assuming the Newton support is unchanged by a shear in the slope coordinate.
+
+\subsection{Structural reductions for the Newton polygons}
+
+All the required support inclusions follow from linear conditions
+on the original tensors. We make the passage to determinants explicit.
+
+Write $\nu_{ab}$ for minimum weight $ai+bj$ among terms $e^it^j$ with nonzero coefficient over $\mathbb Q(s)$. Bounds for a determinant follow by adding row bounds or, with unequal orders in the columns, adding column bounds and subtracting the maximum derivative losses. A constant change of basis of the nine input polynomials is allowed since the minors span the same space. For coefficient functions of $s$ the derivative would also hit the change of basis, so here the scalar field of the basis change is explicitly $\mathbb Q$.
+
+\emph{Profile G at infinity.} Set $P=e^{78}N(1/e,s/e,s+t)$. Then $\nu_{11}P\ge18$ because the coefficient of $t^j$ is precisely the radial sum with $K=24-j$ in the regularity calculation, so its $e$-order is at least $18-j$. Also every $e$-exponent is even by the parity of the stored support. The normalized derivative rows are
+\[
+78P-eP_e-tP_t+tP_s,\qquad P_t.
+\]
+Indeed $\partial_x+u\partial_y$ sends $e$ to $-e^2$, $s$ to $et$ and $t$ to $-et$. Subtract $60P$ from the first derivative row to get $B=(18-e\partial_e-t\partial_t)P+tP_s$. This kills the total-degree-18 terms except for the order-raising operation. Therefore the row orders at weight $(1,1)$ are at least $18,19,17$, giving 54. At weight $(1,2)$ the first row has order at least 18. The Euler difference in $B$ has order at least 20 because a monomial of total degree 19 must have odd $t$-exponent, while $tP_s$ also has order at least 20. The row $P_t$ has order at least 18 since terms with positive $t$-exponent have original weight at least 20 by the same parity. This gives 56. Finally at weight $(3,2)$ replace $P_t$ by $tP_t-18P$, multiplying the determinant by $t$. Both derivative rows now have weight at least 38. For $B$ this follows from total degree at least 19 or the extra $t$, and in the last row the sole possible weight below 38 is the term $t^{18}$, killed by the operator. Thus the original determinant has weight at least $36+38+38-2=110$. The three half-planes are exactly profile G.
+
+\emph{The common cell-line facet.} At any of the nine finite cell lines take affine coordinates $s,e$ with $e=0$ the line, and tangent slope $t=de/ds$. Up to a unit and elementary row operations the determinant rows become $P, P_s+tP_e,P_t$ for the numerator expressed in that chart. This follows by the chain rule, since rescaling the numerator adds multiples of the first row to the derivative rows. In this application use a translation or interchange of $x$ and $y$, or $s=x,e=x+y-c$. Regularity gives $\nu_{21}P\ge24$ by the transverse differential coefficient test. The derivative losses are at most one each, formally giving 70. There is an additional cancellation. In $2e\partial_e+t\partial_t-24$ the weight-24 part is killed. Multiply the middle row by $2e$, subtract $24tP$ and add $t^2 P_t$. The result is
+\[
+2eP_s+t(2e\partial_e+t\partial_t-24)P,
+\]
+of weight at least 26. The original determinant has weight at least $24+26+23-2=71$. This is the weight-$(2,1)$ facet of A, B and C. Also $\nu_{11}P\ge12$ and any total-degree-12 term is a multiple of $e^{12}$. Hence $\nu_{11}P_t\ge12$ as well, giving the weight-$(1,1)$ bound 36 of A and B.
+
+The following linear conditions suffice for the rest of these three profiles.
+
+\par\smallskip\noindent$\bullet$\enspace For A it suffices that every entry is divisible by $e^4$. Factoring out the common power contributes its cube since differentiated common factors add multiples of the first row.
+\par\smallskip\noindent$\bullet$\enspace For B and C it suffices for content that all but one basis vector be divisible by $e^2$. Two such columns occur in every three-column determinant and the normal derivative loses at most one order in total. For C we also need ordinary order at least four at the second centre before division by $e^3$. For this it suffices that a fixed basis has at most one entry below order two and at most two below order four. Both derivatives together lose at most two ordinary orders at that nontangent centre, leaving at least four.
+\par\smallskip\noindent$\bullet$\enspace For C at the tangent centre it suffices to have a basis with at most one entry below ordinary order 14 and, separately, a basis with at most one entry below weight 26 and at most two below weight 28 for $(3,1)$. The universal minima from regularity are 12 and 24, respectively. The determinant bounds are then $12+14+14-1=39$ and $24+26+28-3=75$. Together with content three and weight 71 these give exactly C.
+
+\emph{The symmetry line.} Suppose a family of forms is invariant under interchanging $x$ and $y$ and each numerator has ordinary order at least six at the tangent direction on $y=x$. In coordinates $s=(x+y)/2$, $e=(y-x)/2$ and $t=de/ds$, its normalized numerator $P$ is even under simultaneous negation of $e,t$. The rows $P,P_s+tP_e,P_t$ have ordinary orders at least $6,6,5$. At weight $(3,1)$ subtract $6P$ from $tP_t$. The term $t^6$ cancels and parity excludes $t^7$, so the new last row has weight at least eight. The middle row still has ordinary order six. This gives $6+6+8-1=19$, hence D. The fractional linear reparametrization $t=(u-1)/(u+1)$ preserves each relevant order up to a unit. At the other centre use $w=ds/de$ and divide the form by $de^{24}$. The numerator is again even in $(e,w)$, and both derivative rows $P_e+wP_s,P_w$ have ordinary order at least one, giving E there. This gives the required criterion for D and E on this line.
+
+\subsection{Certificates for the remaining conditions}
+
+\emph{Fixed symmetry and content.} The nine \texttt{symmetry} theorems each include the following three checks.
+
+\par\noindent(1) For $k=0,\ldots,12$, \texttt{swapCheck} compares every 80-bit coefficient of $Q_k$ with the transposed coefficient of $Q_{24-k}$. The allowed index set is invariant because transposition exchanges the two separate degree bounds, preserves the total degree bound and preserves parity. The two extracted exponents in the respective rows have indices $h$ and $\lfloor j/2\rfloor$ when the first row is $j$ and its $x$ exponent is $2h+((j+k)\bmod 2)$. The bias is identical. This gives invariance under exchange of coordinates and differentials, since the cubic powers interchange as well.
+\par\noindent(2) \texttt{axisCheck} checks zero for the first $\max(0,4-\operatorname{ay}(k))$ $y$ rows of $Q_k$ at $x=L$ with the bias removed, using the base of the diagonal test. Thus $y^4$ divides every $A_k$. Exchange gives the other axis. The strengthened \texttt{diagonal} checks at $v=\pm2$ use $\max(4,\lceil J/2\rceil)$ in the diagonal test. The invertible linear differential substitution then gives fourth-power divisibility there too. This proves the content condition for A.
+\par\noindent(3) \texttt{tangentCheck} proves ordinary order six or more at $y=x,u=1$ by checking the coefficients of $(u-1)^j$, $0\le j<6$, to transverse order $6-j$. Thus both conditions for the symmetry line in the preceding argument hold.
+
+\emph{Linear conditions.} For these checks use $L,V$ as in the diagonal test. The function \texttt{evalLine} evaluates $A_k(L,V+b)$ with $b=L,1,-L$ and retains a signed residue modulo $V^n$. The function \texttt{trimLine} takes the low $20480n$ bits of the absolute value and restores its sign. In \texttt{slopeCoeff} the input index is $k$ and the output index is $24-j$ for the coefficient of $t^j$ in the slope expansion at $1$ or $-1$. These computations are exact modulo the indicated powers. To read any zero test modulo $V^r$, consider the polynomial before substitution $s=L,e=V$. All $s$-degrees are at most 78. Every coefficient in absolute value is less than $L$, by the bound
+\[
+M2^{64}2^{30}<2^{256}
+\]
+of \texttt{lineBounds}. Here $M$ is as in the diagonal test, and the final factor covers the sum of absolute multipliers in any one linear equation below. Consequently each $e$-coefficient evaluated at $L$ has absolute value below $V$ and vanishes only for the zero polynomial. Divisibility proves vanishing of every $e$-coefficient below $r$, by the first nonzero digit argument. This also applies to the tangent check above.
+
+For fixed exponents of $s,e,t$ take the vector $w$ of the nine coefficients in tensor order, starting at index zero. \texttt{testOne} for vector $v$ and index $p$ tests $v_p w_i=v_i w_p$ for all $i$, with $v_p\ne0$. For $c=$ \texttt{vecC}, where $c_1=2$, and a second vector $d$ with $d_1=0$ and $d_2\ne0$, \texttt{testTwo} tests
+\[
+d_2(2w_i-c_i w_1)=d_i(2w_2-c_2 w_1).
+\]
+This puts $w$ in the span of $c,d$. The vectors are the five literal lists in the Lean file. All one-vector entries have absolute value below $2^{25}$, $|c_i|\le194$, and the second vectors have entries below $2^{18}$ in absolute value, justifying the multiplier allowance. The annihilator of a fixed span of dimension $r$ gives $9-r$ constant linear combinations of the inputs having all the specified coefficients zero. For nested spans take a basis respecting both annihilators.
+
+The following table gives the conclusions of the simultaneous tests in \texttt{rank0} through \texttt{rank8} combined with regularity, writing $i$ for the $e$-exponent and $j$ for the slope exponent here. In the first row use the unshifted slope. The last two rows concern the second centre on the centre line.
+
+\begin{center}\small
+\fit{\begin{tabular}{lll}\toprule
+Line and slope centre & Exponents tested & Allowed span\\\midrule
+$y=1$, 0 & $i<2$ & vecB, pivot 1\\
+$y=-x$, $-1$ & $i<2$ or $3i+j<26$ & vecC, pivot 1\\
+same & $3i+j<28$ & vecC and vecC2\\
+same & $i+j<14$ & vecO, pivot 0\\
+$y=-x$, 1 & $i+j<2$ & vecC, pivot 1\\
+same & $i+j<4$ & vecC and vecF2\\
+\bottomrule\end{tabular}}
+\end{center}
+
+Each test uses the same fixed integer witnesses in the nine calls. In \texttt{testOne} the pivot tensor first checks the witness $rV^m$ against its own evaluated coefficient modulo $V^n$. In \texttt{testTwo} tensors 1 and 2 do this for the two witnesses. For all other indices the test is precisely the displayed linear relation modulo $V^n$ using these witnesses in place of the pivots. Substituting back gives the relations on the true evaluations. Therefore the no-carry estimates apply directly to the true input coefficients, with no bound or trust assumption on the proposed witnesses. These literals can be regenerated by retaining $e$-degrees from $m$ to $n-1$ of the indicated pivot entry, dividing out $e^m$, and evaluating at $s=L,e=V$.
+
+Eighteen tests per tensor suffice for the following reasons.
+
+\par\smallskip\noindent$\bullet$\enspace At $y=1$ the three calls use $k=2,1,0$ and $n=2$. All other $k$ already carry two powers of $y-1$.
+\par\smallskip\noindent$\bullet$\enspace At $y=-x,u=-1$ regularity gives $2i+j\ge24$. Below $i=2$ only $j=22,23,24$ need testing. These three calls have $n=2$. The weight bound $3i+j<26$ implies $i<2$, so the same calls cover it.
+\par\smallskip\noindent$\bullet$\enspace For $i+j<14$ regularity forces $j\le2$. Thus use the three calls $j=0,1,2$ and $n=14-j$. For $3i+j<28$ only $i=2,3$ remain after the one-vector test. The additional pairs are exactly $(2,20),(2,21),(3,18)$. Use three calls with $n=\lfloor(30-j)/3\rfloor$. For all nine calls at this tangent centre set $m=\lceil(24-j)/2\rceil$ by regularity.
+\par\smallskip\noindent$\bullet$\enspace At the second centre $u=1$ use two calls with $n=2-j$ and four with $n=4-j$, in each case for all nonnegative $j$ giving $n>0$. Here and at $y=1$ set $m=0$.
+
+Fourteen retained transverse slots suffice. Negation of both coordinates gives the opposite translate, and exchange gives the vertical cases. This supplies every basis condition in the preceding argument.
+
+\emph{The two translates of the symmetry line.} By simultaneous negation it suffices to take $x=s,y=s+2$. Write $b=s-1$, $a=s+3$, and $N$ for any one input numerator. At slope 1 the \texttt{moving} theorems check
+\[
+N_u+6bN=0.
+\]
+The first and last determinant rows are therefore dependent, giving F. At slope $a/b$ set
+\[
+P=b^{24}N,\qquad R=b^{24}N_y,\qquad U=b^{24}N_u
+\]
+where the partials are taken before substitution. The same theorems check
+\[
+U=6bP,\qquad bP'+4R=60P.
+\]
+Here the prime denotes differentiation of the resulting univariate polynomial in $s$. Indeed $bP'=24P+b^{25}(N_x+N_y)-4U/b$. Thus $b^{25}(N_x+uN_y)=60P$ on the moving section. The three rows have rank at most one there. In the two-variable local ring at this centre, subtracting suitable multiples of the first row from the other two makes both vanish modulo the maximal ideal. Hence every minor has order at least two, giving E.
+
+For precision, \texttt{emValue} substitutes $s=2^{320}$ in $A_k(s,s+2)$ and its partial $y$ derivative. The raw rows are expanded into 640-bit slots as in the diagonal test. The Horner update from a pair $(z,d)$ and next row $w$ is $(w+yz,z+yd)$, so the second component gives exactly the partial derivative. The product rule then includes the derivative of the $y$ cubic power. \texttt{emCheck} forms $P,R,U$ by multiplying by $a^{24-k}b^k$ for the first two, and by $(24-k)a^{23-k}b^{k+1}$ for the last, with the $k=24$ summand zero there. The $s$-degree of $P$ is at most 102. \texttt{emDerivative} adds the bias $2^{310}$ in 103 base-$2^{320}$ slots, extracts the coefficients in positions 1 through 102, removes the bias, and evaluates the derivative. The absolute coefficient sums of the tested differences, and of $P$ itself, are bounded by
+\[
+25\cdot2^{13}\cdot37\cdot19\cdot2^{72}\cdot3^{64}\cdot4^{24}\cdot512<2^{310}.
+\]
+For $R$, differentiating before substitution replaces $3^h$ by $h3^{h-1}$, so the actual allowance needed is at most $204+256/3+60$. The other two equations cost at most $24+12$. The inequality is checked in \texttt{lineBounds}. Bias recovery and all three polynomial identities follow over the integers. This proves the last two profiles at both translates.
+
+\subsection{Local lengths and the forced divisor}
+For two formal binary forms of degree 71 remove the guaranteed common content $e^\gamma$ from each, contributing $142\gamma$ to the resultant order. Any further contents can also be removed with the corresponding degree cost. More directly, when the divided forms are both zero on the whole fibre one must justify the local length argument. To avoid that issue, for each chart \emph{check exact content for the first form} by the test at slope 13 above. Once its reduction is nonzero, a slope chart can put infinity away from its roots. The first form gives a free rank-71 quotient over the parameter DVR after making it monic. Multiplication by the second form has determinant equal to the resultant up to a unit by the root-product formula. Its valuation is the length of the cokernel by elementary divisors. This splits over geometric special roots into local intersection lengths.
+
+At a listed centre let $I$ be the two-generator ideal in the regular local plane after dividing the contents, and $J$ the monomial ideal of lattice points on or above the profile. Then $I\subset J$. Writing $L$ for the local length, the successive quotients of powers of $I$ give $\ell(\mathcal O/I^n)\le n(n+1)L/2$ because $I^j$ has at most $j+1$ generators. Monomials below the scaled polygon survive modulo $J^n$. Counting lattice points by vertical slices gives at least $n^2$ times the complement area minus $O(n)$. This proves the claimed twice-area lower bound.
+
+Adding contributions forces
+\[
+4(2809)+4(2539)+(426+2138+1)+(291+4)+2(1+4)+2922=27184.
+\]
+
+The terms count the four A lines, four B lines, the centre line, the symmetry line, its two translates and infinity. In particular $142\cdot3+2138+1$ counts both centres on the centre line with only one content charge. Lean \texttt{newtonArithmetic} checks the areas and sum, and \texttt{squeeze} checks the last inequality argument.
+
+\subsection{Residual divisors and equality}
+Write $A,B$ for the candidate affine resultants, $G$ for their proposed gcd and $C,D$ for the quotients. The letters in this subsection name polynomials, independently of the surface coordinates. The six packed inputs $A,B,U,V,C,D$ satisfy
+\[
+G=UA+VB,\quad A=GC,\quad B=GD,\quad UC+VD=1.
+\]
+In particular $G$ is computed from the Bézout identity. The kernel checks the remaining identities, $\deg A=\deg B=30164$, $\deg G=24262$, and leading coefficients $21950155,8540692,49233849$ respectively. Both quotients have degree $d=5902$. The theorem \texttt{affinePart} additionally identifies $G$ as $49233849$ times the product of the twelve monic special factors with the multiplicities just computed. The exponentiation uses twelve binary digits since all multiplicities are below 4096. The abscissae are
+\[
+0,1,-1,9/2,4,5,7,11,9,3,7/3,11/3.
+\]
+All are distinct modulo $p$. Neither quotient vanishes at any of them, checked in \texttt{residualFactors} by convolution with reversed powers. For $2^j$ reversed powers, concatenating a copy multiplied by $a^{2^j}$ at the low end doubles the length.
+
+The decisive additional witnesses are slope polynomials $X,Y$ of degree less than $d$. Lean checks
+\[
+\begin{aligned}M_0(x,X)&=M_1(x,X)=0\pmod C,\\
+ M_0(x,Y)&=M_2(x,Y)=0\pmod D.\end{aligned}
+\]
+For the first computation $R_C$ is checked to have $C R_C=x^{2d}+E$ with $\deg E<d$. Thus for $\deg z<2d$ the quotient of $z$ by $C$ is exactly the part of $\lfloor z/x^d\rfloor R_C$ in degrees at least $d$, shifted down by $d$. Indeed writing $z=qC+r$, the high part of $zR_C$ from degree $2d$ is $q$, since $qE+rR_C$ has smaller degree. The discarded low part of $z$ cannot contribute. The analogous identity holds for $D$. This proves the Horner reduction used at every step. The 13000-slot workspace covers products of two degree-$d$ polynomials. Since the Sylvester determinant belongs to the ideal of the two input forms on dehomogenizing (multiply the coefficient matrix by its adjugate), these equalities give divisibility by $C,D$ even if the quotients were not squarefree.
+
+By the local argument, each homogeneous resultant contains the twelve forced affine factors and $z^{2922}$ also after specialization. Concretely, the primitive linear forms for the generic pencil specialize to those factors up to units since the denominators at $c=-2$ are nonzero modulo $p$. Gauss's lemma then preserves divisibility. This leaves exactly $33086-27184=5902$ degrees. The coprime residual divisors exhaust them. Therefore the two affine resultants agree with $A,B$ up to scalars, and the nonzero values at 1000 fix those scalars.
+Consequently the homogeneous gcd in this specialization has degree
+\[
+                  24262+2922=27184.
+\]
+The lower bound used only local orders, exact content and nonvanishing.
+This proves the upper bound without relying on either external
+interpolation. The homogeneous gcd over $\Q(c)$ has no other support,
+and extending the coefficient field preserves gcds by the Euclidean
+algorithm.
+
+\emph{Conclusion of the proof of Theorem~\ref{carl}.}
+The plane image of a curve is a curve since the square map is
+finite. By Bézout it meets the generic line. Any irreducible plane curve different from the thirteen lines meets the generic pencil member away from them. Indeed the base point $(2,5)$ is off all thirteen. All other intersections with a special line would be constant points of a finite scheme over the algebraically closed ground field, forcing a constant pencil slope. Infinity is among the special lines. Surjectivity of the closed tangent graph now gives a forbidden common resultant root. Finally all thirteen lines force a zero or an equality of entries. Nine are cell lines, the three others in the affine chart give $S=0$ or $S=\pm D$, and infinity gives $D=0$. Thus over $\overline{\mathbb Q}$ no nondegenerate curve of normalization genus at most one occurs on the full nine-root surface in any degree. The same holds over $\mathbb Q$. \hfill$\square$
+
+\section{Seven roots at degree eight}\label{seven}
+\begin{theorem}
+An admissible arithmetic curve of genus zero on BH has $D\ge10$.
+In genus one the minimum on AB and BE is eight. The normalization
+of the AB example has rank zero, and that of the BE example has
+no $\Q_2$-point. On every mask a genus-one octic mapping four to
+one to the normalization of its squared image has genus-zero image
+normalization.
+\end{theorem}
+We use the lower bound eight, evenness and the aperture results of
+\cite[Sections 6, 10 and 11]{four}. An aperture is the map defined
+by a complete three-term progression of squares to its conic of
+signed roots. Removing the common divisor of degree $b$ gives
+$D=b+2d$, where $d$ is the degree to the conic. Every such $d$
+is at least two. Write $M$ for the degree to the normalization $Y$
+of the plane image. Root ratios have squares downstairs, so the
+geometric cover is elementary abelian and the plane degree is $2D/M$.
+
+\subsection{The hourglass}
+Suppose an admissible genus-zero curve on BH has $D=8$. The three pairs $(A,J)$, $(G,C)$ and $(D,F)$
+have first offsets from $E=e^2$ summing to zero. Dividing roots by
+$e$ gives three pairs on $a_+^2+a_-^2=2$. With
+\[
+ a_\pm=\frac{1-z^2\pm2z}{1+z^2},\qquad u=\frac{1+iz}{1-iz},
+ \qquad u^2-u^{-2}=2i(a_+^2-1),
+\]
+the three functions on the geometric normalization satisfy
+\[
+\sum_{j=1}^3 a_j(u_j^2-u_j^{-2})=0,\qquad a_j=\pm1.
+\]
+Conjugation on constants inverts each function. No two are proportional even after inversion. In the zero divisor of the middle root $e$, the multiplicity $m$ is the largest absolute order and at least two parameters achieve it. Thus the geometric points come in conjugate pairs (no fixed point can have a nonzero order), with sum of $m$ over pairs four. Call a deficit in one parameter a miss, of size $\delta$. The parameter degree is four minus the sum of its deficits over pairs. By \cite[Section 11]{four} at least two different parameters miss, and by the aperture lower bound each loses at most two.
+
+\subsection{The possible orders}
+
+At a miss invert one of the other parameters if necessary so that their orders agree. Their quotient takes a value in $\{1,-1,i,-i\}$ to order at least $2\delta$ by the leading terms of the equation. It takes the same value at the conjugate by conjugate reciprocity. Hence the degree is at least $4\delta$. The upper bound is the sum of their degrees minus $2m$ from this cancellation alone. In particular $\delta=1$. Two misses of the same parameter with the same relative orientation cancel at least four, leaving degree at most three because some other parameter misses. With opposite orientations both product and quotient need degree at least four. Their degrees add to twice the sum over pairs of the larger of the two absolute orders, by $|x+y|+|x-y|=2\max(|x|,|y|)$. Here that sum of degrees is eight if the two parameters never miss together. This equality requires separate treatment.
+
+In fact the opposite-orientation case with a further miss has degrees four and four only if the total deficit of the two compared parameters is even (the degrees of product and quotient have the same parity as the sum of the two degrees, by computing absolute orders modulo two over pairs). Thus one further miss is impossible. With two more misses all four pairs are simple. If the two further misses are of different types, at either such miss the other two parameters have degree sum five, insufficient after cancellation. If they are of the same type we have the pattern (2,2,0), treated below.
+
+With no repeated type let $n$ be the number of misses, two or three. At a miss the upper bound is $8-(n-1)-2m$, so $m=1$. Every full pair (one with no miss) must have the opposite relative orientation of the compared parameters to that at this miss, since another cancellation of two is impossible. In the two-miss case these two comparisons determine the full sign vector up to reversal. In the three-miss case there is only one full pair. Invert individual parameters to make all full vectors positive, choosing the appropriate point in each pair. The two participating signs at each miss are now opposite.
+
+\subsection{Two distinct misses}
+
+On the geometric line let $p$ have the oriented full divisor (degree two as a map), and $q,r$ the two degree-one functions of the miss pairs. Here a pair contributes a zero and its conjugate pole, weighted by $m$. Up to constants and permutation the functions are
+\[
+p/q,\quad p/r,\quad pqr.
+\]
+Set $q=t$, $r=(t-a)/(t-b)$ absorbing constants, with $ab(a-b)\ne0$. The coefficient of $p^2$ is
+\[
+A/t^2+B/r^2+C t^2 r^2
+\]
+with all constants nonzero. Multiply both coefficients of $p^{\pm2}$ by $t^2(t-a)^2(t-b)^2$. Both polynomials have degree at most eight. Their negative ratio in appropriate order is $p^4$ of degree eight, so there is no cancellation and the first polynomial divided by C is a monic fourth power
+\[
+(t^2+dt+e_0)^4=(A/C)(t-a)^2(t-b)^2+(B/C)t^2(t-b)^4+t^4(t-a)^4.
+\]
+The leading two coefficients give $d=-a$, and $e_0\ne0$. Logarithmic differentiation at zero gives $2a^2b=(a+b)e_0$. At $b$ the value and derivative agree with the last term, giving $L^4=M^4$ and $L^3(2b-a)=M^3(2b-a)$ where $L=b(b-a)+e_0$ and $M=b(b-a)\ne 0$. Since $L=M$ would force $e_0=0$, this yields $(2b-a)e_0=0$ and $(b(b-a)+e_0)^4=(b(b-a))^4$. These contradict one another by substitution ($a=2b$, $3e_0=8b^2$).
+
+\subsection{Three distinct misses}
+
+Write the functions up to constants as
+\[
+pqr,\quad ps/q,\quad p/(rs),
+\]
+where $p=t$ and $q,r,s$ have respective zeros $a,b,c$ and poles $A,B,C$, all six distinct, finite and nonzero. The product of the first two functions has degree four. Its fibre at the contact value is exactly twice each of $a,A$. Thus
+\[
+t^2(t-b)(t-c)-k(t-B)(t-C)=(t-a)^2(t-A)^2.
+\]
+For the other two comparisons the ordered lists of zeros and poles of the two residual factors are $(a,C;A,c)$ at $b$ and $(A,B;a,b)$ at $c$. These follow by multiplying the two participating parameters in each case.
+
+Put $x=a+A,y=b+B,z=c+C$. Cubic coefficients give
+\[
+b+c=2x,\quad a+C=2y,\quad A+B=2z,
+\]
+so $x+y+z=0$ and $B+C=-3x$. The same equations apply after replacing each lower-case letter by the reciprocal of its upper-case partner and conversely (invert $t$ and all three parameters). Therefore if $x\ne0$,
+\[
+bc=-2aA/3,\quad BC=-3aA/2,\quad k=2aA/3,\quad 3x^2=-10aA.
+\]
+The last two identities follow from the constant and quadratic coefficients. The other comparisons give the corresponding formulae with the ordered lists above. If all sums are nonzero, multiplying the three identities for $bc,aC,AB$ gives $1=(-2/3)^3$. If all vanish then $b=-c,a=-C=c$, impossible. If exactly one vanishes relabel the three parameters and reorient the miss factors to put it first (interchanging a zero and pole preserves their sum). Now $C=-B$, $3aC=-2bB$, so $3a=2b$, $9B=-4b$ by the second cubic equation. This violates $3(b+B)^2=-10bB$.
+
+\subsection{Two repeated types}
+
+Call the degree-two parameters $u,v$ and the degree-four one $w$. At the two pairs supporting $u$ the comparisons with $w$ must have opposite orientations, and likewise the two $v$-pairs carry opposite ($v,w$) orientations. Each of the eight points is individually defined over $K=\mathbb Q(i)$, since the missing index and the two ordered signs distinguish it (in particular $c,d$ are individually $K$-rational). In particular the normalization splits over $K$. In a $K$-coordinate $t$ put the first $u$ pair at zero and infinity, and the second at $a$ and 1, orienting zeros of $u$ first. Up to nonzero constants,
+\[
+u=t r,\quad w=t S/r,\quad r=(t-a)/(t-1),\quad
+ S=(t-c)(t-d)/((t-C)(t-D)).
+\]
+Here invert $w$ first if necessary. All letters are in $K$ and the marks are distinct. At zero and infinity $r^2/S$ takes the same value 1 with vanishing first derivative. At $a$ and 1 the product $t^2 S$ has a common double value $k$. Thus
+\[
+t^2(t-c)(t-d)-k(t-C)(t-D)=(t-a)^2(t-1)^2.
+\]
+Write $m=cd,n=CD$. Cubic coefficient and first order at infinity give $c+d=2(a+1)$ and $C+D-(c+d)=2(1-a)$, hence $C+D=4$. Linear and constant terms give $4k=-2a(a+1)$ and $kn=-a^2$. Value and logarithmic derivative at zero give
+\[
+m=a^2 n,\qquad 4/n-2(a+1)/m=2-2/a.
+\]
+Eliminating gives $(3a+1)(a-1)=0$, so $a=-1/3$, $9m=-1$. But then $(3c-2)^2=5$, impossible in $K$ since its real subfield is rational. This finishes BH by the even degree bound of \cite{four}.
+
+\subsection{Two explicit genus-one octics}
+
+\emph{The bound eight is sharp on AB and BE in genus one.} Both squared images are rational plane quartics. AB has an elliptic normalization with a rational origin. BE has a genus-one normalization without a 2-adic point. Neither yields a new rational positive distinct square. This distinction matters since the degree problem uses the real open locus.
+
+Here is the construction. Place a label at the intersection of two complete triples and put a quadratic factor on each pair of remaining labels from those triples. Use ordinary squares for the two residual labels. In AB these triples are CEG and CDH and in BE they are CDH and AFH. This leads to the following identities, verifiable directly without assuming any completeness of the ansatz.
+
+\emph{AB.} On the smooth completion of
+\[
+u^2=1+4t^2,\qquad v^2=t^2-2
+\]
+take the projective signed roots in order C,D,E,F,G,H,J to be
+\[
+(uv,\ (1+2t)v,\ (1+t)u,\ 2+3t+2t^2,\ (2+t)u,\ (1-2t)v,\ 1-3t-2t^2).
+\]
+The missing entries are
+\[
+A=1+10t+5t^2+4t^3+4t^4,\qquad B=4-4t+17t^2+20t^3+4t^4.
+\]
+All nine have leading coefficient four, so they are positive for sufficiently large real $t$. The leading cubic coefficients in physical order are $4,20,0,4,8,12,16,-4,12$. For the two repeated pairs A,D and F,J the constant coefficients differ. Hence the entries are generically distinct.
+
+\emph{BE.} Take
+\[
+u^2=25-32t^2,\qquad v^2=4t^2-2.
+\]
+In order A,C,D,F,G,H,J take
+\[
+((1+2t)u,\ (5+4t)v,\ (5+8t)v,\ (2+2t)u,\ 10+6t-8t^2,\ uv,\ 5-6t-16t^2).
+\]
+Complete with
+\[
+B=100+40t-220t^2+64t^3+256t^4,\qquad
+ E=25+20t-28t^2+32t^3+64t^4.
+\]
+On $1/2<t^2<25/32$ with $t$ positive both radicals are real and nonzero. B and E are positive since their even parts are quadratics in $t^2$ of negative discriminant with positive leading coefficients, and their odd parts are positive. Constant and linear coefficient pairs distinguish all nine entries by expansion. Removing the finitely many coincidences and zeros leaves a nonempty interval.
+
+\emph{Degree and genus.} For both models the eight magic lines sum to three times E by expansion (\texttt{abOctic} and \texttt{beOctic}). Each pair of radicands has four distinct simple zeros in total, so the two classes are geometrically independent. The fourfold map to the $t$-line has two points of index two over each of those four values and is unramified at infinity. Riemann--Hurwitz gives genus one. Equivalently one can take the smooth intersection of two diagonal quadrics in projective coordinates $[t:z:u:v]$ by homogenizing with $z$. On the finite chart smoothness follows from disjoint simple roots and at infinity both $u$ and $v$ are nonzero in the chart $t=1$. The root coordinates are quadratic sections without common zeros. Indeed each radical occurs multiplied by two independent linear forms and they cannot both vanish. The hyperplane pullback therefore has degree eight. The signed ratios D-root to H-root on AB and A-root to F-root on BE recover $t$ by a Möbius transformation. A nonzero polynomial root coordinate then fixes the scale and the two radicals can be recovered generically. Thus the image has degree eight and the given model is its normalization.
+
+For the squared image the ratios $D/H$ and $E/G$ on AB, or $A/F$ and $C/D$ on BE, are two degree-two functions of $t$ with different ramification pairs (the zeros and poles of the underlying linear fractional functions). If their joint field were proper it would have index two and both functions would generate it, hence have the same ramification. Consequently the squared image has degree four and $M=4$ as claimed.
+
+\emph{Arithmetic of AB.} Infinity splits into four rational points ($u/t=\pm2$, $v/t=\pm1$), all with equal entries projectively. There are no other rational points. Indeed
+\[
+X=4t^2,\quad Y=4tuv,\qquad Y^2=X(X-8)(X+1).
+\]
+For clarity, use the usual elementary two-isogeny descent on $y^2=x(x^2+a x+b)$ and its companion with coefficients $-2a,a^2-4b$. The $x$-class maps assign 1 at infinity and $b$ at zero. Their sizes multiply to $4\cdot2^{\mathrm{rank}}$. This follows from the isogeny cokernels (the $x$-class is the connecting map, as the preimage quadratic has discriminant a square times $x$) and composition equal to doubling. Here the first curve has full rational two-torsion, and the $\alpha$-image lies in the classes $\pm 1, \pm 2$ generated by the divisors of $b=-8$. At primes away from $b$ a nonzero $x$ has even valuation if it is a nonunit by the equation.
+
+The first curve has $a=-7,b=-8$, so its image has size at most four. The companion has $a'=14,b'=81$, hence only classes 1 and 3 since the quadratic factor is positive. Class 3 would require, with coprime integers $m,n$,
+\[
+w^2=3m^4+14m^2 n^2+27n^4.
+\]
+For $m$ a 3-adic unit this fails modulo nine (reduce first modulo three if $n$ is a unit). Otherwise set $m=3r,w=3s$ to get $s^2=27r^4+14r^2n^2+3n^4$, impossible by the same test since $n$ is a unit. Thus the rank is zero. Good reductions at 5 and 7 each have order eight. The two prime-to-characteristic injections bound torsion by eight. There is no order four since none of the three roots has both differences from the others square (the largest has difference 8 and the others have a negative difference). Thus the group is precisely its two-torsion. None of the three abscissae lifts to a finite rational point on AB. This also settles rational images in the positive distinct locus, since the inverse by signed ratios is regular there with the infinity case already excluded.
+
+\emph{Arithmetic of BE.} If $v_2(t)\ge0$, the second radicand has valuation one, also at zero. If $v_2(t)=-1$ it is seven modulo eight. At valuation $-2$ the first radicand is seven modulo eight, and below that its valuation is odd. At infinity the leading coefficient $-32$ is nonsquare. Thus even the smooth completion has no 2-adic point. The signed inverse likewise rules out a rational point of the positive distinct image.
+
+\emph{A stronger obstruction on both plane quartics.} For either row and every finite rational $t$, even the product of the two radicands fails to be a rational square. This obstructs requiring just C on AB or H on BE in addition to the polynomial squares in the displayed normalization. It also excludes all simultaneous common quadratic twists of the two radicals at once. For AB replace $uv$ in the quotient by a putative product root $w$. The same proof applies, since at zero the product is negative, and the other possible $X$ values give $t^2=2$ or $-1/4$.
+
+For BE a root $w$ gives
+\[
+X=-32t^2,\quad Y=16tw,\qquad Y^2=X(X+16)(X+25).
+\]
+This curve too has rank zero. In the first descent image the classes of $-16,20$ generate sign and 5, so it suffices to exclude 2 among classes supported at sign, 2 and 5. This would give
+\[
+s^2=2m^4+41m^2 n^2+200n^4.
+\]
+Odd $m$ fails modulo eight. With $m=2r$ and $n$ odd the right side divided by four is $8r^4+41r^2 n^2+50n^4$, again impossible modulo eight. The companion is $y^2=x(x-1)(x-81)$ with only positive classes supported at 3. Class 3 leads to the AB descent equation with 14 replaced by $-82$, still 2 modulo three, so the same two steps exclude it. Hence the image sizes are four and one. Good reduction orders at 7 and 11 are eight and sixteen (with $E_{\mathrm{BE}}^{\mathrm{prod}}(\mathbb Q)_{\mathrm{tors}}\cong\mathbb Z/4\times\mathbb Z/2$), and eight points are already accounted for by infinity, the three roots, and $(20,\pm180),(-20,\pm20)$. Negative $X$ would require $t^2$ equal to $1/2,25/32$ or $5/8$, all nonsquares. At zero the product is negative. The two quotient maps are nonconstant, so they also give isogenies of the corresponding Jacobians to rank-zero elliptic curves.
+
+\subsection{Elliptic octics}
+
+Let $Y$ normalize the squared plane image of a genus-one octic. The following restrictions apply to all eight masks, with the same nondegeneracy hypotheses.
+
+We recall the parity description of \cite[Section 10]{four}.
+Record at each coordinate the support of the odd orders of its
+divisor on $Y$. The support lies among the branch vertices since
+some coordinate is a unit at every point. If $Y$ has genus zero,
+differences of the supports have binary rank $\log_2 M$ by the
+square criterion on the geometric line. For genus one upstairs,
+Riemann--Hurwitz gives four branch vertices when $Y$ has genus
+zero and an unramified cover otherwise. A base below refers to
+the common divisor of the three roots of a progression.
+\emph{Base divisors.} For $M=4$ no aperture has a base divisor of degree two. For $M=2$ with rational $Y$ such a base must avoid ramification. For an unramified fourfold cover this follows by counting a fibre. For $M=2$ the only nonempty odd support is all four. For $M=4$ the differences of the supports span a binary plane of even vectors with union all four positions. This plane contains the full set, since two independent pairs either are complementary or miss a vertex. Thus the supports lie in a coset of
+\[
+\varnothing,\quad A,\quad B,\quad A\cup B
+\]
+with A,B complementary pairs. The other coset consists of four pairs and would require 14 incidences where at most 12 are possible (no four collinear grid labels). Hence only the displayed coset occurs.
+
+A common root zero off branch costs at least $M$. For $M=4$ a common zero over a branch vertex costs at least four unless the minimum downstairs order is one. In that case the label attaining one vanishes also at the partner vertex, but the other labels need not do so merely by parity. More precisely, if two labels have odd order then they vanish together at the partner, so the progression forces the third there as well. If only one has order one and both others are even, the progression relation is impossible by the unique minimum. This proves the bound. For $M=2$ a branch base likewise needs two odd labels if its cost is below four, forcing the progression to vanish at all four vertices.
+
+\emph{The case $M=4$.} For rational $Y$ write $r,a,b,s$ for multiplicities of empty, A, B and full support, ordering $a\ge b$. Then
+\[
+2\le r\le4,\qquad 1\le a\le2,\qquad s\le1.
+\]
+Indeed full support specifies the divisor. A pair gives its common quadratic factor times squares of linear forms over geometric constants. Three distinct such squares are independent and cannot all vanish in the net at a point. Also $Y$ is split since at least one pair occurs (otherwise the difference rank is too small), and subtracting that invariant pair from the divisor leaves twice a rational point. For empty supports take squares of quadratics. If three roots span a pencil, their squares give the entire net and a conic image. Otherwise choose three independent roots as basis. Multiplication on symmetric squares has kernel a single nonsingular ternary form (the Veronese relation). Any further square must lie in the diagonal span modulo that kernel. Its off-diagonal entries are proportional to those of the kernel, with nonzero multiplier. If one root coefficient is zero the other two give just one off-diagonal position. In this case any further such root is confined to that same pencil, giving three roots in it, impossible. Otherwise the three pairwise products determine the projective root uniquely. This proves $r\le4$ and the remaining bounds follow by addition.
+
+For elliptic $Y$ the fourfold cover is étale. The seven half-divisors on $Y$ of the coordinate sections have degree two, and their line bundles differ by two-torsion. Each class occurs at most twice since three distinct squares from a degree-two pencil would give the conic image. Thus the distribution is exactly $(2,2,2,1)$. In each double class the two half-divisors are disjoint by base freeness of a complete degree-two system on a genus-one curve. Their root ratio descends to $Y$ (the downstairs square root agrees up to sign over geometric constants) and gives a rational degree-two map. These three maps have different involutions since their fibre classes differ.
+
+\emph{Exclusion on BH for rational $Y$ and full support E with $a=b=2$.} The two A labels are necessarily an opposite pair about E since these three vanish together, and likewise for B. Normalize the three offsets by E, orienting them to sum to zero. Each offset is $(z+1/z)/2$ for the quotient of the sum and difference $l\pm i m$ of its endpoint roots (change sign of $z$ to reverse the offset). For the A pair the common factor cancels and $l,m$ may be taken independent linear forms. Their sum of squares is proportional to the B quadratic. Thus $z$ is a coordinate $x$ with zero and pole the B vertices. The second gives a coordinate $y$ with zero and pole the A vertices. The empty pair uses quadratic roots whose sum of squares is proportional to AB, so the third quotient is proportional to xy after possibly inverting $x,y$. All this is over geometric constants.
+
+Rescale $x,y$ so $y=(x-a)/(x-b)$ for distinct finite nonzero $a,b$. The equation now reads
+\[
+Lx+M/x+Ny+P/y+Qxy+R/(xy)=0,\qquad LM=NP=QR\ne0.
+\]
+At infinity $L=-Q$ and at zero $M=-Rb/a$. Hence $LM=QRb/a$, impossible. This argument concerns only that distribution.
+
+\subsection{Exclusion of all fourfold covers of an elliptic normalization}
+
+On every mask the genus-one case with $M=4$ must have rational $Y$. Suppose instead that $Y$ has genus one. We use the net of plane sections inside the complete elliptic quartic embedding. All arithmetic here is over the rationals, even for torsors.
+
+Let $L$ be the degree-four bundle on $Y$ pulled back from the plane. By Riemann--Roch it embeds $Y$ in three-space (subtract any length-two divisor). For each of the four classes above take a half-divisor bundle $D_i$. These are actual rational line bundles as halving an even rational divisor is rational. The three products of a basis of sections of $D_i$ are independent in $H^0(L)$ and exhibit a rational rank-three quadric cone containing the embedding, with equation $Z_0 Z_2=Z_1^2$ in product coordinates. Distinct classes give distinct cones since cutting by their ruling lines recovers the pencil of the class. Any two cones meet precisely in the embedded curve by degree, with no embedded components since the intersection is a complete intersection. Their ideal in degree two therefore gives a pencil containing all four cones.
+
+Here are details justifying the diagonal computations. Write the pencil as $sQ+tR$. A cone vertex cannot be a base point by smoothness of the intersection. Each singular member just exhibited is a simple determinant root since the other form is nonzero at its vertex (expand the determinant in a basis starting with the kernel vector). Choose a rational nonsingular $Q$. The four rational vertex vectors are eigenvectors with distinct eigenvalues for $Q^{-1}R$, hence a basis, mutually orthogonal for $Q$ and R by symmetry. In vertex coordinates the diagonal coefficients of the ith cone are $d_j(\lambda_j-\lambda_i)$ for $j\ne i$, with $d_j\ne0$ the diagonal of $Q$.
+
+A grid label in class $i$ gives a hyperplane through vertex $i$ tangent to that cone, since it is proportional to a square in the product coordinates. Write $X_j$ for the restriction of evaluation at vertex $j$ to the three-dimensional space of plane sections. No $X_j$ vanishes identically since that would put the entire net in one product space and give a conic image. Together these forms have rank three. Work on grid columns $(u,v,1)$ in the coefficient grid. Up to rational factors the first three forms are the lines through the assigned pairs. The fourth runs over the entire pencil through the singleton. Write the true evaluations as $s_j X_j$ in these normalizations.
+
+The dual quadratic form of cone $i$ on hyperplanes through its vertex, up to scale, is
+\[
+\sum_{j\ne i} B_{ij} X_j^2,\qquad
+ B_{ij}=\frac{s_i^2s_j^2}{d_i d_j(\lambda_j-\lambda_i)}.
+\]
+Here the same diagonal expression applies on the full three-dimensional space of hyperplanes through that vertex using individually rescaled vertex evaluations as coordinates, prior to restriction to the net. Thus B is skew with six nonzero upper entries $(a,b,c,d,e,f)$ in lexicographic order. Their entrywise reciprocals satisfy the Plücker relation, giving
+\[
+bcde-acdf+abef=0.
+\]
+The seven tangent conditions are linear in the six entries.
+
+A further necessary condition uses the rational root ratios. For two labels $l,m$ of the same class, let $h$ be their pairing under the dual form (polarization with the factor 1/2), and $\Delta$ its determinant in the chosen three coordinates. Then
+\[
+2h\Delta\text{ is a rational square}.
+\]
+Indeed their null vectors are independent, hence $h\ne0$ by nondegeneracy in dimension three. Complete them by a rational orthogonal vector of value $b$. In this basis the determinant is $-h^2 b$ up to rational squares. The primal cone has equation $2lm/h+w^2/b=0$, so $lm/w^2=-h/(2b)$ on the curve. Since $l/m$ is a rational function square by descent, this constant is a square in the function field and therefore over the rationals by geometric integrality. This proves the test, invariant under an overall scaling of the dual form.
+
+\emph{Exact elimination.} For each mask there are $7\cdot15=105$ choices of singleton and unordered pairing. The fourth line has coefficients $(1,T,-u_0-Tv_0)$ plus the point at infinity. Take the gcd of the six-row minors of the seven by six tangent matrix. If identically zero, the code either proves rank below three for the four lines for every $T$ (three-row minors are linear in the last row, so checking two independent choices suffices), or finds a column whose deletion leaves all order-five minors identically zero. In the latter case a kernel vector with all entries nonzero requires rank below five, since at rank five the unique kernel is supported on the remaining columns. Use the gcd of order-five minors after deleting a different column. The evaluation at 19/31 only selects which identities to prove. All polynomial identities are checked coefficientwise. The rational root theorem, including removal of zero factors and a separate infinity check, is used both here and on the remaining kernel pencil for the Plücker condition. The code aborts on an unhandled dimension or identically zero elimination polynomial.
+
+\begin{center}\small
+\fit{\begin{tabular}{lllll}\toprule
+Holes & Rank exclusions & Order five & Full support & After Plücker\\\midrule
+AB & 0 & 18 & 3 & 0\\
+AC & 1 & 24 & 0 & 0\\
+AE & 0 & 12 & 1 & 1\\
+AF & 0 & 20 & 0 & 0\\
+AJ & 1 & 27 & 0 & 0\\
+BD & 0 & 14 & 0 & 0\\
+BE & 0 & 13 & 4 & 0\\
+BH & 1 & 15 & 0 & 0\\
+\bottomrule\end{tabular}}
+\end{center}
+
+Only AE with BD, CG, FH and singleton J survives, at infinity, with vector proportional to $(-24,3,48,-8,-64,16)$. For B,D the pairing is $-24\cdot4+3\cdot16-48=-96$. Thus $2h\Delta=2\cdot576^2$, violating the rational square test. This finishes the theorem.
+
+\subsection{A uniform obstruction on rank-raising and parallel families}
+
+Take $n>0$ rational and $E_n: y^2=x(x^2-n^2)$. Write $Z(P)=x(2P)$ for a nontorsion rational point. The duplication identity
+\[
+Z=(x^2+n^2)^2/(4y^2),\qquad Z\pm n=(x^2\pm2nx-n^2)^2/(4y^2)
+\]
+gives three squares. Conversely three such squares give a double by the split cubic doubling criterion. For centres $U,V$ of two complete parallel rows with step $n$ the next row has entries $2U-V+jn$ or, if the missing row is between them, $(U+V)/2+jn$, $j=0,\pm1$. For BD take the complete columns HAF and CEG with J retained in DJB. For AE take CDH and BFG with J retained in the intervening row JEA.
+
+\emph{Parallel obstruction.} A seventh square in any of these positions forces $v_2(U)=v_2(V)$. Consequently, for every $n$ and every nontorsion $P$, the centres $Z(iP),Z(jP)$ with nonzero integral indices of different 2-adic valuations never work, even before imposing positivity or distinctness.
+
+Indeed for any three rational squares $Z-n,Z,Z+n$ one has $v_2(n)\ge v_2(Z)+3$. Scale their roots to primitive 2-integral coordinates. The endpoints have the same parity, and if both even the midpoint is even by reduction modulo four. Thus all three roots are odd and their squares are one modulo eight. Undoing the scaling proves the assertion. If $U$ has smaller valuation the far entry has valuation $1+v_2(U)$, odd since square valuations differ by at least two. If $V$ has smaller valuation the far entry divided by $V$ is seven modulo eight. The middle entry for unequal valuations has odd valuation as well.
+
+For the index assertion duplication drops the valuation by two once $v_2(x)\le v_2(n)-3$ by the displayed formula. Odd multiples preserve it. Here are details to handle nonintegral $n$ and bad reduction. Rescale by a rational square so $v_2(n)=0$ or 1. Then $2P$ reduces to infinity on this integral Weierstrass equation, with parameter $-x/y$ of positive valuation $-v_2(x)/2$. The formal group series for multiplication by an odd integer starts with an odd multiple of the parameter and has integral higher coefficients, proving preservation. This proves the quantified obstruction without any finite height restriction.
+
+\emph{Connection with the six-root pencil.} The rank-raising H section $x=2$ on the K3 cubic with roots $0,-4,2+2h$ has ordinate square $-24h$. Its aperture base change is precisely $h=-6s^2$ with $w=12s$. In the chart of \cite{two} $1\pm h$ are squares, so dividing the triple by $s^2$ gives centre $1/s^2$ and step six. Conversely any such centre with step six recovers this cover by taking $s=1/\sqrt Z$ and using the inverse aperture map. Thus the obstruction removes every pair of these apertures related by an even multiplication on the congruent-number curve, including every repeated doubling, for either placement of the missing row. This is a restriction on matching the apertures, independent of which sections of the six-root surface supply additional entries. The family has positive rank since $(12,36)$ lies on $E_6$ and its double has nonintegral $x$-coordinate $25/4$ (also its successive doubles have strictly decreasing valuation by the proof above). The two original H generators have abscissae $4,2h-2$ in the six-root model. The argument leaves arbitrary translates by the new section untreated.
+
+\section{Arithmetic bounds on eight and nine roots}\label{eight}
+\begin{theorem}
+For a nondegenerate arithmetic curve on any of 8a, 8b, 8c and 9,
+one has $N\ge14$ if $g=0$ and $N\ge10$ if $g=2$.
+\end{theorem}
+This argument is independent of Theorem~\ref{carl}. We use
+\cite[Sections 13--16]{four} for the small-degree classification,
+specialization and intersection bounds. We recall the ingredients at
+the points where they enter. The finite enumerations here use the
+programs identified in Section~\ref{audit}.
+Index the coefficient grid by $3i+j$, $0\le i,j\le2$. Write its squares as
+\[
+q_{3i+j}=T+iX+jZ,\quad T=t^2,\quad X=v^2-T,\quad Z=w^2-T.
+\]
+For 8a, 8b and 8c omit index 7, 8 or 4 respectively. We also allow 5 by transposition. The centre is $m=T+X+Z$, and the two steps are $S=X,D=Z$. Both progressions through 0 along the outer edges survive.
+
+At 5 pass after finite extension to a regular semistable source
+resolving the map and push forward the special fibre. Contracted
+components have degree zero. Each other component contributes its
+image degree times its mapping degree. The support is connected.
+The arithmetic genus formula on the source bounds the sum of the
+normalization genera of distinct images by the generic genus.
+Frobenius permutes the images with their multiplicities. In particular
+a genus-two image in genus two is fixed.
+
+Use orthogonal pullback on the simultaneous resolution at the nodes.
+A strict transform meeting an exceptional curve $E'$ with multiplicity
+$b$ acquires the correction $bE'/2$ since $(E')^2=-2$. In particular
+the pairing of the limiting cycle with a component lifting with
+unchanged incidences is nonnegative if the generic curves are distinct.
+For a line image with $r$ distinct groups of proportional nonzero
+restrictions, the geometric cover has degree $2^{r-1}$ with $r$
+branch points of index two. Thus $2g-2=2^{r-2}(r-4)$.
+
+\subsection{Rational degree twelve}
+
+In genus zero every special component is rational. Write $l,e$ for orbit length and component degree. A genus-zero normalization over a finite field is a projective line. For odd $l$, a zero of $t$ requires $\sqrt2$ in its residue field.
+Indeed in an outer progression with nonzero midpoint the ratio of
+the opposite endpoint root to that midpoint root squares to two.
+If the progression vanishes, the remaining rows of the grid have
+values in the ratio $1:2$ and both are represented. Thus no zero
+is defined over an odd extension of $\F_{5^l}$, and the degree
+is even. In particular the monic corner polynomial is a norm from the quadratic extension. The classification in \cite[Sections 14 and 15]{four} settles $le\le10$ and excludes cubic images geometrically in characteristic five. For $le=11$ degree one is impossible. At 12 the only new nonlinear possibilities are
+\[
+(l,e)=(1,12),(2,6),(3,4).
+\]
+Indeed $l=4$ gives a cubic, and degrees one and two are covered by \cite{four}. A rational line-image component is an axis conic by the branch count. The new searches below return no nonlinear possibilities. Thus only conics and possibly the old conjugate quartics remain. One orbit of those quartics costs eight, leaving precisely two conic units. We recall the exclusion of both cycles below. Evenness gives the asserted bound.
+
+\subsection{Exhaustion by divisors of the corner}
+
+For an outer progression with opposite endpoint $r$, put $s^2=2$ and $u=(r+s v)/t$. Then
+\[
+v=t(u+1/u)/(2s),\qquad r=t(u-1/u)/2.
+\]
+A constant parameter forces a line. Move infinity off the zeros of $t$, possible in each search, and scale $t$ to be monic. Both zeros and poles of $u$ are contained with multiplicity in the corner divisor, and are disjoint. Thus $u=c b/h$ with coprime monic polynomials of equal positive degree and $bh\mid t$. In the nonsplit case conjugation sends $u$ to $-1/u$, so $h=\bar b$ and $c\bar c=-1$. Inverting $u$ or negating it does not change $v^2$. The two choices of orientation are independent. If a factor of $t$ divides both $X,Z$ then all roots have a common zero. This justifies the factor-mask rejection.
+
+For $l=1$ write $t=a\bar a$ with $a$ monic of degree six over $\mathbb F_{25}$. For $l=2$ take $a=t$ of degree six over that same field. Use the encoding $x+ys\mapsto x+5y$. Translation kills the real part of coefficient five in the first case and the entire coefficient in the second, since $6=1$ in the field. Scaling in the first case makes the remaining imaginary digit zero or one. To justify further pruning choose the minimum base-25 key of a monic representative in its orbit under fractional linear substitutions over the field of definition, also allowing conjugation in the first case. Compare only representatives with infinity off the zeros. The transformations tested are scalings and translated reversals followed by making monic, centering and scaling. Each comparison is with an equivalent representative, and a minimum has the imposed coefficient five. If the norm input has a rational zero it is discarded. Deduplicating by $t$ is valid because the entire factorization of $t$ is then used. Trial division through degree three splits $a$ completely. In the norm case a divisor of degree greater than six cannot be used and its truncated conjugate in the code fails the equal-degree test.
+
+Each ordered pair is tested first at all 25 field elements, then by exact polynomial squareness for the missing conditions at indices 5,4,7,8. The mask bits 1,2,4 allow respectively omission of 7,8,4. The value test over the extension is only necessary for base-field squares. The final test uses the correct coefficient field. Independent verification uses the derivative and polynomial gcd. For $P'\ne0$, $H=P/\gcd(P,P')$ contains each root of multiplicity prime to five once. A square must be divisible by $H^2$, and the quotient must be square. For zero derivative take a fifth root using inverse Frobenius. The code checks agreement on every final squareness query and checks the opposite endpoint separately.
+
+\begin{center}\small
+\fit{\begin{tabular}{lllll}\toprule
+Field & Corner keys & Filtered pairs & Value passes & Survivors\\\midrule
+5 & 793766 & 1058432355 & 4992190 & 0\\
+25 & 17018 & 26660160 & 3440 & 0\\
+\bottomrule\end{tabular}}
+\end{center}
+
+For $l=3$ use $F=\mathbb F_5[z]/(z^3+z+1)$, irreducible by evaluation at the five residues. The program builds its tables directly and checks inverses. Write $b=u_0+s v_0$. With $h=\bar b$ and $t=b\bar b H$, the midpoint for $c=i+s j$ is
+\[
+H\big(j(u_0^2+2v_0^2)+2i u_0v_0\big).
+\]
+For degree two of $b$, $H=1$ and centering the quartic kills the real linear coefficient of $b$. For degree one, $b=x+a+s b_0$ and $H=(x-a)^2-2c_0^2$ since the remaining monic quadratic has no rational zero. This includes coincident factors. Scale to make the quadratic coefficient of $t$ zero, one or two, since 2 is nonsquare. The inversion test compares only centered eligible monic forms. Group all midpoint squares by this corner. The 5398 keys gave 124560277 ordered pairs (without a common-factor filter), 537 passing the field-value filter (all lying on the single corner $t=x^4+x^2-1$), and zero with all required squares and linearly independent $T,v^2,w^2$. Both programs A and B retain equal midpoint pairs in the initial counts. The last independence test uses all three-row minors. The program also checks the derivative criterion on the final queries for these 537 pairs. Here a nonconstant polynomial with zero derivative has degree five and cannot be square.
+
+\subsection{The six conic units}
+An axis conic has rational self-pairing $-4$, from square $-6$
+on the resolution and four half contributions. Relative signs
+label two triples and a pair. Changing just the pair gives the
+unique partner of weight two. Changing one triple gives weight one.
+Other changes in the same direction give zero. In perpendicular
+directions the weight is at most one, over the all-equal point.
+Two neighbours in the same direction differing in one group have
+no common perpendicular neighbour, since the two unchanged groups
+determine all perpendicular relative signs. Partners have no common
+neighbour at all. These are the incidence rules of \cite[Section 16]{four}.
+
+Even at degree twelve the entire limit cannot consist of axis conics. Here the integrality of exceptional coefficients on the simultaneous resolution matters. A conic with equality in the rational pairing inequality must meet an even total number of branches counted with multiplicity at \emph{each} of its four nodes. Indeed the special strict-transform cycle on the resolution has integral exceptional coefficients, bounded above at each node by half the branch count by nonnegative intersection with that exceptional curve. Pairing with the chosen strict conic is also nonnegative. Equality for the orthogonal pairing forces every one of these upper bounds on its four nodes to be attained.
+
+With six units of budget a partner pair of multiplicities $r,s$ requires $4(r+s)\le2(r+s)+6-r-s$. Thus $r=s=1$ and the remaining four units have to divide into two neighbours per partner, with equality. Without partners no repeated component is possible since $4r\le6-r$. With partners there can be no repetition either by the same reasoning applied to any repeated component. At a partner, parity at the four nodes requires the two other neighbours to be in its own direction, one differing in each triple. Thus the entire configuration uses that direction. Label a sign tuple by its two triple labels and its binary pair label. Starting from $(0,0,0),(0,0,1)$, the remaining tuples must be $(a,0,0),(0,b,0),(c,0,1),(0,d,1)$ with all letters nonzero. The first of these has total incident weight at most three, a contradiction.
+
+Without partners every vertex needs four neighbours. Some two adjacent vertices are in the same direction, since a bipartite graph on six vertices cannot have minimum degree four. They have at least two common neighbours. All four must be in the same direction varying the same triple, by the sign compatibility argument above. Each outside vertex can meet at most one member of this four-clique. Two outside vertices cannot supply all four missing incidences.
+
+Likewise neither the two conjugate quartics of \cite[Section 15]{four} nor any listed elliptic octic (including I--IV) can combine with two conic units to account for degree twelve. Each conic receives at most two from the nonlinear part, so the two conics must be partners, with equality. They share no nodes. At any one conic at most two of its four nodes can lie on the nonlinear part by the signed-difference divisor bounds. This contradicts the same parity requirement. Together with the exhaustion above this excludes degree twelve in genus zero.
+
+\subsection{A genus-two search without a choice of origin}
+
+\emph{Claim.} Over $\mathbb F_5$ no component of normalization genus two and degree at most eight occurs on any mask.
+
+Let $C$ be the normalization and $K$ its canonical pencil. The canonical double cover is defined over the ground field. Write $y^2=f(x)$ for a squarefree binary sextic in affine coordinates, with the factor of weight three understood at infinity. Enumerate sextics with leading coefficient nonzero, keeping a minimum among such representatives under $\mathrm{GL}_2(5)$ and square scaling. The only omitted branch configuration has all six rational points branched. Add $x^5-x$ and $2(x^5-x)$ explicitly (these two forms are $\mathrm{GL}_2(\mathbb F_5)$-equivalent, so the 286 listed models comprise all 285 $\mathbb F_5$-isomorphism classes of genus-two curves plus one harmless duplicate). No rational point on $C$ is required.
+
+For $d\ge3$ use the basis
+\[
+1,x,\ldots,x^d,\quad y,xy,\ldots,x^{d-3}y
+\]
+of $H^0(dK)$ from the double cover. Multiplication reduces $y^2$ to $f$, also when infinity is branched. Riemann--Roch gives an injection $L\hookrightarrow5K$ since $\deg(5K-L)\ge2$. All roots are multiplied by the same section. For a nonconstant outer progression its parameter pencil $M$ has degree at most four, since the conic embedding has degree two. Again $3K-M$ is effective over the base field. Represent the parameter by two independent sections $a,b$ of $3K$.
+
+Enumerate every two-plane of the five-dimensional space in reduced row echelon form. Solve in $H^0(5K)^3$
+\[
+bU=aV,\qquad bV=aW
+\]
+using the fifteen coordinates of $8K$ for each equation. This includes every required triple since over the function field the solution has the form $h(a^2,ab,b^2)$. Enumerate the kernel projectively. The three entries are independent since $b/a$ is nonconstant. Deduplication by their row space loses nothing. In that plane the image lies on a unique smooth conic, and any two Veronese parametrizations differ by a projective automorphism of the parameter line over the ground field and a common scalar. The 30 normalized corner and midpoint pairs come from all invertible changes applied to $(a^2-2ab-b^2,a^2+b^2)$. Normalize the actual corner and remove midpoint sign. Pair distinct midpoint choices with the same corner. Reversing the order transposes the grid, so include both 5 and 7 as possible holes.
+
+Make a separate dictionary of all squares in $H^0(10K)$ from the $5^9$ coefficient vectors in $H^0(5K)$ up to sign, including zero. Its size must be 976563 by integrality. Check the opposite endpoint of each generated progression against this dictionary independently of the pencil equations. The remaining masks are checked by direct lookup. This is a coordinate-ring calculation without jets. The optional final product rank in the program is immaterial, since counts are recorded before it and no tuple was removed.
+
+\begin{center}\small
+\fit{\begin{tabular}{lllll}\toprule
+Models & Progression pairs & Unordered joins & Surviving joins & Full grid\\\midrule
+286 & 27553920 & 38867145 & 48 & 36\\
+\bottomrule\end{tabular}}
+\end{center}
+
+Only sextic keys 16276 and 16978 occur, with 32 and 16 joins. The 36 full-grid rows have $m=0$. Each remaining row has $X+2Z=0$ or $2X+Z=0$. Lean theorem \texttt{hyperellipticOutputs} checks all 48 line identities independently by integer multiplication. Input digits are little-endian base five in the basis above. In the packed product the $y$ part starts in slot 11. Even before reduction each ordinary coefficient is at most $6\cdot16+9\cdot64$ and each mixed coefficient at most $6\cdot16$, so the weighted sums fit well within a slot. The output rows use $t,v,w$ in that order. This certificate checks the rows, while completeness relies on the C++ enumeration. A line image cannot have genus two by the tame branch formula above. The 48 joins are non-birational maps from the two genus-two curves 16276 and 16978 (both of the form $y^2=g(x^2)$) onto 4-group line-image elliptic components ($m=0$, $S\mp 2D$), yielding no genus-two component. This proves the claim without any smooth lifting assumption.
+
+\subsection{Excluding the other special cycles in genus two}
+
+The preceding calculation eliminates all genus-two components. The remaining support can involve two distinct elliptic components, unlike the genus-one case of \cite{four}. There is also a new issue for a sole elliptic octic, since the special normalization genus need not equal the generic genus.
+
+\subsection{Elliptic octics}
+
+If the special cycle is a single smooth elliptic image with multiplicity one, the special fibre of the flat closure has arithmetic genus at most one. Indeed its structure sheaf surjects onto that of the reduced image with kernel of finite length. This contradicts constancy of arithmetic genus since the generic arithmetic genus is at least two. To apply this to the eight common octics of \cite{four}, the products of the retained roots span all of $H^0(16O)$, of dimension 16. Thus composing the map with the quadratic Veronese gives a closed immersion by very ampleness. This proves smoothness of the image. Program D checks the product ranks in the affine coordinate ring for every omission and transposition. It uses the corrected parameter of \cite{four} solely to decode the keys. A basis element of pole order $j$ has normalized expansion $z^{8-j}$ for even $j$ and $z^{8-j}Y$ for odd $j$, with $Y^2=1-z^4$. For two odd orders the product of their basis elements is the even element of the summed order minus the one four orders below, by $y^2=x^3-x$. This verifies the actual ring relations independently of truncated multiplication.
+
+The four extra octics I--IV on 255 require a different argument. In the coordinate-ring representatives of \cite[Appendix B, block 3]{four} the roots in cells $0,2,5,6,7$ are exactly $t+kz$ for the five different residues $k$, up to order and signs, where here $t=1+4x^2+x^4$ and $z=y(1+x^2)$ are functions on the elliptic curve. Transposition preserves that set. Thus the plane image is a smooth conic, since three distinct such squares give a basis of the binary quadratics and $z/t$ is nonconstant.
+
+For a four-set $R=\{a,b,c,d\}$ in general position write
+$[abc]$ for the determinant of the three grid vectors. The
+character is the product of the four signs. Its direction on the
+double plane, orthogonal to the exceptional curves, has Galois
+square class
+\[
+             [abc][abd][cda][cdb].
+\]
+Indeed the branch product on the line joining the two pair
+intersections is this constant times a square. The difference of
+the lifts spans the anti-invariant direction, since the resolved
+double plane has rank eight with six exceptional curves and the
+plane class invariant \cite[Section 13]{four}. Vanishing for a
+rational generic class when this product is nonsquare is imposed
+in characteristic zero, even when it becomes square modulo five.
+
+For $R=\{0,5,6,7\}$ the product equals 24 by \texttt{nonsquareTests}. Thus the rational generic class has zero projection to this character off the exceptional part. This property specializes at 5. Yet the special curve has nonzero component. Indeed, project to the double plane branched over these four lines by taking the product of the four roots. The conic is tangent at four distinct points and misses all pairwise intersections of these four lines. It splits into two smooth curves $B_+,B_-$ each mapping isomorphically to the conic. Each is Cartier, avoids the nodes and has square zero by adjunction since the canonical divisor is minus the pullback of a line. They intersect with number four since their sum is the pullback of a conic. Their difference is anti-invariant and its pullback to the root surface has character $R$. By the projection formula it pairs with the octic by $\pm4$ times its positive degree over the conic. This contradicts specialization. This step avoids inferring smoothness from a product rank on the full section space.
+
+\subsection{Which quartics can occur?}
+
+For rational components \cite{four} applies unchanged at total degree eight, including the disconnected conjugate rational quartics. A fixed elliptic component has degree four or eight by the list in \cite[Section 15]{four}. A conjugate pair of elliptic components must have individual degree at most four. The small-degree tensor argument of \cite{four} works over the algebraic closure in characteristic five for elliptic curves. For clarity, at degree four and span dimension four the quadratic kernel has dimension two by normal generation, so the pure tensors span at most five, impossible for eight roots with any three independent (two proportional roots force a line image, and three dependent roots are already excluded by the plane and parity argument of \cite[Section 14]{four}). Smaller span works by the plane argument. Thus besides lines only conics need attention. Degree four over a conic gives parity rank two and four branch points. The graph argument of \cite[Section 14]{four} forces exactly six tangents and two disjoint secant edges.
+
+All relevant lines are defined over the prime field. Four nonempty groups of proportional forms with at least seven entries and group sizes at most three force at least two nonsingletons. Their two different zero points are grid-line intersections. Likewise five of the six tangent points determine the dual conic over the prime field. Program E enumerates the 31 projective line equations and all projective ternary quadratic forms over that field. In the dual coordinates $(a,b,c)$ of a grid vector $(1,i-1,j-1)$ the six-tangent forms are
+\[
+a^2-b^2-c^2+\epsilon bc
+\]
+with no choices for 383, $\epsilon=-1$ for 255, and $\epsilon=\pm1$ for 495. Six is maximal since each of the three rows has at most two points on a smooth conic.
+
+When $\epsilon=-1$, use the primal point $(1,1,3)$. Its tangent evaluations are $(0,3,3,4,4,2)$ in increasing cell order. For $+1$ use $(1,1,2)$ giving $(3,0,4,3,2,4)$. These points are the corresponding polar images, or equivalently their dual lines meet the dual conic in a single rational point. On a rational parametrization each tangent restricts to a constant times a square of a linear form. Among the five nonzero evaluations at least two are squares and at least two nonsquares. Thus Frobenius changes relative signs in a way that cannot be removed by deleting any one tangent. Since at most one tangent vanishes at any point, conjugate components are disjoint, contrary to connectedness.
+
+For a line call a group mixed if ratios within the group include a nonsquare. Program E computes these counts by evaluating away from the zero of each group. Two or more mixed groups again imply disjoint Frobenius conjugates. The complete exceptions are as follows.
+
+\begin{center}\small
+\fit{\begin{tabular}{lll}\toprule
+Hole & No mixed group & One mixed group\\\midrule
+7 & $m=0$ & none\\
+8 & $m=0,S-D=0$ & $m+2S=0,m+2D=0$\\
+4 & $m=0,S\pm2D=0$ & none\\
+\bottomrule\end{tabular}}
+\end{center}
+
+The two one-mixed lines lift as $S=2m,D=2m$ respectively. Each has one triple, two pairs and one singleton both generically and specially, by restricting the eight forms. Its components extend with the same signs over an unramified extension, by the local cone calculation of \cite[Section 16]{four}. Their rational square is $-8+4/2=-6$. Conjugate components meet with weight at most four. Indeed changing a pair gives four transverse points, changing a triple gives four half contributions with distinct directions, and changing more gives none. Pairing with either lift is negative, impossible.
+
+\subsection{Finishing the cycle argument}
+
+The all-rational case is covered by \cite[Section 16]{four}. With a fixed elliptic quartic and conics, at most two conic units remain. The intersection bounds give each distinct conic at most two from the other conic and one from the elliptic, insufficient against self-pairing $-4$. Repetition only worsens the inequality.
+
+For two quartic units, including possible repetition, first consider hole 8 with a component on $S-D=0$. Its self-pairing is $-6$. Another on the same line contributes at most four as above. One on $m=0$ contributes at most four by cutting the diagonal component by the centre root hyperplane, whose effective divisor contains the other curve. Orthogonal pairing of distinct curves is nonnegative, so this hyperplane bound holds also at nodes. For hole 4 a component on $m=0$ has square $-8$. A different component there contributes at most four. A slope component contributes at most four as well. The lines meet at a point with all roots nonzero, hence transversely on every sheet. On the centre component the four opposite groups give eight sign choices modulo overall sign. A slope pair joining different groups imposes at least one independent sign condition.
+
+For holes 7 and 8 the centre components have square $-2$ in the rational pairing. Two distinct ones can offset this only by differing in a single opposite pair, with weight two from four shared nodes. There are twelve nodes on each, so some nodes belong only to one component. Equality is impossible there. More explicitly, on the simultaneous resolution let $a_P$ be the integral coefficient of the exceptional curve in the special limit of the generic strict transform. Nonnegative intersection with that exceptional curve gives $2a_P\le b_P$ with $b_P$ the branch count. Pairing with a lifted centre component is nonnegative. Replacing $a_P$ by $b_P/2$ only increases it and gives zero in the equality case. At a node on just one member this would require $a_P=1/2$. Repeated centre components have negative pairing directly.
+
+Finally on hole 4 consider the two slopes. For $S+2D=0$ order the pairs as $(2,7),(0,5),(3,8),(1,6)$. The other slope is obtained by reflection. For any two of these pairs with determinant product 24 the associated character must vanish on the limiting cycle as in the octic argument. On the chosen slope its signed sum pairs nontrivially with a component, with sign given by the product of its two relative signs. This follows from the $-8$ diagonal and four neighbours of weight four exactly as in \cite[Section 16]{four}. With one component on each slope use the first two pairs. Their union is not a union of reflected pairs, so a simultaneous sign flip in a reflected pair stabilizes the other component and negates this character. Thus the other component cannot cancel the first.
+
+On the same slope let $a,b,c,d$ be the changes of relative signs between the two components. In the given pair order \texttt{nonsquareTests} gives the matrix of determinant products
+\[
+ \begin{pmatrix}
+ 0&24&24&16\\24&0&16&24\\24&16&0&24\\16&24&24&0
+ \end{pmatrix}.
+\]
+Thus the four nonsquare positions above the diagonal force $ab=ac=bd=cd=-1$ for cancellation. Therefore exactly two signs change (Lean \texttt{slopeAlternatives}), and the components are disjoint. This includes the obstruction to repetition. Combined with evenness of $N$ in every genus (by \cite[Section 13]{four}, $N=m_T+2d_T$ with $\sqrt2$ in the residue field of each corner base point) and the degree $\le 6$ cycle exclusions of \cite[Section 16]{four} (which do not depend on the generic genus), this establishes $N\ge 10$ for genus two over $\mathbb Q$.
+
+On nine roots the projection forgetting one root has degree one or two on a curve and preserves the hyperplane bundle under pullback. In genus two a double projection at degree eight would give a degree-four image of genus at most one by Riemann--Hurwitz, excluded by \cite{four}. In genus zero a double projection at degree twelve gives a rational sextic, likewise excluded. The birational alternatives contradict the new results. Lower degrees use \cite{four} and the same projection. These are arithmetic deductions only.
+
+\section{Pure Lean certificates for the earlier computations}\label{deep}
+The package \texttt{deep-kernel-cert} has an empty dependency list.
+Its 122 public theorems check finite data used in \cite{three,four}.
+We explain how the outputs imply the required arithmetic statements.
+In particular, distinguishing the rank of the posted classes from
+the Picard number requires both a minor and an annihilator.
+
+\subsection{The missing two directions}
+Use the character coordinates of \cite{three} in the order
+\[
+ 256+1+78+86+2+1+2=426.
+\]
+These are exceptional curves, the plane, four-line directions,
+sextic lines, sextic conics, the octic line and two octic conics.
+The input to \texttt{EquationData} consists of 948 normalized records
+from the collection studied there. Clearing denominators and fixing
+the first sign leaves 132 absolute templates. Each monomial retains
+its radical, coefficient magnitude and repeated root indices. The
+parser is outside the kernel. From this point the checks recover
+the sign changes from the parities of the monomials.
+
+In each of 43 blocks divide the sign columns by their values on
+the representative. They close under pointwise multiplication and
+each nonidentity column is balanced. Thus distinct character columns
+are orthogonal. The first 416 records form 33 line orbits. The checks
+restrict the equations to the lines, verify the square ratios and
+recover the proportionality classes by a forest of sign relations.
+For the remaining ten orbits the checks substitute the conic maps,
+test rank three of the active plane forms and verify the tangencies
+and all signed equations. Every template in positions 417 through
+948 misses at least one bit of mask 495 in its parity union.
+
+Defer the six line blocks starting at 145, 161, 273, 289, 369 and 385.
+Take all other line blocks first, followed by the ten conic blocks
+and finally the deferred lines. In each block retain previously unseen directions.
+The support checks put every other possible contribution in an
+already treated direction, giving a block triangular minor. Factor
+the nonzero rational projection scalar out of each new column
+\emph{before} reducing its sign vector modulo three. Binary sets for
+the positive and negative positions permit elimination over $\F_3$.
+A nonzero minor there gives a nonzero integer determinant and hence
+a rational minor regardless of the removed scalars. The cumulative
+pivot counts at the three stages are 146, 156 and 168.
+The term \texttt{DeepKernelCert.Posted.selected} specifies the
+168 different record indices. Adjoining the exceptional identity
+block gives rank at least $256+168=424$.
+
+Conversely, the support conditions force the last two coordinates
+of every one of the $256+948$ rows to vanish. The theorem
+\texttt{upper424} carries this property through arbitrary finite
+rational combinations. The two coordinate functionals are
+independent by evaluation on the added classes $Q_1,Q_2$.
+Thus the posted span has rank 424 and adjoining those classes
+gives 426. Identifying the directions with divisor classes, proving
+the projection scalars nonzero and bounding the ambient Picard
+number are geometric steps of \cite{three}.
+
+\subsection{Integral saturation for twelve masks}
+Let $\Lambda$ denote the initial lattice of \cite{three}, $n$ its
+rank and $N$ its integral saturation. Write $H$ for the centred
+triangular row basis of the relation lattice and $R$ for the raw
+basis. The certificate checks, with integral $X$,
+\[
+ HX=aI,\qquad RX\equiv0\pmod a,\qquad
+ \det H=\det R=2^b .
+\]
+Thus $RH^{-1}$ is integral and unimodular. The columns of $X/a$
+give the full dual basis. For the exact first identity the biased
+entries of $X$ are bounded by 16383 and the multipliers by 64.
+Even $512\cdot64\cdot16383<2^{32}$, so the two sides can be
+accumulated separately in 32-bit slots. For the second identity
+the blocks of sixteen terms have bound $16\cdot63^2<2^{16}$.
+
+Here $b=\log_2[N:\Lambda]$, $t$ counts translated relations, $f$
+is the free graph rank, $\rho$ the fixed rank and $p$ the binary
+rank of the differences below. The last column is the dimension
+of the resulting elementary $2$-group $H^1$.
+\begin{center}\small
+\begin{tabular}{rrrrrrrrr}\toprule
+Mask&$n$&$a$&$b$&$t$&$f$&$\rho$&$p$&$n-\rho-p$\\\midrule
+511&426&64&596&14592&897&222&201&3\\
+495&150&32&267&6272&385&82&65&3\\
+383&164&32&222&5760&385&86&77&1\\
+510&157&32&244&6016&385&86&69&2\\
+382&56&16&91&2368&161&30&25&1\\
+351&61&16&89&2240&161&32&29&0\\
+367&54&16&85&2368&161&31&22&1\\
+319&57&16&75&2240&161&32&25&0\\
+381&60&16&66&2112&161&33&27&0\\
+506&56&16&92&2368&161&32&23&1\\
+494&54&32&106&2496&161&30&22&2\\
+254&58&32&101&2368&161&36&21&1\\\bottomrule
+\end{tabular}
+\end{center}
+
+To see why the basis accounts for \emph{all} meridians, take
+$d$ retained branches and $M=2^{d-1}$ sheets. The first $d-1$
+edge flips change individual bits and the last changes all bits.
+This connected graph has cycle lattice $F$ of rank $f=dM/2-M+1$.
+The braid checks reconstruct the free edge and signed responses.
+For example a signed strand acts by $x\mapsto sx+v$, so conjugating
+$(t,w)$ by $(s,v)$ gives $(t,sw+(1-t)v)$. A full twist uses two
+half twists. Sheet translation changes the starting sheet by binary
+addition and multiplies each signed coefficient by its character.
+
+For every translated relation $(u,c)$ the free part has zero
+boundary. An antisymmetric edge potential $Y$ satisfies
+$uY+cX\equiv0\bmod a$ on all 51,200 rows. The map
+\[
+ (u,c)\longmapsto (u,(uY+cX)/a)
+\]
+therefore takes their $\Z_2$-span into
+$(F\otimes\Z_2)\oplus\Z_2^n$. Computing modulo $2a$ before division
+gives its reduction modulo two. The checked image rank is $f+n$
+in every row of the table, so an odd minor makes the map onto.
+Taking first coordinate zero gives precisely those $c$ with
+$cH^{-1}$ integral at two. This proves equality with the row
+lattice of $H$ at two. The topology of the presentation, its
+comparison with the Néron--Severi group and saturation at odd
+primes are inputs from \cite{three}.
+
+\subsection{Gram form and cohomology}
+For ambient Gram matrix $G$ the congruence
+$X^{\mathsf T}(G/2)X\equiv0\bmod(a^2/2)$ proves integrality.
+The three Galois generators act by signs on the splitting classes
+and by translations on node blocks. For each generator $g$,
+divisibility of $H(g-I)X$ by $a$ proves stability. Stack the
+quotients to obtain generators of the difference lattice $J$
+in the row basis of $L=\operatorname{row}(H)$.
+Counting trivial characters, including the trivial subset products
+in each node block, gives $\rho$. Averaging gives rational rank
+$r=n-\rho$ for $J$.
+
+Elimination modulo four first removes unit pivots. There are $p$
+of them. Divide the even remainders by two and adjoin the binary
+reductions of those pivots. This spans the halved even part because
+any combination of the pivots giving an even vector has even
+coefficients. The second rank reaches $r$ in each case.
+In Smith coordinates the first rank counts unit factors and the
+second counts all factors of valuation at most one. Hence the
+$2$-primary torsion of $L/J$ is elementary of dimension $r-p$.
+The identification of its character dual with $H^1(G_{\rm Gal},L^\vee)$
+uses the cohomology argument of \cite{three}. The kernel checks the
+matrix tests and ranks used here, with $\rho$ supplied by the averaging
+argument.
+
+\subsection{The four lifting obstructions}
+For the additional octics I--IV of 8b write each of the eight
+sections as $U+Vy$ on $y^2=x^3+Ax+B$. Its square has coordinates
+$U^2+V^2(x^3+Ax+B)$ and $2UV$. The five grid relations at indices
+$2,4,5,6,7$ give sixteen coefficients each. Allow the 64 section
+coefficients and both Weierstrass parameters to move.
+For this system $F$ of 80 equations the four Jacobians have rank
+64 over $\F_5$. Columns can be read from differences at step 25
+modulo 125 followed by division by 25, by polynomial expansion.
+In particular the derivatives in $A,B$ are included.
+
+Root scaling and weighted coordinate scaling supply 25 distinct
+lifts modulo 25 in each case. Distinctness is tested on $A$ and
+the leading coefficient of section zero. Direct substitution and
+nullity two give completeness. For each such lift $q$ the equation
+for a correction $q+25v$ is
+\[
+             F'(q)v=-F(q)/25\pmod5.
+\]
+All 100 right sides have nonzero remainder modulo the full column
+space. Thus none lifts modulo 125. This is the unrestricted
+calculation for those four systems. The choice of reduction models
+and the passage from a curve to such a system remain in \cite{four}.
+
+\subsection{The first two even degrees over the prime field}
+For degree $D=2,4$ the normalized progression polynomials have
+parameters $a,b$ of degree at most $d$ and common factor $h$ of
+degree at most $D-2d$. Enumerate the tails with constant terms
+$(1,j,1)$ for $j=0,2$. With $u=(1-2j-j^2)^{-1}$ form
+\[
+  T=uh(a^2-2ab-b^2),\qquad W=uh(a^2+b^2).
+\]
+Require $T$ to have full degree, zero next coefficient and
+nonvanishing at the four nonzero residues. Group midpoint squares
+by $T$ and remove $T^2$. For ordered squares $v,w$ set
+$x=v-T^2$, $z=w-T^2$. Test $T^2+x+2z$ and at least two of
+indices $4,7,8$ for squareness, excluding proportional offsets
+and $T^2=v+w$. After extracting the valuation and leading square
+root, division by twice that root recovers successive coefficients.
+Full multiplication checks the answer. The two searches give
+respectively 8 and 282 entries, 18 and 1664 ordered pairs and
+zero survivors on each mask. The larger degrees and extension
+fields in the earlier search remain external.
+
+\section{Rational statements in Mathlib}\label{mathlib}
+In \texttt{magic-squares-mathlib} the coordinates of an array are
+indexed in physical order from zero. The predicate \texttt{Point}
+requires the eight magic sums, a nonzero tuple and squares at the
+marked cells. We distinguish ordinary projective equivalence from
+equivalence under $(\Q^\times)^2$.
+
+\subsection{Which primitive representative?}
+Consider twice the Lo Shu array
+\[
+  2\begin{pmatrix}8&1&6\\3&5&7\\4&9&2\end{pmatrix}.
+\]
+It marks $A=16$ and $J=4$. An integral tuple proportional to this
+one is its own $B$ entry times the undoubled tuple. Primitivity
+would force $B=\pm1$ and $A=\pm8$, losing the square. Dividing by
+the square of the gcd of the two marked roots instead leaves
+$B=1/2$. This is the counterexample certified by
+\texttt{primitive\_scaling\_counterexample}.
+
+\begin{theorem}
+Every rational point on a marked array admits an integral
+representative under square scaling with square-free entry gcd.
+All cell square classes are preserved. Separately, a nonzero tuple
+of marked roots admits primitive integral root coordinates.
+\end{theorem}
+\begin{proof}
+Multiply entries by $d^2$ for a common positive denominator $d$.
+Write the positive gcd as $b^2t$ with $t$ square-free. Divide the
+entries by $b^2$. The new gcd divides $t$ by cancellation, and the
+net multiplier is $(d/b)^2$. Rational squareness of an integer
+is equivalent to integral squareness, giving the marked roots with
+their chosen signs. For roots alone, clear denominators and divide
+by their own gcd, padding the unmarked coordinates by zero.
+\end{proof}
+Primitive integral arrays remain nonzero on reduction modulo every
+$m>1$. In the square-free normalization, a prime dividing every
+entry occurs exactly once in the gcd, while each marked entry is
+then divisible by its square. Neither procedure guarantees
+distinctness after reduction.
+
+\subsection{The exceptional five-cell orbit}
+For ABCDG the two equations in the roots are
+\[
+ b^2+c^2=d^2+g^2,\qquad 2a^2+2b^2=c^2+3g^2.
+\]
+Substitute $(b,c,d,g)=(rP-sQ,sP+rQ,rP+sQ,rQ-sP)$.
+The first identity is automatic and the second becomes
+\[
+ a^2=\alpha P^2+\beta Q^2,\qquad
+ \alpha=2s^2-r^2,\quad \beta=2r^2-s^2.
+\]
+The library proves this equivalence and reconstructs the grid.
+For integral bases, inert-prime divisibility applied successively
+to the norm $r^2-2s^2$ gives even valuation of nonzero $\alpha$
+at primes $3,5\bmod8$, and likewise for $\beta$. At an odd prime
+other than three with $\alpha=0$ in the residue field and $sQ\ne0$,
+one has $a^2=3s^2Q^2$, forcing $(3/p)=1$. At three a primitive
+base gives two units. Modulo eight, $r^2=4$, $s^2=1$ force all
+three fibre coordinates even. This excludes a primitive integral
+lift in that case.
+
+\emph{Reciprocity.} For nonzero $\alpha,\beta$ clear denominators
+by separate squares and represent each integer by a list of
+generators $-1,2$ and odd primes with repetition. The local sign is
+the product over all pairs of list entries. The table below lists
+the only possibly nontrivial contributions for unordered pairs.
+Write $\chi_4(p)=(-1)^{(p-1)/2}$ and $\chi_8(p)=(-1)^{(p^2-1)/8}$.
+\begin{center}\small
+\begin{tabular}{llll}\toprule
+Pair & Real & At two & Odd places\\\midrule
+$-1,-1$ & $-1$ & $-1$ & 1\\
+$-1,p$ & 1 & $\chi_4(p)$ & $(-1/p)$ at $p$\\
+$2,p$ & 1 & $\chi_8(p)$ & $(2/p)$ at $p$\\
+$p,p$ & 1 & $\chi_4(p)$ & $(-1/p)$ at $p$\\
+$p,q$, $p\ne q$ & 1 & $(-1)^{(p-1)(q-1)/4}$ &
+$(q/p)$ at $p$, $(p/q)$ at $q$\\\bottomrule
+\end{tabular}
+\end{center}
+For every pair the product is one by quadratic reciprocity and
+its supplementary laws. Multiplying over the lists proves the
+formula on any finite set of places containing infinity, two
+and the support. The ABCDG statement also includes the prime $3$ in its finite set
+hypothesis (unused in the proof).
+The theorem \texttt{Abcdg.reciprocity} applies this general result
+to the fibre. The arithmetic table is the definition used in Lean.
+Interpreting it through local norm groups, proving a local-to-global
+principle and determining a Brauer--Manin set are separate questions.
+
+\subsection{The other twenty-two orbits}
+For each figure of \cite{one} except figure 3 the library verifies
+five polynomial square identities and the magic sums for rational
+parameters $(t,h)$. The signed roots $r_i$ admit linear forms
+$H_1,L_1,H_2,L_2$ with
+\[
+          H_1/L_1=t,\qquad H_2/L_2=h
+              \quad\text{where } L_1L_2\ne0.
+\]
+The theorem \texttt{chart} witnesses nonemptiness and
+\texttt{chart\_point} proves nontriviality. Since the identities are
+polynomial after clearing denominators, they recover the two
+independent parameters in the function field. The image closure
+has dimension two and hence fills the integral signed-root surface
+of \cite{one}. This proves $\Q$-rationality. The function field
+argument uses integrality of the surface and retains the signs.
+
+Here are the parameters for the positive distinct witnesses and
+the rays for projective infinitude. The last column names the
+two cells whose ratio separates the members.
+\begin{center}\small
+\begin{tabular}{rllll}\toprule
+Figure & Mask & Witness & Ray, $n\ge0$ & Cells\\\midrule
+ 1 & ABCDE & $ (1,1) $ & $ (n+1,1) $ & A/C \\
+ 2 & ABCDF & $ (1,1) $ & $ (n+1,1) $ & A/B \\
+ 4 & ABCDH & $ (1,1) $ & $ (n+1,1) $ & A/B \\
+ 5 & ABCDJ & $ (2,1) $ & $ (n+1,1) $ & C/A \\
+ 6 & ABCEG & $ (2,1) $ & $ (n+1,1) $ & B/A \\
+ 7 & ABCEH & $ (1,1) $ & $ (n+1,1) $ & C/A \\
+ 8 & ABCGH & $ (2,1) $ & $ (n+1,1) $ & A/C \\
+ 9 & ABCGJ & $ (1,1) $ & $ (n+1,1) $ & A/G \\
+ 10 & ABDEF & $ (1,2) $ & $ (n+1,1) $ & A/B \\
+ 11 & ABDEJ & $ (1,1) $ & $ (n+1,1) $ & A/D \\
+ 12 & ABDFH & $ (1,1) $ & $ (n+5,1) $ & B/A \\
+ 13 & ABDFJ & $ (2,1) $ & $ (n+1,1) $ & B/A \\
+ 14 & ABEFG & $ (3,2) $ & $ (n+1,2) $ & E/B \\
+ 15 & ABEFH & $ (2,2) $ & $ (n+1,1) $ & B/A \\
+ 16 & ABEFJ & $ (1,2) $ & $ (n+1,1) $ & B/A \\
+ 17 & ABEGH & $ (1,2) $ & $ (n+1,1) $ & B/A \\
+ 18 & ABEGJ & $ (3,2) $ & $ (n+1,1) $ & B/A \\
+ 19 & ABEHJ & $ (14,4) $ & $ (n+1,1) $ & A/H \\
+ 20 & ABFGH & $ (1,2) $ & $ (n+1,1) $ & B/A \\
+ 21 & ABFGJ & $ (1,2) $ & $ (n+1,1) $ & B/A \\
+ 22 & ACEGJ & $ (50,1) $ & $ (n+1,1) $ & A/G \\
+ 23 & BDEFH & $ (2,1) $ & $ (n+1,1) $ & B/F \\
+\bottomrule\end{tabular}
+\end{center}
+On each ray the chosen two root polynomials are positive
+quadratics. Ordinary projective equality implies equality of their
+squared ratios, hence also of the ratios. Cross multiplication for
+indices $n,m$ factors as $n-m$ times a strictly positive expression
+by the three coefficient minors, with the order of subtraction
+chosen accordingly. Thus $n=m$. This gives projective infinitude
+even allowing nonsquare scaling. The theorem \texttt{positive}
+gives one positive distinct point per orbit. The theorem
+\texttt{infinite} imposes no such condition along the entire ray.
+
+\subsection{A rational descent on the bridge to J}
+For the indicated section of ABDEFH in \cite{two} put
+$R=u^2+2uv-v^2$, $C=u^2+v^2$ and
+\[
+ H(u,v)=25R^8-168R^6C^2+568R^4C^4-32R^2C^6+16C^8.
+\]
+\begin{theorem}
+There is no $(u,v,w)\in\Q^3$ with $(u,v)\ne(0,0)$ and
+$w^2=H(u,v)$.
+\end{theorem}
+\begin{proof}
+Choose $c\in\Q^\times$ making $(cu,cv)$ primitive integral.
+Degree sixteen gives $H(cu,cv)=(c^8w)^2$, so $c^8w$ is integral.
+Apply the integer descent of \cite{two}, rechecked in
+\texttt{IntegerDescent.lean}. Its conic identity is
+$R^2+(u^2-2uv-v^2)^2=2C^2$. After gcd cancellation the norm
+splitting and reduction modulo eight leave twist five, which
+fails modulo seven. The theorem \texttt{genus7\_empty} includes
+the clearing step and the case $v=0$.
+\end{proof}
+The conclusion concerns this section. It does not exclude arbitrary
+ABDEFHJ arrays.
+
+\subsection{Cost of verification}
+The recorded measurements for Mathlib v4.36.0 on x86-64 Linux
+with Lean 4.36.0 and Lake 5.0.0 are single wall-clock runs.
+The initial cache operation took 109.629 seconds including setup,
+download and extraction. With dependencies already compiled,
+a cold build of the project took 52.825 seconds, the immediate
+warm build 5.442 seconds and the axiom audit 4.415 seconds.
+The original benchmark used four Lean workers. These are historical
+measurements from the companion report, excluding any compilation
+of Mathlib from source.
+
+\section{Exact verification boundary and embedded certificates}\label{audit}
+\subsection{The three packages}
+The six attachments constitute the complete source package
+\texttt{carlson-wave3-cert}. Extract them into an empty directory
+and run the following there with Lean 4.36.0 available.
+\begin{verbatim}
+pdfdetach -saveall /path/to/main.pdf
+export LEAN_NUM_THREADS=1
+lake build
+lake env lean AxiomCheck.lean
+\end{verbatim}
+The two proof modules import only \texttt{Std}.
+The independent audit file requests the axioms of every named
+theorem. The table gives the counts by exact dependency set, with
+$P$ denoting \texttt{propext}, $C$ denoting \texttt{Classical.choice}
+and $Q$ denoting \texttt{Quot.sound}.
+\begin{center}\small
+\begin{tabular}{lrrrrr}\toprule
+Source & None & $P$ & $P,Q$ & $P,C,Q$ & Total\\\midrule
+\texttt{Wave3G} &6&0&5&20&31\\
+\texttt{Wave3H} &8&74&5&27&114\\
+\texttt{DeepKernelCert} &2&83&0&37&122\\
+\texttt{MagicSquaresMathlib} &0&0&0&183&183\\\bottomrule
+\end{tabular}
+\end{center}
+
+The companion audits in the last two rows refer to the following
+magic-squares revision. The two embedded proof modules are unchanged
+from its \texttt{lean/open-problems/OpenProblems} directory.
+\begin{center}\small
+\texttt{64f364ab742cc468a94ecb20beec1ec54c3cd0bb}
+\end{center}
+The pure package has 58 modules below its root plus the root itself.
+It needs no external generator. The Mathlib package has 31 Lean files
+including the root and pins Mathlib v4.36.0 at revision
+\begin{center}\small
+\texttt{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}
+\end{center}
+From the repository root the following commands reproduce the
+companion builds and audits.
+{\small
+\begin{verbatim}
+export LEAN_NUM_THREADS=1
+(cd lean/deep-kernel-cert &&
+ lake build &&
+ lake env lean DeepKernelCert/AxiomCheck.lean)
+(cd lean/magic-squares-mathlib &&
+ lake exe cache get &&
+ lake build &&
+ lake env lean MagicSquaresMathlib/AxiomCheck.lean)
+\end{verbatim}
+}
+For each companion, hash the sorted list of GNU SHA-256 records
+for the tracked Lean files and three Lake inputs from inside its
+directory. This excludes build products and optional generators.
+{\small
+\begin{verbatim}
+git ls-files '*.lean' lakefile.toml lean-toolchain \
+  lake-manifest.json | LC_ALL=C sort | xargs sha256sum | sha256sum
+\end{verbatim}
+}
+The digests in the same order are
+{\small
+\begin{verbatim}
+060f29bc3f67adb463493a88dce94130a266a7aca07e15368487dd06ca58379b
+ee2754d1a8cccabf3800ee22101f4d4edfce189f5ec7f83a8784b8f18480926d
+\end{verbatim}
+}
+
+\subsection{What the certificates establish}
+For Theorem~\ref{carl} the kernel checks integer tensor identities,
+the divisibilities and linear constraints used for the Newton
+polygons, the first modular table, the scalar normalizations,
+residual witnesses, gcd identities and budget arithmetic. The
+passage from packed digits to polynomials, pullback of differentials,
+rank condition, support inequalities, local lengths and specialization
+are proofs in the text. The referee calculation at $c=7$ and both
+full interpolations are independent external calculations. The
+second centre on $x+y=0$ uses order four before division, as
+specified by the corrected rank argument.
+
+On seven roots the Lean results include field identities, degree
+inequalities, the two octic identities, residue obstructions,
+point counts, the reciprocal Plücker relation and the final AE
+square test. Deriving the contact equations, interpreting the
+descent and using the formal group are mathematical arguments.
+On eight roots the kernel verifies the character arithmetic, sign
+alternatives and the 48 output identities. Exhaustion of the
+candidate spaces uses the following programs outside Lean.
+The companion checks in Sections~\ref{deep} and~\ref{mathlib} have
+their own stated inputs. In particular no boolean matrix test
+asserts a geometric Picard number by itself.
+
+\subsection{External enumerations}
+For reproducibility we include the exact program texts from the
+Wave 3 reports at the pinned revision. The reports in
+\texttt{reports/research} are named by mission. The source blocks
+are in the G and H reports. Appendix F of H also contains the
+interpolation code. The five independent reviews are under
+\texttt{reports/reviews}. The first H review records the second
+specialization. These companion reports reside in the project archive
+at the pinned revision, while the standalone and companion Lean
+certificate packages are mirrored publicly at
+\texttt{github.com/VladimirMynka/magic-squares-lean}.
+Use Node 22 for JavaScript and compile C++ with
+\texttt{g++ -O3 -std=c++17} and assertions enabled. Run the four
+shards of C successively. These are exhaustive calculations over
+the domains derived above.
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,
+ keepspaces=true,showstringspaces=false,upquote=true}
+
+\par\medskip\noindent\emph{Quartic elimination. Run \texttt{node e.js}.}
+\begin{lstlisting}
+const grid=[[1,0],[-1,-1],[0,1],[-1,1],[0,0],[1,-1],[0,-1],[1,1],[-1,0]]
+const names="ABCDEFGHJ", masks=['AB','AC','AE','AF','AJ','BD','BE','BH']
+function match(g){
+ if(!g.length)return [[]]
+ return [...g.slice(1)].flatMap(t=>match(g.slice(1).replace(t,'')).map(s=>[g[0]+t,...s]))
+}
+const trim=p=>{while(p.length&&!p.at(-1))p.pop();return p}
+const add=(a,b)=>trim(Array.from({length:Math.max(a.length,b.length)},(_,i)=>(a[i]||0n)+(b[i]||0n)))
+const mul=(a,b)=>{if(!a.length||!b.length)return [];let c=Array(a.length+b.length-1).fill(0n)
+a.forEach((v,i)=>b.forEach((w,j)=>c[i+j]+=v*w));return trim(c)}
+const neg=a=>a.map(x=>-x)
+function gcd(a,b){return b?gcd(b,a%b):a}
+function prim(p){if(!p.length)return [];let d=p.reduce(gcd)||1n;if(p.at(-1)*d<0n)d=-d;return p.map(x=>x/d)}
+function pgcd(a,b){
+ if(!b.length)return prim(a)
+ while(a.length>=b.length)a=prim(add(mul(a,[b.at(-1)]),neg(mul(b,[...Array(a.length-b.length).fill(0n),a.at(-1)]))))
+ return pgcd(b,a)
+}
+const edges=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]]
+function matrix(g){
+ let [x,y]=grid[g[3]]
+ function X(i,t){
+ let [u,v]=grid[t]
+ if(i===3)return trim([BigInt(u-x),BigInt(v-y)])
+ let [a,b]=grid[g[i][0]],[c,d]=grid[g[i][1]]
+ return trim([BigInt((u-a)*(d-b)-(v-b)*(c-a))])
+ }
+ return g.flatMap((s,i)=>[...s].map(t=>edges.map(([j,k])=>{
+ let f=X(j===i?k:j,t),q=mul(f,f)
+ return i===j?q:i===k?neg(q):[]
+ })))
+}
+function minors(M){
+ let D=new Map([[0,[1n]]])
+ function det(i){
+ if(D.has(i))return D.get(i)
+ let s=[],r=i.toString(2).replaceAll('0','').length-1
+ for(let j=0;j<7;j++)if(i>>j&1)s=add(neg(s),mul(M[j][r],det(i^(1<<j))))
+ D.set(i,s);return s
+ }
+ return Array.from({length:7},(_,i)=>det(127^(1<<i))).reduce(pgcd,[])
+}
+function* casesG(h){
+ let g=[...'012345678'].filter(t=>!h.includes(names[t])).join('')
+ for(let s of g)for(let l of match(g.replace(s,'')))yield [...l,s]
+}
+const show=g=>g.map(s=>[...s].map(i=>names[i]).join('')).join(' ')
+function ker(M,n=6){
+ let piv=[],a=M.map(r=>r.slice())
+ for(let j=0;j<n;j++){
+ let i=a.findIndex((r,i)=>i>=piv.length&&r[j])
+ if(i<0)continue
+ let r=a[i];a[i]=a[piv.length];a[piv.length]=r
+ for(let k=0;k<a.length;k++)if(k!==piv.length&&a[k][j])a[k]=prim(a[k].map((x,l)=>x*r[j]-a[k][j]*r[l]))
+ piv.push(j)
+ }
+ return Array.from({length:n},(_,i)=>i).filter(i=>!piv.includes(i)).map(i=>{
+ let d=piv.reduce((z,j,k)=>z*a[k][j],1n)
+ let v=Array(n).fill(0n);v[i]=d;piv.forEach((j,k)=>v[j]=-d*a[k][i]/a[k][j]);return prim(v)
+ })
+}
+function eva(f,x,y){return f.reduceRight((s,c,i)=>s*x+c*y**BigInt(f.length-1-i),0n)}
+function* roots(p){
+ yield [1n,0n]
+ if(!p.length)return
+ if(!p[0])yield [0n,1n]
+ let a=p.find(t=>t),b=p.at(-1)
+ for(let i=1n;i<=(a<0?-a:a);i++)if(a%i===0n)
+ for(let j=1n;j<=b;j++)if(b%j===0n&&gcd(i,j)===1n)
+ for(let x of [i,-i])if(!eva(p,x,j))yield [x,j]
+}
+function mat(g,x,y){
+ let M=matrix(g)
+ return M.map((r,l)=>r.map((p,i)=>eva(p,x,y)*y**BigInt(l!==6&&edges[i][1]===3?3-p.length:0)))
+}
+function pf(v){let [a,b,c,d,e,f]=v;return b*c*d*e-a*c*d*f+a*b*e*f}
+function rank5(M,j){
+ let m=M.map(r=>r.filter((_,k)=>k!==j))
+ let a=[]
+ for(let i=0;i<7;i++)for(let k=0;k<i;k++){
+ let t=m.filter((_,l)=>l!==i&&l!==k)
+ function det(r){
+ if(r===0)return [1n]
+ let s=[],p=r.toString(2).replaceAll('0','').length-1
+ for(let b=0;b<5;b++)if(r>>b&1)s=add(neg(s),mul(t[b][p],det(r^(1<<b))))
+ return s
+ }
+ a=pgcd(a,det(31))
+ }
+ return a
+}
+function line(g,x,y){
+ return g.map((s,i)=>{
+ let [a,b]=grid[s[0]]
+ if(i===3)return [y,x,-BigInt(a)*y-BigInt(b)*x]
+ let [c,d]=grid[s[1]]
+ return [BigInt(d-b),BigInt(a-c),BigInt(b*c-a*d)]
+ })
+}
+function* candidates(V){
+ if(V.length===1){if(!pf(V[0]))yield V[0];return}
+ if(V.length!==2)throw Error('dim')
+ let [u,v]=V
+ let [a,b,c,d,e,f]=u.map((z,i)=>[z,v[i]])
+ let F=(...ps)=>ps.reduce(mul)
+ let p=prim(add(add(F(b,c,d,e),neg(F(a,c,d,f))),F(a,b,e,f)))
+ if(!p.length)throw Error('allpf')
+ for(let [x,y] of roots(p)){
+ let w=u.map((z,i)=>z*y+x*v[i])
+ if(w.every(Boolean)&&!pf(w))yield w
+ }
+}
+for(let h of masks){
+ let count=[0,0,0,0]
+ for(let g of casesG(h)){
+ let M=matrix(g),d=minors(M)
+ if(!d.length){
+ let V=ker(mat(g,19n,31n))
+ if(V.length===3){
+ if(!ker(line(g,19n,31n),3).length||!ker(line(g,1n,0n),3).length)throw Error('rank')
+ count[0]++;continue
+ }
+ if(V.length!==1||!V[0].includes(0n))throw Error('zero')
+ if(rank5(M,V[0].indexOf(0n)).length)throw Error("identical")
+ d=rank5(M,V[0].findIndex(Boolean))
+ if(!d.length)throw Error('5')
+ count[1]++
+ }
+ for(let [x,y] of roots(d)){
+ let L=line(g,x,y)
+ if(ker(L,3).length)continue
+ let V=ker(mat(g,x,y))
+ if(!V.length||V[0].some((_,i)=>V.every(v=>!v[i])))continue
+ count[2]++
+ for(let w of candidates(V)){
+ count[3]++
+ console.log(h,show(g),x+'/'+y,w.join(','))
+ }
+ }
+ }
+ console.error(h,count)
+}
+\end{lstlisting}
+
+\par\medskip\noindent\emph{A. Run \texttt{./wh 5} and \texttt{./wh 25}.}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+using namespace std;
+using B=unsigned char;
+B A[25][25],M[25][25],N[25],I[25],C[25],R[25];
+int q;
+struct P{
+ B v[25]={};
+ int d()const{int i=24;while(i&&!v[i])i--;return i;}
+ bool operator<(const P&b)const{return memcmp(v,b.v,25)<0;}
+ P bar()const{P b;for(int i=0;i<=6;i++)b.v[i]=C[v[i]];return b;}
+ P operator*(const P&b)const{P z;int l=d(),r=b.d();assert(l+r<=24);
+ for(int i=0;i<=l;i++)for(int j=0;j<=r;j++)z.v[i+j]=A[z.v[i+j]][M[v[i]][b.v[j]]];return z;}
+ P add(const P&b,int c=1)const{P z;for(int i=0;i<25;i++)z.v[i]=A[v[i]][M[c][b.v[i]]];return z;}
+ P mul(int c)const{P z;for(int i=0;i<25;i++)z.v[i]=M[c][v[i]];return z;}
+ int eval(int x)const{int a=0;for(int i=d();i>=0;i--)a=A[M[a][x]][v[i]];return a;}
+ P shift(int x)const{P z=*this;for(int i=5;i>=0;i--)for(int j=i;j<6;j++)z.v[j]=A[z.v[j]][M[x][z.v[j+1]]];return z;}
+ P center()const{return shift(N[q==5?v[5]%5:v[5]]);}
+ int key()const{int u=0;for(int i=5;i>=0;i--)u=25*u+v[i];return u;}
+ P div(P b,P&r)const{P a=*this,z;int j=b.d();assert(b.v[j]);
+ for(int i=d();i>=j;i--){int c=z.v[i-j]=M[a.v[i]][I[b.v[j]]];for(int h=0;h<=j;h++)a.v[i-j+h]=A[a.v[i-j+h]][M[N[c]][b.v[h]]];}r=a;return z;}
+};
+P one{{1}};
+P gcdp(P a,P b){while(b.d()||b.v[0]){P r;a.div(b,r);a=b;b=r;}return a;}
+P mon(int d,int n){P a;a.v[d]=1;for(int i=0;i<d;i++,n/=25)a.v[i]=n%25;return a;}
+vector<P> facs;
+void split(P a,vector<P>&f){
+ for(P b:facs){if(2*b.d()>a.d())break;P r,z=a.div(b,r);if(!r.d()&&!r.v[0]){f.push_back(b);split(z,f);return;}}
+ f.push_back(a);
+}
+bool small(P a,int k){
+ for(int i=1;i<q;i++){P z=a;int c=1;for(int j=5;j>=0;j--){c=M[c][i];z.v[j]=M[c][a.v[j]];}
+ if(z.key()<k||(q==5&&z.bar().key()<k))return true;}return false;
+}
+bool canon(P a){
+ int k=a.key();if(small(a,k))return false;
+ for(int i=0;i<q;i++){P z=a.shift(i);if(!z.v[0]){if(q==5)return false;continue;}
+ reverse(z.v,z.v+7);z=z.mul(I[z.v[6]]).center();if(small(z,k))return false;}return true;
+}
+bool sq(P a){
+ int d=a.d();if(!d&&!a.v[0])return true;
+ int b=R[a.v[d]];if(d%2||!b||(q==5&&b>=5))return false;
+ P z;z.v[d/2]=b;int c=I[A[b][b]];
+ for(int i=1;i<=d/2;i++){int s=a.v[d-i];for(int j=1;j<i;j++)s=A[s][N[M[z.v[d/2-j]][z.v[d/2-i+j]]]];
+ z.v[d/2-i]=M[c][s];}
+ P w=z*z;return !memcmp(a.v,w.v,25);
+}
+bool alt(P a){
+ int d=a.d();if(!d&&!a.v[0])return true;
+ if(!R[a.v[d]]||(q==5&&R[a.v[d]]>=5))return false;
+ if(!d)return true;
+ P b;for(int i=1;i<=d;i++)b.v[i-1]=M[i%5][a.v[i]];
+ if(!b.d()&&!b.v[0]){P z;for(int i=0;i<=d;i+=5)z.v[i/5]=C[a.v[i]];return alt(z);}
+ P r,h=a.div(gcdp(a,b),r);if(h.d()*2>d)return false;
+ P z=a.div(h*h,r);return !r.d()&&!r.v[0]&&alt(z);
+}
+bool both(P a){bool v=sq(a);assert(v==alt(a));return v;}
+struct Entry{P x;B val[25];int mask;};
+long long keys,pairs,checks,hits[3];
+int ok[25][25][25];
+set<P> seen;
+void run(P a){
+ P t=q==5?a*a.bar():a;if(q==5&&!seen.insert(t).second)return;
+ keys++;vector<P> f;split(a,f);
+ if(q==5){int n=f.size();for(int i=0;i<n;i++)f.push_back(f[i].bar());}
+ sort(f.begin(),f.end());vector<pair<P,int>> fs;
+ for(P b:f){if(fs.empty()||fs.back().first<b)fs.push_back({b,1});else fs.back().second++;}
+ P T=t*t;vector<Entry> e;
+ auto gen=[&](auto&&self,int i,P b,P h)->void{
+ if(i<(int)fs.size()){
+ auto [p,n]=fs[i];self(self,i+1,b,h);P z=one;
+ for(int j=1;j<=n;j++){z=z*p;self(self,i+1,b*z,h);if(q==25)self(self,i+1,b,h*z);}return;}
+ if(!b.d())return;
+ if(q==5){h=b.bar();if(gcdp(b,h).d())return;}
+ if(b.d()!=h.d()||!(b<h))return;
+ P r,l=t.div(b*h,r);if(r.d()||r.v[0])return;
+ P u=l*b*b,v=l*h*h;
+ for(int c=1;c<25;c++)if(c<N[c]&&(q==25||M[c][C[c]]==4)){
+ P w=u.mul(c).add(v,I[c]).mul(I[10]);P x=(w*w).add(T,4);
+ assert(alt(T.add(x,2)));
+ Entry g{x,{},0};for(int j=0;j<25;j++)g.val[j]=x.eval(j);
+ for(int k=0;k<(int)fs.size();k++){P rem;x.div(fs[k].first,rem);if(!rem.d()&&!rem.v[0])g.mask|=1<<k;}
+ e.push_back(g);}
+ };
+ gen(gen,0,one,one);
+ int tv[25];for(int i=0;i<25;i++)tv[i]=T.eval(i);
+ for(auto &b:e)for(auto &h:e){
+ if(b.mask&h.mask)continue;
+ pairs++;int mask=7;for(int i=0;i<25&&mask;i++)mask&=ok[tv[i]][b.val[i]][h.val[i]];
+ if(!mask)continue;
+ checks++;
+ for(int k:{5,4,7,8}){if(!mask)break;int bit=k==5?0:k==4?4:k==7?1:2;
+ if(mask!=bit&&!both(T.add(b.x,k/3).add(h.x,k%3)))mask&=bit;}
+ if(mask){for(int i=0;i<3;i++)if(mask>>i&1)hits[i]++;
+ if(accumulate(hits,hits+3,0LL)<20){for(P z:{T,b.x,h.x}){for(int j=0;j<=z.d();j++)cout<<int(z.v[j])<<",";cout<<" ";}cout<<mask<<endl;}}
+ }
+}
+int main(int argc,char**argv){
+ q=atoi(argv[1]);
+ for(int a=0;a<25;a++)for(int b=0;b<25;b++){
+ int x=a%5,y=a/5,u=b%5,v=b/5;
+ A[a][b]=(x+u)%5+5*((y+v)%5);M[a][b]=(x*u+2*y*v)%5+5*((x*v+y*u)%5);
+ if(!A[a][b])N[a]=b;if(M[a][b]==1)I[a]=b;C[a]=x+5*((5-y)%5);R[M[a][a]]=a;}
+ for(int t=0;t<25;t++)for(int x=0;x<25;x++)for(int y=0;y<25;y++){
+ int m=7;for(int k:{4,5,7,8}){int z=A[t][A[M[k/3][x]][M[k%3][y]]];
+ if(z&&(!R[z]))m&=k==5?0:k==4?4:k==7?1:2;}ok[t][x][y]=m;}
+ for(int d=1,n=25;d<=3;d++,n*=25)for(int i=0;i<n;i++){
+ P p=mon(d,i);bool good=true;if(d>1)for(int j=0;j<25;j++)if(!p.eval(j))good=false;if(good)facs.push_back(p);}
+ for(int i=0;i<(q==5?2:1);i++)for(int n=0;n<9765625;n++){
+ P a=mon(6,n);a.v[5]=5*i;if(canon(a))run(a);}
+ cout<<q<<" "<<keys<<" "<<pairs<<" "<<checks;for(auto h:hits)cout<<" "<<h;cout<<endl;
+}
+
+\end{lstlisting}
+
+\par\medskip\noindent\emph{B. Run \texttt{./qt} over $\F_{125}$.}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+using namespace std;
+int A[125][125],M[125][125],N[125],I[125],R[125];
+using P=array<int,9>;
+P add(P a,P b,int c=1){for(int i=0;i<9;i++)a[i]=A[a[i]][M[c][b[i]]];return a;}
+P mul(P a,P b){P z{};for(int i=0;i<=4;i++)for(int j=0;j<=4;j++)z[i+j]=A[z[i+j]][M[a[i]][b[j]]];return z;}
+int eval(P a,int x){int z=0;for(int i=8;i>=0;i--)z=A[M[z][x]][a[i]];return z;}
+bool sq(P a){
+ int d=8;while(d&&!a[d])d--;if(!d&&!a[d])return true;
+ if(d%2||!R[a[d]])return false;P z{};z[d/2]=R[a[d]];
+ for(int j=1;j<=d/2;j++)z[d/2-j]=M[I[M[2][z[d/2]]]][A[a[d-j]][N[mul(z,z)[d-j]]]];
+ return mul(z,z)==a;
+}
+int deg(P p){int i=8;while(i&&!p[i])i--;return i;}
+P divide(P a,P b,P&r){
+ int d=deg(b);P z{};assert(b[d]);
+ for(int i=deg(a);i>=d;i--){int c=z[i-d]=M[a[i]][I[b[d]]];for(int j=0;j<=d;j++)a[i-d+j]=A[a[i-d+j]][N[M[c][b[j]]]];}
+ r=a;return z;
+}
+bool alt(P a){
+ int d=deg(a);if(!d)return !a[0]||R[a[0]];
+ P b{},r;for(int i=1;i<=d;i++)b[i-1]=M[i%5][a[i]];
+ if(b==P{})return false;
+ P p=a;while(b!=P{}){divide(p,b,r);p=b;b=r;}
+ P h=divide(a,p,r);if(2*deg(h)>d)return false;
+ P g=divide(a,mul(h,h),r);return r==P{}&&alt(g);
+}
+bool both(P a){bool v=sq(a);assert(alt(a)==v);return v;}
+map<P,set<P>> table;
+void put(P u,P v,P h){
+ P a=mul(u,u),b=mul(v,v),t=mul(add(a,b,3),h);
+ if(t[2]>2)return;
+ for(int i=0;i<125;i++)if(!eval(t,i))return;
+ for(int i=0;i<125;i++){
+ P z=t;for(int j=3;j>=0;j--)for(int k=j;k<4;k++)z[k]=A[z[k]][M[i][z[k+1]]];
+ reverse(z.begin(),z.begin()+5);for(int&x:z){int c=I[z[4]];x=M[x][c];}
+ int r=z[3];
+ for(int j=3;j>=0;j--)for(int k=j;k<4;k++)z[k]=A[z[k]][M[r][z[k+1]]];
+ if(z[2]<3&&z<t)return;
+ }
+ P w=mul(add(a,b,2),h),g=mul(mul(u,v),h);
+ for(int i=0;i<125;i++)for(int j=0;j<125;j++)if(A[M[i][i]][M[3][M[j][j]]]==4){
+ P y=add(add(P{},w,j),g,M[2][i]);table[t].insert(mul(y,y));}
+}
+int main(){
+ for(int a=0;a<125;a++)for(int b=0;b<125;b++){
+ int p[5]={},s=0;
+ for(int i=0,k=1;i<3;i++,k*=5){s+=k*((a/k+b/k)%5);for(int j=0,l=1;j<3;j++,l*=5)p[i+j]+=a/k%5*(b/l%5);}
+ for(int i=4;i>=3;i--){p[i-2]+=4*p[i];p[i-3]+=4*p[i];}
+ A[a][b]=s;M[a][b]=p[0]%5+5*(p[1]%5)+25*(p[2]%5);
+ if(!s)N[a]=b;if(M[a][b]==1)I[a]=b;R[M[a][a]]=a;}
+ for(int a=1;a<125;a++)assert(I[a]);assert(!R[2]);
+ for(int a=0;a<125;a++)for(int b=0;b<125;b++)for(int c=0;c<125;c++)
+ put(P{a,0,1},P{b,c},P{1});
+ for(int a=0;a<125;a++)for(int b=1;b<125;b++)for(int c=1;c<125;c++)
+ put(P{a,1},P{b},add(mul(P{N[a],1},P{N[a],1}),P{M[3][M[c][c]]}));
+ long long count=0,test=0,hits=0;
+ for(auto&[t,e]:table){
+ P T=mul(t,t);
+ vector<P> v(e.begin(),e.end());vector<array<int,125>> y(v.size());int u[125];
+ for(int i=0;i<125;i++){u[i]=eval(T,i);for(int j=0;j<v.size();j++)y[j][i]=eval(v[j],i);}
+ for(int j=0;j<v.size();j++)for(int l=0;l<v.size();l++){
+ count++;int mask=7;
+ for(int i=0;i<125&&mask;i++)for(int k:{5,4,7,8}){
+ int z=A[M[6-k/3-k%3][u[i]]][A[M[k/3][y[j][i]]][M[k%3][y[l][i]]]];
+ if(z&&!R[z])mask&=k==5?0:k==4?4:k==7?1:2;}
+ if(!mask)continue;test++;
+ for(int k:{5,4,7,8})if(!both(add(add(add(P{},T,6-k/3-k%3),v[j],k/3),v[l],k%3)))mask&=k==5?0:k==4?4:k==7?1:2;
+ if(mask){bool independent=false; for(int a=0;a<8;a++)for(int b=a+1;b<8;b++)for(int c=b+1;c<=8;c++){int det=0;for(auto u:{array<int,3>{a,b,c},array<int,3>{b,c,a},array<int,3>{c,a,b}}){auto [r,s,t]=u;det=A[det][M[T[r]][A[M[v[j][s]][v[l][t]]][N[M[v[l][s]][v[j][t]]]]]];}if(det)independent=true;}if(!independent)mask=0;}
+ if(mask){hits++;if(hits<3){for(auto p:{T,v[j],v[l]}){for(int x:p)cout<<x<<" ";cout<<endl;}}}
+ }}
+ cout<<table.size()<<" "<<count<<" "<<test<<" "<<hits<<endl;
+}
+
+\end{lstlisting}
+
+\par\medskip\noindent\emph{C. Run \texttt{./gg 4 i} for $i=0,1,2,3$ and sum the final summaries.}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+using namespace std;
+using ll=long long;
+using V=array<int,27>;
+int f[7],pw[10]={1};
+V dec(int n,int d){V a{};for(int i=0;i<d;i++,n/=5)a[i]=n%5;return a;}
+ll key(const V&a,int d){ll n=0;while(d)n=5*n+a[--d];return n;}
+V unit(int i){V a{};a[i]=1;return a;}
+int mod(int a){return (a%5+5)%5;}
+int inv[]={0,1,3,2,4};
+V mul(V a,int d,V b,int e){
+ V z{};int h[13]={};
+ for(int i=0;i<2*d-1;i++)if(a[i])for(int j=0;j<2*e-1;j++)if(b[j]){
+ int u=i>d,v=j>e,m=a[i]*b[j];
+ int k=i+j-u*(d+1)-v*(e+1);
+ if(u&&v)h[k]+=m;else z[k+(u+v)*(d+e+1)]+=m;}
+ for(int i=0;i<=d+e-6;i++)if(h[i])for(int j=0;j<=6;j++)z[i+j]+=h[i]*f[j];
+ for(int i=0;i<2*(d+e)-1;i++)z[i]%=5;return z;
+}
+int red(V*r,int n,int d,int*p){
+ int k=0;
+ for(int j=0;j<d&&k<n;j++){
+ int i=k;while(i<n&&!r[i][j])i++;if(i==n)continue;
+ swap(r[k],r[i]);int u=inv[r[k][j]];
+ for(int l=j;l<d;l++)r[k][l]=r[k][l]*u%5;
+ for(i=0;i<n;i++)if(i!=k&&r[i][j]){int c=5-r[i][j];for(int l=j;l<d;l++)r[i][l]=(r[i][l]+c*r[k][l])%5;}
+ p[k++]=j;}return k;
+}
+bool model(int n){
+ V a=dec(n,7);if(!a[6])return false;
+ for(int i=0;i<=6;i++)f[i]=a[i];
+ V b{};for(int j=1;j<=6;j++)b[j-1]=j*a[j]%5;
+ int d=6,e=5;
+ while(1){while(e>=0&&!b[e])e--;if(e<0)break;
+ for(int i=d;i>=e;i--){int c=5-a[i]*inv[b[e]]%5;for(int j=0;j<=e;j++)a[i-e+j]=(a[i-e+j]+c*b[j])%5;}
+ swap(a,b);d=e;e--;}
+ if(d)return false;
+ for(int x=0;x<5;x++)for(int y=0;y<5;y++)for(int u=0;u<5;u++)for(int v=0;v<5;v++)if(mod(x*v-y*u)){
+ V z{};
+ for(int i=0;i<=6;i++){V t{};t[0]=f[i];
+ for(int j=0;j<6;j++)for(int k=j+1;k>=0;k--)t[k]=(t[k]*(j<i?y:v)+(k?t[k-1]:0)*(j<i?x:u))%5;
+ for(int j=0;j<=6;j++)z[j]=(z[j]+t[j])%5;}
+ for(int c:{1,4}){V t=z;for(int j=0;j<=6;j++)t[j]=t[j]*c%5;if(t[6]&&key(t,7)<n)return false;}
+ }return true;
+}
+vector<array<int,6>> trans;
+void init(){
+ for(int i=1;i<10;i++)pw[i]=5*pw[i-1];
+ set<array<int,6>> s;
+ for(int a=0;a<5;a++)for(int b=0;b<5;b++)for(int c=0;c<5;c++)for(int d=0;d<5;d++)if(mod(a*d-b*c)){
+ array<int,6> r={mod(a*a-2*a*c-c*c),mod(2*a*b-2*a*d-2*b*c-2*c*d),mod(b*b-2*b*d-d*d),mod(a*a+c*c),mod(2*a*b+2*c*d),mod(b*b+d*d)};
+ for(int j:{0,3}){int u=0;while(!r[j+u])u++;int m=j? (r[j+u]>2?4:1):inv[r[u]];for(int k=j;k<6;k++)r[k]=m*r[k]%5;}
+ s.insert(r);
+ }
+ // normalize both by same scalar before choosing midpoint sign
+ trans.assign(s.begin(),s.end());
+}
+ll nums[6];
+void search(int n){
+ vector<pair<int,int>> entries;
+ set<array<int,3>> done;
+ for(int i=0;i<4;i++)for(int j=i+1;j<5;j++)for(int l=0;l<pw[7-i-j];l++){
+ V a=unit(i),b=unit(j);int m=l;
+ for(int k=i+1;k<5;k++)if(k!=j){a[k]=m%5;m/=5;}
+ for(int k=j+1;k<5;k++){b[k]=m%5;m/=5;}
+ V mat[30]={};int p[30];
+ for(int k=0;k<9;k++){V x=mul(a,3,unit(k),5),y=mul(b,3,unit(k),5);
+ for(int h=0;h<15;h++)for(int w:{0,1}){mat[15*w+h][9*w+k]=y[h];mat[15*w+h][9*w+9+k]=(5-x[h])%5;}}
+ int r=red(mat,30,27,p);if(r==27)continue;
+ V basis[5];int z=0;
+ for(int k=0;k<27;k++)if(find(p,p+r,k)==p+r){V v=unit(k);for(int h=0;h<r;h++)v[p[h]]=(5-mat[h][k])%5;assert(z<5);basis[z++]=v;}
+ for(int h=0;h<z;h++)for(int t=0;t<pw[h];t++){
+ V v=basis[h];m=t;for(int k=0;k<h;k++,m/=5)for(int w=0;w<27;w++)v[w]=(v[w]+m%5*basis[k][w])%5;
+ V rows[3]={};for(int w=0;w<27;w++)rows[w/9][w%9]=v[w];
+ int piv[3];assert(red(rows,3,9,piv)==3);
+ if(!done.insert({int(key(rows[0],9)),int(key(rows[1],9)),int(key(rows[2],9))}).second)continue;
+ for(auto g:trans){
+ int x[9],y[9],c=0;
+ for(int w=0;w<9;w++){
+ x[w]=(g[0]*v[w]+g[1]*v[w+9]+g[2]*v[w+18])%5;
+ y[w]=(g[3]*v[w]+g[4]*v[w+9]+g[5]*v[w+18])%5;
+ if(!c&&x[w])c=inv[x[w]];}
+ int X=0,Y=0;for(int w=8;w>=0;w--){X=5*X+c*x[w]%5;Y=5*Y+c*y[w]%5;}
+ if(Y){int l=Y;while(l%5==0)l/=5;if(l%5>2){Y=0;for(int w=8;w>=0;w--)Y=5*Y+(5-c)*y[w]%5;}}
+ entries.emplace_back(X,Y);
+ }
+ }}
+ sort(entries.begin(),entries.end());entries.erase(unique(entries.begin(),entries.end()),entries.end());
+ nums[0]++;nums[1]+=entries.size();
+ unordered_set<ll> squares;squares.reserve(1100000);squares.insert(0);
+ for(int i=1;i<pw[9];i++){int j=i;while(j%5==0)j/=5;if(j%5>2)continue;
+ V a=dec(i,9);squares.insert(key(mul(a,5,a,5),19));}
+ assert(squares.size()==976563);
+ for(int i=0;i<(int)entries.size();i++){
+ V a=dec(entries[i].first,9),b=dec(entries[i].second,9);
+ V T=mul(a,5,a,5),X=mul(b,5,b,5);
+ V other{};for(int h=0;h<19;h++)other[h]=(2*X[h]+4*T[h])%5;assert(squares.count(key(other,19)));
+ for(int j=i+1;j<(int)entries.size()&&entries[i].first==entries[j].first;j++){
+ nums[2]++;V c=dec(entries[j].second,9),Y=mul(c,5,c,5);
+ int mask=15;
+ for(int k:{5,4,7,8}){V t{};for(int w=0;w<19;w++)t[w]=((6-k/3-k%3)*T[w]+k/3*X[w]+k%3*Y[w])%5;
+ if(!squares.count(key(t,19)))mask&=k==5?8:k==4?4:k==7?1:2;
+ if(!mask)break;}
+ if(!mask)continue;nums[3]++;
+ if(mask==15)for(int w=0;w<19;w++)assert((X[w]+Y[w]-T[w])%5==0);
+ V rows[39];int p[39],l=0;
+ for(V u:{a,b,c})for(int w=0;w<13;w++)rows[l++]=mul(u,5,unit(w),7);
+ if(red(rows,39,23,p)<21)continue;
+ nums[4]++;if(mask==15)nums[5]++;
+ cout<<"hit "<<n<<" "<<entries[i].first<<" "<<entries[i].second<<" "<<entries[j].second<<" "<<mask<<endl;
+ }}
+}
+int main(int argc,char**argv){
+ init();assert(trans.size()==30);
+ if(atoi(argv[2])==0){for(int c:{1,2}){int n=3125*c+5*(5-c);V w=dec(n,7);copy(w.begin(),w.begin()+7,f);search(n);cout<<n;for(auto u:nums)cout<<" "<<u;cout<<endl;}}
+ for(int n=15625;n<78125;n++)if(model(n)&&n%atoi(argv[1])==atoi(argv[2])){search(n);cout<<n;for(auto u:nums)cout<<" "<<u;cout<<endl;}
+}
+
+\end{lstlisting}
+
+\par\medskip\noindent\emph{D. Save the four lines below as \texttt{keys}.}
+\begin{lstlisting}
+280280714391 246098914386 187503286256
+185063836261 219245636266 277841264396
+218021020631 246098914386 277841264396
+247323530021 219245636266 187503286256
+\end{lstlisting}
+
+\par\medskip\noindent\emph{Run \texttt{node ell.js < keys}.}
+\begin{lstlisting}
+const mod=x=>(x%5+5)%5,inv=[0,1,3,2,4]
+function unpack(n){return Array.from({length:17},(_,i)=>Number(BigInt(n)/5n**BigInt(16-i)%5n))}
+function times(a,b){return a.map((_,i)=>mod(a.slice(0,i+1).reduce((s,x,j)=>s+x*b[i-j],0)))}
+function root(a){
+ let z=a.map(()=>0),k=a.findIndex(Boolean)
+ if(k<0)return z
+ if(k%2||![1,4].includes(a[k]))throw Error()
+ z[k/2]=a[k]==1?1:2
+ for(let i=1;i<=16-k;i++)z[k/2+i]=mod(inv[2*z[k/2]]*(a[k+i]-times(z,z)[k+i]))
+ return z
+}
+function rank(v){
+ let p=[]
+ for(let a of v){
+ for(let [i,b] of p)a=a.map((x,j)=>mod(x-a[i]*b[j]))
+ let i=a.findIndex(Boolean)
+ if(i>=0)p.push([i,a.map(x=>mod(x*inv[a[i]]))])
+ }
+ return p.length
+}
+const mon=k=>Array.from({length:17},(_,j)=>+(j===k))
+const Y=root(mon(0).map((a,i)=>mod(a-(i===4))))
+function decode(a){
+ let v=[]
+ for(let j=8;j>=0;j--)if(j!==1){
+ let n=v[v.length]=a[8-j],b=j%2?times(mon(8-j),Y):mon(8-j)
+ a=a.map((x,i)=>mod(x-n*b[i]))
+ }
+ if(a.slice(0,9).some(Boolean))throw Error()
+ return v
+}
+const k=[8,7,6,5,4,3,2,0]
+function product(a,b){
+ let c=Array(17).fill(0)
+ for(let i=0;i<8;i++)for(let j=0;j<8;j++){
+ let n=a[i]*b[j],d=k[i]+k[j]
+ c[d]+=n
+ if(k[i]%2&&k[j]%2)c[d-4]-=n
+ }
+ return c.map(mod)
+}
+for(let s of require('fs').readFileSync(0,'utf8').trim().split('\n')){
+ let [t,x,y]=s.split(' ').map(unpack)
+ let r=Array.from({length:9},(_,k)=>{
+ let q=t.map((a,i)=>mod(a+Math.floor(k/3)*(x[i]-a)+k%3*(y[i]-a)))
+ let a=root(q)
+ if(a[0]!=1||times(a,a).some((v,i)=>v!=q[i]))throw Error()
+ return decode(a)
+ })
+ let w=r.map(a=>product(a,a))
+ w.forEach((v,k)=>v.forEach((a,i)=>{if(mod(a-w[0][i]-Math.floor(k/3)*(w[3][i]-w[0][i])-k%3*(w[1][i]-w[0][i])))throw Error()}))
+ for(let i of [4,5,7,8]){
+ let u=r.filter((_,k)=>k!=i)
+ if(rank(u.flatMap(a=>u.map(b=>product(a,b))))!=16)throw Error()
+ }
+ console.log('verified')
+}
+
+\end{lstlisting}
+
+\par\medskip\noindent\emph{E. Run \texttt{node line2.js}.}
+\begin{lstlisting}
+const mod=x=>(x%5+5)%5,R=[0,1,2,3,4],P=R.flatMap(x=>R.map(y=>[1,x,y])).concat(R.map(y=>[0,1,y]),[[0,0,1]])
+const dot=(a,b)=>mod(a.reduce((s,x,i)=>s+x*b[i],0))
+const cross=([a,b,c],[d,e,f])=>[b*f-c*e,c*d-a*f,a*e-b*d].map(mod)
+for(const o of [7,8,4]){
+let g=Array.from({length:9},(_,i)=>[1,(i/3|0)-1,i%3-1]).filter((_,i)=>i!=o)
+for(let p of P){
+ let s=P.filter(v=>!dot(v,p)).map(v=>g.filter(t=>!dot(v,t)&&cross(t,p).some(Boolean)).length).filter(Boolean)
+ if(s.length==4)console.log(o,p,s,P.filter(v=>!dot(v,p)).map(v=>{let w=P.find(z=>!dot(z,p)&&z!=v);return [...new Set(g.filter(t=>!dot(v,t)&&dot(w,t)).map(t=>[1,4].includes(dot(w,t))))].length}).filter(t=>t==2).length)
+}
+for(let n=1;n<15625;n++)if(n.toString(5)[0]=='1'){
+ let [a,b,c,d,e,f]=n.toString(5).padStart(6,'0').split('').map(Number)
+ let m=[[2*a,d,e],[d,2*b,f],[e,f,2*c]]
+ if(!dot(m[0],cross(m[1],m[2])))continue
+ let t=g.filter(v=>!dot(v,m.map(r=>dot(v,r))))
+ if(t.length==6)console.log(o,'conic',a,b,c,d,e,f)
+}}
+
+\end{lstlisting}
+
+\begin{thebibliography}{5}
+\bibitem{carlson} D. Carlson, \emph{Curves of genus at most one on the
+surface of $3\times3$ magic squares of squares}, aiXiv:2612.02329 (2026).
+\bibitem{one} V. Mynka, \emph{The arithmetic of five square cells in a
+magic square}, certXiv preprint 1 (2026).
+\bibitem{two} V. Mynka, \emph{Arithmetic of six-square magic K3 surfaces,
+degenerate multiples, and adjacent bridges}, certXiv preprint 2 (2026).
+\bibitem{three} V. Mynka, \emph{Integral Picard lattices and Brauer--Manin
+obstructions on magic square surfaces}, certXiv preprint 3 (2026).
+\bibitem{four} V. Mynka, \emph{Low-genus curves on seven- and eight-square
+magic surfaces}, certXiv preprint 4 (2026).
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,6 @@
+name = "hyperbolicity-wave4-cert"
+defaultTargets = ["Wave4"]
+
+[[lean_lib]]
+name = "Wave4"
+roots = ["Wave4_K_OrbifoldDescent", "Wave4_L_Core", "Wave4_M_Constructive78"]

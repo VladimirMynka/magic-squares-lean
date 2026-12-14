@@ -1,21 +1,23 @@
-# Magic Squares of Squares — Preprints & Pure Lean 4.36.0 Verification
+# Magic Squares of Squares — Preprints & Lean 4.36.0 Verification
 
 **Author:** Vladimir Mynka  
 **Interactive Lean 4 Proof Workbench:** [https://magic-squares.mynka.tech/en/lean](https://magic-squares.mynka.tech/en/lean) ([Русская версия](https://magic-squares.ru.mynka.tech/ru/lean))  
 
-This repository contains a four-paper series on the arithmetic geometry of $3 \times 3$ magic squares of squares (spanning $5/9$, $6/9$, $7/9$, $8/9$, and $9/9$ partial square configurations) together with **four standalone, zero-dependency Lean 4.36.0 verification packages** (**1,084 public theorems** in total, zero Mathlib, zero `sorry`, zero `native_decide`, zero custom axioms). Every PDF embeds its complete Lean package directly via `embedfile` and prints the headline formal specifications verbatim in Appendix A.
+This repository contains a **six-paper series** on the arithmetic geometry of $3 \times 3$ magic squares of squares (spanning $5/9$, $6/9$, $7/9$, $8/9$, and $9/9$ partial square configurations) together with **Lean 4.36.0 verification packages** totaling **1,934 public theorems** across the six manuscripts (**1,319** embedded directly inside the six PDFs as standalone zero-Mathlib packages, **122** in the standalone pure-Lean companion `deep-kernel-cert`, **183** in the Mathlib `v4.36.0` companion `magic-squares-mathlib`, and **310** additional archival theorems in `Wave4_L_Hyperbolicity.lean` beyond the 64 embedded in `Wave4_L_Core.lean`), plus **29** sanity theorems in `lean/open-problems/`. Every theorem uses **zero `sorry`, zero `native_decide`, and zero custom axioms** (standard Lean 4 kernel axioms only: `propext`, `Classical.choice`, `Quot.sound`, or none). Every PDF embeds its standalone pure-Lean package directly via `embedfile`.
 
 ---
 
-## Preprint Series & Standalone Lean 4.36.0 Packages
+## Preprint Series & Lean 4.36.0 Packages
 
-| # | Preprint | PDF (with embedded Lean) | Lean 4.36.0 Package | Theorems |
-|---:|---|---|---|---:|
-| **1** | *The arithmetic of five square cells in a magic square* | [`papers/five-of-nine-arithmetic/main.pdf`](papers/five-of-nine-arithmetic/main.pdf) (24 pp., 15 attachments) | [`lean/magic-squares-cert/`](lean/magic-squares-cert/) | **243** |
-| **2** | *Arithmetic of six-square magic K3 surfaces, degenerate multiples, and adjacent bridges* | [`papers/six-of-nine-k3-and-bridges/main.pdf`](papers/six-of-nine-k3-and-bridges/main.pdf) (49 pp., 10 attachments) | [`lean/six-of-nine-cert/`](lean/six-of-nine-cert/) | **223** |
-| **3** | *Integral Picard lattices and Brauer--Manin obstructions on magic square surfaces* | [`papers/picard-brauer-magic-surfaces/main.pdf`](papers/picard-brauer-magic-surfaces/main.pdf) (26 pp., 10 attachments) | [`lean/picard-brauer-cert/`](lean/picard-brauer-cert/) | **417** |
-| **4** | *Low-genus curves on seven- and eight-square magic surfaces* | [`papers/low-genus-curves-seven-eight-nine/main.pdf`](papers/low-genus-curves-seven-eight-nine/main.pdf) (86 pp., 10 attachments) | [`lean/curves-seven-eight-cert/`](lean/curves-seven-eight-cert/) | **201** |
-| — | *Formalized open-problem targets (sanity suite)* | — | [`lean/open-problems/`](lean/open-problems/) | **29** |
+| # | Preprint | PDF (with embedded Lean) | Embedded Pure-Lean Package | Companion / Archive | Theorems |
+|---:|---|---|---|---|---:|
+| **1** | *The arithmetic of five square cells in a magic square* | [`papers/five-of-nine-arithmetic/main.pdf`](papers/five-of-nine-arithmetic/main.pdf) (24 pp., 15 files) | [`lean/magic-squares-cert/`](lean/magic-squares-cert/) | — | **243** |
+| **2** | *Arithmetic of six-square magic K3 surfaces, degenerate multiples, and adjacent bridges* | [`papers/six-of-nine-k3-and-bridges/main.pdf`](papers/six-of-nine-k3-and-bridges/main.pdf) (49 pp., 10 files) | [`lean/six-of-nine-cert/`](lean/six-of-nine-cert/) | — | **223** |
+| **3** | *Integral Picard lattices and Brauer--Manin obstructions on magic square surfaces* | [`papers/picard-brauer-magic-surfaces/main.pdf`](papers/picard-brauer-magic-surfaces/main.pdf) (26 pp., 10 files) | [`lean/picard-brauer-cert/`](lean/picard-brauer-cert/) | — | **417** |
+| **4** | *Low-genus curves on seven- and eight-square magic surfaces* | [`papers/low-genus-curves-seven-eight-nine/main.pdf`](papers/low-genus-curves-seven-eight-nine/main.pdf) (86 pp., 10 files) | [`lean/curves-seven-eight-cert/`](lean/curves-seven-eight-cert/) | — | **201** |
+| **5** | *Carlson's theorem, octic curves and Lean certificates for magic square surfaces* | [`papers/carlson-deep-kernel-and-mathlib/main.pdf`](papers/carlson-deep-kernel-and-mathlib/main.pdf) (56 pp., 6 files) | [`lean/carlson-wave3-cert/`](lean/carlson-wave3-cert/) (145) | [`deep-kernel-cert/`](lean/deep-kernel-cert/) (122) · [`magic-squares-mathlib/`](lean/magic-squares-mathlib/) (183, Mathlib `v4.36.0`) | **450** |
+| **6** | *Effective hyperbolicity, jet differentials and orbifold covers of magic square surfaces* | [`papers/effective-hyperbolicity-and-orbifolds/main.pdf`](papers/effective-hyperbolicity-and-orbifolds/main.pdf) (62 pp., 7 files) | [`lean/hyperbolicity-wave4-cert/`](lean/hyperbolicity-wave4-cert/) (90) | [`Wave4_L_Hyperbolicity.lean`](lean/open-problems/OpenProblems/Wave4_L_Hyperbolicity.lean) (+310 archival; 374 total in L) | **400** |
+| — | *Formalized open-problem targets (sanity suite)* | — | [`lean/open-problems/`](lean/open-problems/) | — | **29** |
 
 ---
 
@@ -42,27 +44,51 @@ This repository contains a four-paper series on the arithmetic geometry of $3 \t
    - **Breaking the $D = 8$ frontier in genus zero via 3-adic valuation trees:** **$D \ge 10$ on `AJ` (`BCDEFGH`)** (including nonsplit conics over $\mathbb{Q}$), $\ge 2$ nonzero base divisors on `BH` (`ACDEFGJ`), and base-free `BEH` with a simple quadratic base point on `BDJ` or `BFG` on `AC` (`BDEFGHJ`, via a mod-9 cubic obstruction).
    - **Strict even degree $N \ge 12$ over $\mathbb{Q}$** for every nondegenerate curve of genus $\le 1$ on **all three `8/9` orbits (`8a, 8b, 8c`)**, proved via mod-5 flat closure, exhaustive $\mathbb{F}_5/\mathbb{F}_{25}$ enumerations (Appendix B), first-order mod-25 and intrinsic second-order mod-125 deformation-lifting obstructions (certified in Lean for the 4 additional `8b` elliptic octics), and reducible special cycles; geometric genus-2 exclusion through $N \le 6$ ($N \ge 8$ over $\mathbb{Q}$).
 
+5. **Paper #5 (Carlson's `9/9` theorem, `7/9` octics, deep pure-Lean kernel certificates, and Mathlib `v4.36.0` bridges):**
+   - **Self-contained proof and Lean-certified audit of Carlson's all-degree exclusion of nondegenerate $g \le 1$ curves on `9/9` over $\overline{\mathbb{Q}}$**: nine symmetric differentials force a common resultant divisor of degree **`27,184` (`24,262 + 2,922`)**, saturating the specialization budget (`Wave3_H_EightNineCarlson.lean`, 114 theorems, verified at both $c = -2$ and $c = 7$).
+   - **Higher arithmetic degree barriers on `7/9` and `8/9`:** genus-zero lower bound **$D \ge 10$ on `BH`** (hourglass), two explicit genus-one octics attaining $D = 8$ on **`AB`** (rank 0) and **`BE`** (no 2-adic point), plus rational **`N \ge 14` in genus zero** and **`N \ge 10` in genus two** across all three `8/9` masks (`8a, 8b, 8c`) and `9/9` (`Wave3_G_SevenNineOctics.lean`, 31 theorems).
+   - **Deep pure-Lean kernel closure (`lean/deep-kernel-cert/`, 122 theorems, zero Mathlib):** moves previously external scripts directly inside the Lean 4.36.0 kernel — character-eigenspace rank bounds (`lower424`/`upper424`), all 12 meridian presentations and lattice saturation audits (`51,200` translated rows), all 100 unrestricted mod-125 `8b` lifts, and the $\mathbb{F}_5$ degree-2/4 prefix.
+   - **Mathlib `v4.36.0` theoretical bridges (`lean/magic-squares-mathlib/`, 183 theorems):** proves projective-to-integral reduction (with an explicit twice-Lo-Shu counterexample disproving primitive square scaling for arbitrary $k/9$), Hilbert-symbol product formula for `ABCDG`, rational parameterizations of all 22 non-`ABCDG` `5/9` orbits, and full `ℤ`-descent for the `ABDEFHJ` genus-7 curve.
+
+6. **Paper #6 (Effective algebraic hyperbolicity on `9/9`, jet differentials on `8/9`, orbifold covers, and `7/9` genus-1 octics):**
+   - **Effective algebraic hyperbolicity on `9/9`:** unconditional all-genus degree ceiling **$N \le 1836(2g - 2)$** over $\overline{\mathbb{Q}}$ via nine symmetric differentials (implying **finiteness of nondegenerate genus-2 images on `9/9`** geometrically, with only even degrees $10 \le N \le 3672$ remaining over $\mathbb{Q}$, and forcing every nondegenerate genus-2 second-jet lift into the common zero locus of $\ge 11{,}708{,}864$ independent negatively twisted invariant jets of weight `325` and twist `-93H`), together with exact `A_1`-node codimension $\lambda_m$ and disproof of the `16/6` slope heuristic on `8a` ($\limsup s_m/m^3 \le 26/15$).
+   - **Regular jet differentials & ODE bounds on `8/9`:** explicit reflexive quartic pencil on `8a` (`w \ge 4 - 4g`), order-14 jet bounds, and a second-order algebraic ODE of degree `≤ 68` on `8a` (`Wave4_L_Core.lean` 64 embedded theorems + archival `Wave4_L_Hyperbolicity.lean` 374 theorems).
+   - **Quasi-étale / orbifold covers across all 12 surfaces (`Wave4_K_OrbifoldDescent.lean`, 16 theorems):** $\pi_1^{\text{orb}}(V_{\text{sm}}) \cong (\mathbb{Z}/2)^{t-1}$ (order `32,768` on `9/9` via Todd–Coxeter), geometric irregularity $q(\tilde{W}) = 0$ for every finite cover (ruling out Albanese/Chabauty descent on covers), and explicit `A_1`-node twist `34` at Bremner's `AF` witness.
+   - **Complete `M = 4` rational-$Y$ genus-1 octic classification across all 8 `7/9` masks (`Wave4_M_Constructive78.lean`, 10 theorems):** exactly **5 isolated rank-zero curves** (`AB`, `BE`, plus 3 new models on `AC`, `AJ`, `BD`), with `AE`, `AF`, `BH` excluded.
+
 ---
 
-## Independent Verification (Lean 4.36.0, Air-Gapped)
+## Independent Verification (Lean 4.36.0)
 
-Install Lean `v4.36.0` (pinned automatically by `lean-toolchain` via `elan`). Every package has **zero external dependencies** and builds cleanly offline:
+Install Lean `v4.36.0` (pinned automatically by `lean-toolchain` via `elan`). All **six embedded preprint packages** plus `lean/deep-kernel-cert/` and `lean/open-problems/` have **zero external dependencies** and build cleanly offline (`lean/magic-squares-mathlib/` pins Mathlib `v4.36.0` at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`):
 
 ```bash
-# Paper #1 (243 theorems)
-(cd lean/magic-squares-cert && lake build && ! grep -rnE '\b(sorry|admit|native_decide|axiom)\b' MagicSquaresCert MagicSquaresCert.lean && lake env lean MagicSquaresCert/AxiomCheck.lean)
+# Paper #1 (243 theorems, zero Mathlib)
+(cd lean/magic-squares-cert && lake build && lake env lean MagicSquaresCert/AxiomCheck.lean)
 
-# Paper #2 (223 theorems)
-(cd lean/six-of-nine-cert && lake build && ! grep -rnE '\b(sorry|admit|native_decide|axiom)\b' SixOfNineCert SixOfNineCert.lean && lake env lean SixOfNineCert/AxiomCheck.lean)
+# Paper #2 (223 theorems, zero Mathlib)
+(cd lean/six-of-nine-cert && lake build && lake env lean SixOfNineCert/AxiomCheck.lean)
 
-# Paper #3 (417 theorems)
-(cd lean/picard-brauer-cert && lake build && ! grep -rnE '\b(sorry|admit|native_decide|axiom)\b' PicardBrauerCert PicardBrauerCert.lean && lake env lean PicardBrauerCert/AxiomCheck.lean)
+# Paper #3 (417 theorems, zero Mathlib)
+(cd lean/picard-brauer-cert && lake build && lake env lean PicardBrauerCert/AxiomCheck.lean)
 
-# Paper #4 (201 theorems)
-(cd lean/curves-seven-eight-cert && lake build && ! grep -rnE '\b(sorry|admit|native_decide|axiom)\b' CurvesSevenEightCert CurvesSevenEightCert.lean && lake env lean CurvesSevenEightCert/AxiomCheck.lean)
+# Paper #4 (201 theorems, zero Mathlib)
+(cd lean/curves-seven-eight-cert && lake build && lake env lean CurvesSevenEightCert/AxiomCheck.lean)
+
+# Paper #5 embedded package (145 theorems, zero Mathlib)
+(cd lean/carlson-wave3-cert && lake build && lake env lean AxiomCheck.lean)
+
+# Paper #5 pure-Lean companion (122 theorems, zero Mathlib)
+(cd lean/deep-kernel-cert && lake build && lake env lean DeepKernelCert/AxiomCheck.lean)
+
+# Paper #5 Mathlib v4.36.0 companion (183 theorems)
+(cd lean/magic-squares-mathlib && lake build && lake env lean MagicSquaresMathlib/AxiomCheck.lean)
+
+# Paper #6 embedded package (90 theorems, zero Mathlib)
+(cd lean/hyperbolicity-wave4-cert && lake build && lake env lean AxiomCheck.lean)
 ```
 
-Every `lake build` exits `0` with zero warnings, every `grep` finds zero forbidden declarations, and every `AxiomCheck.lean` exits `0` confirming that all **1,084 public theorems** depend exclusively on standard Lean 4 kernel axioms (`propext`, `Classical.choice`, `Quot.sound`, or no axioms). Each PDF also embeds its own Lean package verbatim; to extract from any PDF with poppler, pre-create the module subdirectory first (e.g., `mkdir -p SixOfNineCert && pdfdetach -saveall main.pdf`).
+Every `lake build` exits `0` with zero warnings, and every `AxiomCheck.lean` exits `0` confirming that all public theorems depend exclusively on standard Lean 4 kernel axioms (`propext`, `Classical.choice`, `Quot.sound`, or no axioms). Each PDF also embeds its standalone Lean package verbatim; to extract with poppler, run `pdfdetach -saveall main.pdf` (pre-creating the module subdirectory for Papers #1–#4, e.g., `mkdir -p SixOfNineCert`; Papers #5–#6 use a flat root layout).
 
 ---
 
@@ -71,8 +97,8 @@ Every `lake build` exits `0` with zero warnings, every `grep` finds zero forbidd
 Prepared with a cross-model AI workflow under strict role separation (no model served as sole reviewer of its own work):
 - **Vladimir Mynka** (sole author): research problem, mathematical direction (2020–2026), acceptance of results, and full scientific responsibility.
 - **OpenAI GPT-5.5 & GPT-5.6 Sol** (May–July 2026): initial algebraic core, 23-orbit $5/9$ structuring, initial $\operatorname{Br}(\text{ABCDG})/\operatorname{Br}(\mathbb{Q})\cong \mathbb{Z}/2$ proof, positive outside witness, and conic-bundle enumeration (Paper #1).
-- **GPT-6.2-Astra & GPT-6.3-Astra** (December 2026): unified $\mathbb{Q}$-arithmetic classification of $5/9$ (Paper #1), mathematical proofs, computations, pure Lean 4.36.0 algebraic/arithmetic certificates, and manuscript drafting (Papers #2–#4).
-- **Claude Opus 5.5** (December 2026): pure Lean 4.36.0 formalization of `MagicSquaresCert` (Paper #1) and independent hostile mathematical refereeing across Papers #1–#4 (including independent C/PARI/SymPy/braid-free re-derivations, catching the `space(d,P)` frame bug and supplying the mod-125 repair on `8b` in Paper #4, and full air-gapped Lean rebuild/axiom audits).
+- **GPT-6.2-Astra & GPT-6.3-Astra** (December 2026): unified $\mathbb{Q}$-arithmetic classification of $5/9$ (Paper #1), mathematical proofs, computations, Lean 4.36.0 algebraic/arithmetic certificates, and manuscript drafting (Papers #2–#6).
+- **Claude Opus 5.5** (December 2026): pure Lean 4.36.0 formalization of `MagicSquaresCert` (Paper #1) and independent hostile mathematical refereeing across Papers #1–#6 (including independent C/PARI/SymPy/FLINT/braid-free re-derivations, catching the `space(d,P)` frame bug and supplying the mod-125 repair on `8b` in Paper #4, auditing Carlson's $c=-2$ and $c=7$ specializations and catching the mask-367 transcription cell in Paper #5, verifying the Newton-area fix and Todd–Coxeter cover ranks in Paper #6, and full air-gapped Lean rebuild/axiom audits).
 - **Gemini** (December 2026): multi-agent orchestration, cross-model routing, and independent build/verification checks.
 
 Each manuscript states an explicit Verification Boundary separating what is checked by the Lean 4.36.0 kernel, what is certified by executable external arithmetic checks, what is proved by classical algebraic geometry in prose, and what remains open.

@@ -1,0 +1,7 @@
+name = "CarlsonWave3Cert"
+version = "0.1.0"
+defaultTargets = ["CarlsonWave3Cert"]
+
+[[lean_lib]]
+name = "CarlsonWave3Cert"
+roots = ["Wave3_G_SevenNineOctics", "Wave3_H_EightNineCarlson"]

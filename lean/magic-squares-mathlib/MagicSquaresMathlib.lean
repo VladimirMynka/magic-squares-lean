@@ -1,0 +1,6 @@
+module
+
+public import MagicSquaresMathlib.ProjectiveReduction
+public import MagicSquaresMathlib.AbcdgReciprocity
+public import MagicSquaresMathlib.FiveOfNineRationality
+public import MagicSquaresMathlib.Genus7DescentQ
