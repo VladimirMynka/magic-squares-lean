@@ -1,1 +1,4 @@
 import CurvesSevenEightCert.MainTheorems
+import CurvesSevenEightCert.SevenNineOctics
+import CurvesSevenEightCert.Genus1OcticsM4
+import CurvesSevenEightCert.ACGenus0Octics

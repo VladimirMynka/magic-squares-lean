@@ -55,7 +55,9 @@ The file also contains two helper lemmas: `lin5_squares` and `orbitTable_getD_me
 ## Build and verify
 
 ```bash
-cd lean/magic-squares-cert
+export ELAN_HOME=/home/codex/work/magic-squares/runtime/non-backup/elan
+export PATH="$ELAN_HOME/bin:$PATH"
+cd /home/codex/work/magic-squares/lean/magic-squares-cert
 lake build                                        # exits 0, no warnings
 grep -rnE '\b(sorry|native_decide|axiom)\b' MagicSquaresCert MagicSquaresCert.lean  # no matches
 lake env lean MagicSquaresCert/AxiomCheck.lean    # 243 theorems, only propext / Classical.choice / Quot.sound

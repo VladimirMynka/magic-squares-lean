@@ -38,8 +38,11 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \title{The arithmetic of five square cells in a magic square}
 \author{Vladimir Mynka}
+\urladdr{https://orcid.org/0009-0007-0538-3716}
 \date{December 2026}
-\thanks{Prepared with a multi-agent AI workflow across two stages: initial
+\thanks{Vladimir Mynka (ORCID: 0009-0007-0538-3716), sole author, takes full
+scientific responsibility for the paper. Prepared with a multi-agent AI
+workflow across two stages: initial
 algebraic core, 23-orbit 5/9 inventory and \texttt{ABCDG} Brauer/conic-bundle
 analysis with OpenAI GPT-5.5 and GPT-5.6~Sol (May--July 2026); unified
 $\Q$-arithmetic classification, both Auel--Singer errata, Section~5 singular
@@ -47,12 +50,14 @@ Picard descent, manuscript drafting and Lean semantic audits with
 GPT-6.2-Astra; pure Lean~4.36.0 formalization and independent referee review
 with Claude Opus~5.5; orchestration and build/axiom verification with Gemini
 (December 2026). All computational claims are checked by the Lean~4.36.0
-kernel; the author takes full scientific responsibility for the paper.}
+kernel.}
+\pdfinfo{/Title (The arithmetic of five square cells in a magic square) /Author (Vladimir Mynka)}
 \newcommand{\attachlean}[1]{%
   \IfFileExists{../../lean/magic-squares-cert/#1}%
     {\embedfile[filespec={#1}]{../../lean/magic-squares-cert/#1}}%
     {\IfFileExists{#1}{\embedfile[filespec={#1}]{#1}}{}}}
 \begin{document}
+\raggedbottom
 \attachlean{lean-toolchain}
 \attachlean{lakefile.toml}
 \attachlean{lake-manifest.json}

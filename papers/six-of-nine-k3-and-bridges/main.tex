@@ -40,17 +40,19 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \title[Six-square magic K3 surfaces and bridges]{Arithmetic of six-square magic K3 surfaces, degenerate multiples, and adjacent bridges}
 \author{Vladimir Mynka}
+\urladdr{https://orcid.org/0009-0007-0538-3716}
 \date{December 2026}
-\thanks{Vladimir Mynka, sole author, directed the research and takes full
-scientific responsibility. The multi-agent workflow included OpenAI
-GPT-6.3-Astra for mathematical proofs, computations, Lean~4.36.0
-certificates and manuscript drafting, Claude Opus~5.5 for independent
-hostile mathematical refereeing, independent PARI/SymPy verification
-and Lean audits, and Gemini for orchestration and build verification.
+\thanks{Vladimir Mynka (ORCID: 0009-0007-0538-3716), sole author, directed
+the research and takes full scientific responsibility. The multi-agent workflow
+included OpenAI GPT-6.3-Astra for mathematical proofs, computations,
+Lean~4.36.0 certificates and manuscript drafting, Claude Opus~5.5 for
+independent hostile mathematical refereeing, independent PARI/SymPy
+verification and Lean audits, and Gemini for orchestration and build
+verification.
 The Lean~4.36.0 kernel proves the entire homogeneous genus-seven nonexistence assertion of Theorem~\ref{bridges}.
-For the degenerate-multiples classification of Theorem~\ref{overview} it checks a reduction conditional on two inputs proved in the text.
-The surface and bridge theorems combine Lean identities and finite
-certificates with arithmetic geometry and computations outside Lean.}
+For Theorem~\ref{overview} it checks a reduction conditional on two inputs proved in the text.
+The surface and bridge theorems (incl.\ Theorems~\ref{squarekm},~\ref{parresult}) combine Lean identities with PARI/GP and Coleman computations outside Lean.}
+\pdfinfo{/Title (Arithmetic of six-square magic K3 surfaces, degenerate multiples, and adjacent bridges) /Author (Vladimir Mynka)}
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\F}{\mathbb F}
 \newcommand{\NS}{\operatorname{NS}}
@@ -68,15 +70,23 @@ certificates with arithmetic geometry and computations outside Lean.}
 \attachlean{SixOfNineCert.lean}
 \attachlean{SixOfNineCert/AdjacentBridge.lean}
 \attachlean{SixOfNineCert/AxiomCheck.lean}
+\attachlean{SixOfNineCert/F4PlusClosure.lean}
+\attachlean{SixOfNineCert/F4Bridges.lean}
 \attachlean{SixOfNineCert/F9Multiples.lean}
 \attachlean{SixOfNineCert/Genus7Empty.lean}
 \attachlean{SixOfNineCert/MainTheorems.lean}
 \attachlean{SixOfNineCert/SixNineK3.lean}
 
 \begin{abstract}
-We determine the Mordell--Weil lattices over $\Q(t)$ and
-$\overline{\Q}(t)$ for elliptic pencils attached to all fourteen
-nonparallel six-cell masks of a magic square. One pencil requires a
+We determine the arithmetic and geometric Mordell--Weil lattices
+of elliptic pencils for all sixteen orbits of six prescribed square cells.
+The two parallel masks share the Kummer surface of the square of
+$y^2=x^3-x$, with transcendental lattice $\operatorname{diag}(4,4)$.
+We construct 36 everywhere locally soluble seventh-square covers and
+determine all 36 genus-two quotient ranks of the genus-four rows.
+A second descent and $5$-adic Chabauty leave three possible square
+classes for nondegenerate lifts on Bremner's bridge.
+One nonparallel pencil requires a
 distinction between a signed-root fibre and its degree-two quotient.
 We construct genus-one base changes raising the ranks and determine
 exactly which nonzero multiples of $(2,2)$ on $s^2=x^3-2x$ give dependent
@@ -123,13 +133,20 @@ quarter turns fix none, the half turn fixes four, and each reflection
 fixes ten (choose an invariant three-subset as complement).
 Burnside's formula gives sixteen orbits. Applying the eight symmetries
 of the original array to each mask and keeping the lexicographically
-least word gives the two above and the fourteen below.
+least word gives the two above and the fourteen nonparallel representatives below.
+
+This is Paper~2 of a six-paper series. Paper~1 \cite{five} treats
+five prescribed squares. Papers~3--6 treat integral lattices and
+obstructions \cite{picard}, low-genus curves \cite{lowgenus},
+hyperbolicity \cite{jets} and the verification architecture \cite{kernel},
+respectively. The proofs below include both parallel pencils and the
+computational certificates for their bridges.
 
 \begin{theorem}\label{atlas}
-The pencils of Section~\ref{charts} have K3 minimal models.
+The pencils of Section~\ref{charts} and the $r$-pencil of Section~\ref{parallel} have K3 minimal models.
 Their Mordell--Weil ranks, torsion, free height lattices and geometric
 Picard numbers are as follows. In each pair the first field is $\Q(t)$
-and the second is $\overline{\Q}(t)$. Row E refers to the degree-two
+and the second is $\overline{\Q}(t)$. For the last two rows replace $t$ by $r$. Row E refers to the degree-two
 quotient. Before quotient its ranks are $1,2$, torsion $V,V$, lattices
 $[2]$ and $[1/2,1]$, and Picard number $20$.
 \end{theorem}
@@ -164,20 +181,29 @@ ABCDEF & DEF & $2,6$ & $T,T$ & $N$ & $W\oplus Z\oplus[1]$ & $20$ \\
 ABCDEG & DEG & $1,5$ & $T,T$ & $[4]$ & $W\oplus[1,1]$ & $19$ \\
 ABCDFG & DFG & $2,4$ & $T,T$ & $[2,4]$ & $W\oplus[1]$ & $18$ \\
 ABCDGJ & DGJ & $2,5$ & $T,T$ & $[2,4]$ & $W\oplus[1,1]$ & $19$ \\
+\midrule
+ABEFGJ & $\mathrm{F4}^+$ & $2,2$ & $0,0$ & $[1/3,1/3]$ & $[1/3,1/3]$ & $20$ \\
+ABDFHJ & $\mathrm{F4}^+$ & $2,2$ & $0,0$ & $[1/3,1/3]$ & $[1/3,1/3]$ & $20$ \\
 \bottomrule\end{tabular}\end{center}
 
-The proof of Theorem~\ref{atlas} occupies Sections~\ref{charts}--\ref{saturation}; the geometric Picard numbers $\rho$ agree with the six-cell surface calculations of B\k{a}k \cite{bak} (where our Table~1 records the chosen elliptic K3 fibrations and distinguishes the $2$-isogenous quotient in row~E). We use
+The proof of Theorem~\ref{atlas} occupies Sections~\ref{charts}--\ref{saturation} and Section~\ref{parallel}. The geometric Picard numbers $\rho$ agree with the six-cell surface calculations of B\k{a}k \cite{bak} (where the table above records the chosen elliptic K3 fibrations and distinguishes the $2$-isogenous quotient in row~E). We use
 the Shioda--Tate formula and local height pairings as in
 \cite[Sections 4, 6 and 11]{ss}. The distinction between a generic
 rank gain and the existence of a rational parameter is central to the
 arithmetic applications.
 \begin{theorem}\label{overview}
-Each displayed cubic has a genus-one double cover of its base giving
+Each pencil in the atlas table has a genus-one double cover of its base giving
 an additional independent section. For eight masks the covers specified
 in Section~\ref{covers} have no rational parameter away from degeneration.
 For the F9-like specialization of Section~\ref{multiples}, dependence
 occurs among nonzero multiples of the source point exactly at $\pm G$.
 \end{theorem}
+Theorem~\ref{parresult} connects the two parallel rows to Bremner's
+seven-square array via $P-Q$ at $r=4/5$. Its rank-seven Jacobian
+splits up to isogeny into factors of ranks four and three.
+Sections~\ref{parcovers}--\ref{second} explain how a further descent
+makes rank-one Chabauty available on two twists.
+
 Two uses of the same tangent section explain the different descents
 in this paper. It supplies the square at $A$ in one orientation and
 at $G$ after reversal. Asking for $J$ in the first case leads to a
@@ -657,9 +683,306 @@ w^2=2a^4-36a^2b^2+160b^4
 \]
 for coprime integers. Odd $a$ fails modulo four. With $a=2c$, division by 16 gives $2c^4-9c^2b^2+10b^4$, again impossible modulo four for odd $b$. Thus the product of the image sizes is four, giving rank zero. Good reductions at 3 and 7 each have four points, so torsion has order at most four, attained by $(-1,4)$ of order four. No positive square abscissa occurs. This leaves only zero and infinity on the parameter line. In total eight masks have no usable rational parameter on the listed cover.
 
+\section{The parallel masks and the square Kummer surface}\label{parallel}
+Write $r=\rho$, $t=r^2$ and let $E_i$ denote $w^2=z^3-z$.
+\begin{theorem}\label{squarekm}
+Both parallel masks give the same signed surface $\mathrm{F4}^{+}$,
+birational over $\Q$ to $\operatorname{Km}(E_i\times E_i)$.
+Its geometric N\'eron--Severi determinant is $-16$ and its transcendental
+lattice is $\operatorname{diag}(4,4)$. On
+\[
+ E_t:\ V^2=U^3-3t^2U+t^2(t^2+1),\qquad E_r=E_t|_{t=r^2},
+\]
+the full groups over either rational or algebraically closed constants
+are free on $P=(t,t(t-1))$ and $Q=(t^2,t(t^2-1))$.
+The congruent-number pencil has four split $I_0^*$ fibres, ranks
+$1,2$ and torsion $(\Z/2)^2$ over both fields of constants.
+\end{theorem}
+\subsection{Signed coordinates and the common open set}
+
+Put $L=a^2-2ab-b^2, M=a^2+b^2,H=a^2+2ab-b^2$ and $g=4ab(a^2-b^2)$. Their squares are $M^2-g,M^2,M^2+g$. Use signed root coordinates $(l,m,h;l',m',h')$ modulo one common scalar. The equations in $\mathbf P^5$ are
+\[l^2+h^2=2m^2,\quad l'^2+h'^2=2m'^2,\quad h^2-m^2=h'^2-m'^2.\]
+Indeed their squared coordinates range over the plane $(R-D,R,R+D,S-D,S,S+D)$. The coordinate squaring map is finite, so this is a complete intersection. The five ratios to one plane coordinate are independent modulo squares by valuations at the five distinct numerator lines. Thus the generic cover is integral of degree 32, and purity and generic reducedness give integrality. Forgetting root signs would change the birational assertion.
+
+In the introductory array put $(e_0,u_0,v_0)=(E,X,Y)$.
+Here $D$ denotes the common step, distinguished from cell D by context.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llll@{}}\toprule
+Case & $(E,X,Y)$ & Triples & Remaining entries \\
+\midrule
+I & $(R,D,S-R)$ & JEA, BGF & C,D,H = $2R-S+(0,-D,D)$ \\
+II & $(S,D,R-S)$ & BGF, JEA & C,D,H = $2S-R+(0,-D,D)$ \\
+III & $((R+S)/2,(R-S)/2,D)$ & HAF, DJB & C,E,G = $(R+S)/2+(-D,0,D)$ \\
+\bottomrule\end{tabular}\end{center}
+
+Each triple lists low, middle, high in oriented order. Read the six signed roots back in that order. In particular swapping the two progressions changes the evaluation in I. The table follows by linear substitution and gives both directions, including III where the centre need not be square.
+
+For one conic let $A=2m+l+h$, $B=h-l$. Then $(L,M,H)(A,B)=4A(l,m,h)$ and on the parametrization $(A,B)=(4a^2,4ab)$. Use primes for the second conic. On $AA'BB'\ne0$ take
+\[x=A/B,\qquad y=xB'/A',\qquad r=A'/A.\]
+The inverse is $(L,M,H)(x,1);r(L,M,H)(x,y)$. This is precisely rescaling the two first arguments to agree, absorbing their squared scale ratio into $r$. Equality of gaps reduces to
+\[F=x^2-1-t y(x^2-y^2)=0.\]
+The excluded conic charts have zero triple or first argument zero ($A=0$), or second argument zero when $A\ne0,B=0$, likewise primed. To keep nonzero step remove $x^2=1$ as well. In homogeneous parameters $(a,b,d)$ use $x=a/b,y=d/b$ and $b(a^2-b^2)=td(a^2-d^2)$.
+
+The first Weierstrass chart on $E_t$ is given by
+\[\begin{gathered}U=t(t-y)/(1-ty),\quad V=t(t^2-1)x/(1-ty),\\
+x=V/[t(U-1)],\quad y=(U-t^2)/[t(U-1)].\end{gathered}\]
+The cubic residual $W=V^2-U^3+3t^2U-t^2(t^2+1)$ pulls back to $t^2(t^2-1)^2 F/(1-ty)^3$. Here $U-1=(t^2-1)/(1-ty)$.
+
+For the second chart let $n(z)=z^3-z$, $N=n(z)$. Take
+\[\begin{gathered}z=1/x,\quad s=y/x,\quad \tilde\rho=r,\quad n(z)=r^2 n(s),\\
+u=Ns,\quad v=N^2/r.\end{gathered}\]
+Then $v^2=u^3-N^2u$. Recover $s=u/N,r=N^2/v,x=1/z,y=s/z$. These give isomorphisms on the following common opens. On the affine $F$ chart require
+\[r(t^2-1)xy(x^2-1)(1-ty)\ne0.\]
+On the root chart impose the stated conic conditions and these tests by substitution. On the first affine cubic require $rt(t^2-1)(U-1)\ne0$ and the same tests on recovered $x,y$. On the second affine cubic require $Nv\ne0$ and $r^4\ne1$ with $r=N^2/v$ (then $1-ty=0$ would force $t^2=1$). The complements, including base infinities and zero sections, are exactly the deletions for this dictionary. These are chart exclusions, some removable on other charts. Positive distinct squares separately require all nine entries positive and the 36 pair differences nonzero.
+
+\subsection{A discriminant from the congruent pencil}
+
+Use Tate's algorithm, Shioda--Tate and the height and determinant formulas
+of \cite[Sections 4--6 and 11]{ss}. In particular
+\[
+ |\det\NS|=|\det\mathrm{Triv}|\det\mathrm{MW}_{\rm free}/|\mathrm{MW}_{\rm tor}|^2.
+\]
+The product of two copies of $E_i$ with coordinates $(z,w),(s,w')$
+has simultaneous negation quotient with invariant field generated
+by $z,s,r=w/w'$. Indeed adjoining $w$ recovers both factors and the
+involution changes its sign. The relation $n(z)=r^2n(s)$ therefore
+identifies the common open with a Kummer chart.
+
+Here $\Delta=64N^6,j=1728$. At infinity change $(u,v)$ by factors $z^{-4},z^{-6}$ so the local twist is $z^{-4}N$. At the four simple twist zeros $0,1,-1,\infty$ the valuations are $(2,\ge3,6)$ for $(a_4,a_6,\Delta)$ with separable auxiliary cubic having roots $0,\pm$ the leading unit. Thus four split $I_0^*$ give $U_{hyp}\oplus D_4(-1)^4$, Euler number 24 and $\chi=2$. The canonical bundle formula and $q=0$ over the line give K3.
+
+Over $B:w^2=n(z)$, identify the fiber with $B$ by $(u/N,v/(Nw))$. A section is exactly an odd morphism $B\to B$ (properness extends rational maps). By rigidity it is an endomorphism plus translation by a two-torsion point. Over $\mathbf C$ the lattice is stable under $i$ and hence homothetic to $\mathbf Z[i]$ by principality, so the endomorphisms are exactly $\mathbf Z[i]$, all defined over $\mathbf Q(i)$. Conjugation fixes $\mathbf Z$. Torsion in both cases is $O,(0,0),(\pm N,0)$.
+
+The basis maps $1,i$ give $(Nz,N^2),(-Nz,iN^2)$. A nonconstant endomorphism of degree $d$ has height $2d$ after the cover, since its graph meets zero in degree $d$ on the constant product with $\chi=0$. Divide by two downstairs. Thus the saturated Gram matrices are $[1]$ over $\mathbf Q(z)$ and $I_2$ geometrically. Equivalently each basis section hits the singular point at the three finite bad places, hence an outer nonidentity component with correction 1, and is smooth at infinity. Now $\rho_{NS}=18+2=20$, $\det NS=-4^4/4^2=-16$.
+
+The automorphism $(u,v)\mapsto(-u,iv)$ acts by $i$ on the holomorphic two-form $dz\wedge du/v$. It preserves the integral transcendental lattice, of rank two with complexification the two extreme Hodge lines. Its square there is $-1$. Thus this lattice is free of rank one over $\mathbf Z[i]$. A generator and its rotation are orthogonal of equal norm. Unimodularity of K3 cohomology gives determinant 16, hence $T=\langle4\rangle\oplus\langle4\rangle$.
+
+For the actual curve correspondence, $P$ has $(x,y)=(1,-1)$, $Q$ has $(1,0)$. They meet the deleted locus, mapping generically to $(z,u,v)=(1,0,0)$ on the singular model. On the resolution the chart $u/N=s,v/N=N/r$ has equation $(v/N)^2=N n(s)$, so these points are still nodes. Blowing up with coordinate $(v/N)/N=1/r$ parametrizes their separate outer components. Conversely $1,i$ have $s=z,-z$ and $r=1,-i$ respectively. They trace the lines $y=1,-1$ with $x=1/z$ on the degenerate $F$ fibers. For any odd map $(s,w')=\alpha(z,w)+T_2$ take $r=w/w'$ and apply the common chart wherever defined. For any first-pencil section in Section~\ref{parcovers} the congruent curve is explicitly $(z,u,v)=(b/a,n(b/a)d/a,n(b/a)^2/r)$, in particular a degree-two multisection for $P-Q$.
+
+\subsection{First pencil and saturation}
+
+Over the $t$ line $\Delta=-432t^4(t^2-1)^2$, $j=-6912t^2/(t^2-1)^2$. Substituting $t=r^2$ gives the invariants over $r$. At infinity with $q=1/t$ multiply coordinates by $q^2,q^3$, giving the same equation in $q$. At either end the valuations $(2,2,4)$ give IV, changing to $(4,4,8)$ and IV* after ramification. At $t=\pm1$ the unit $c_4=144t^2$ and double discriminant give $I_2$, each splitting into two places over $r$. The respective Euler numbers are 12 and 24. Thus $\chi=1,2$ and the second minimal surface is the K3 of the congruent pencil by birationality and minimality.
+
+At an additive place in characteristic zero the kernel of reduction is torsion-free by the formal logarithm and the connected smooth special group is additive. Consequently torsion injects into the component group of order three. At $I_2$ a three-torsion section must meet the identity component. Even taking maximal contributions at both additive places gives only $4/3<2$ or $8/3<4$, incompatible with height zero since $2\chi+2(S.O)$ is at least $2\chi$ for $S\ne O$. This proves trivial torsion in all four fields.
+
+Here are the local corrections in order $(PP,PQ,QQ)$ on the $t$ line.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llp{.56\linewidth}@{}}\toprule
+place & corrections & resolution data \\
+\midrule
+$0$ & $(2/3,2/3,2/3)$ & both reduce to the cusp, $V/t=-1$ in the limit, $U/t=1,0$ \\
+infinity & $(2/3,0,0)$ & $P'=(q,q(1-q))$, $Q'=(1,1-q^2)$ \\
+$1$ & $(1/2,1/2,1/2)$ & both at the node $(1,0)$ with $(U-1)/(t-1)=1,2$ in the limit \\
+$-1$ & $(0,0,1/2)$ & only $Q$ at the node \\
+\bottomrule\end{tabular}\end{center}
+
+Indeed the first blowup at zero gives $(V/t)^2=t(U/t)^3-3t(U/t)+1+t^2$, smooth on each indicated affine branch. At infinity use the same chart. After base change divide $U,V$ first by $r,r$ then by $r,r$ again in the base charts. In the second chart $(V/r^2)^2=1+r^2((U/r^2)^3-3U/r^2)+r^4$. The same signs and distinct coordinates locate the multiplicity-one ends away from further blowups. They are nonidentity since they lie above the singular point. At each node one blowup separates the indicated tangent directions, unchanged under étale pullback. The inverse Cartan diagonals for nonidentity multiplicity-one components are $2/3,4/3,1/2$ for $A_2,E_6,A_1$ respectively (solving $Cw=e_j$ at the end), and the mixed term equals the diagonal on a shared component, zero if one meets identity. Thus over $r$ double each additive entry and duplicate each multiplicative row.
+
+Neither section meets zero. Equality of abscissae away from infinity requires $t=0,1$, where the charts separate them. Hence $P.Q=0$. Subtracting these corrections from $(2\chi,\chi,2\chi)$ gives
+\[G_t=\tfrac16\begin{pmatrix}1&-1\\-1&2\end{pmatrix},\qquad G_r=2G_t.\]
+On the first surface $b_2=10$ by Euler number and $q_{irr}=0$. The trivial lattice has rank eight and absolute determinant $3^2 2^2=36$. The nonzero Gram determinant forces full rank, and the lattice generated by trivial classes and both sections has absolute determinant $36/36=1$. Integrality forces index one. On the K3 the trivial rank is 18 and determinant magnitude $3^2 2^4=144$. The corresponding determinant is $144/9=16$, precisely the independent determinant of the congruent pencil. Again the square of the index is one. Since both generators are rational, all four groups are freely generated by $P,Q$. In the basis $P,P+Q$ both matrices are scalar.
+
+For a rank increase use $w^2=r^4+1$, $(U,V)=(0,r^2w)$. The cover has four simple branch points, genus one and a rational point at zero. The new point is anti-invariant. At a branch point the original fiber is good, and the point reduces to nonzero two-torsion. Torsion specializes injectively there by the characteristic-zero formal group. Thus torsion would force order two globally, impossible since $V\ne0$. Taking the difference with the deck conjugate proves independence even over the old geometric group.
+
+\section{Thirty-six seventh-square covers on the parallel masks}\label{parcovers}
+\begin{theorem}\label{parresult}
+The four rows below give nine everywhere locally soluble covers apiece,
+of respective genera $4,8,12,4$. For the eighteen genus-four covers
+the two genus-two quotient Jacobians have ranks between two and five,
+as tabulated in Section~\ref{pairrank}. On the $P-Q$ bridge I.2
+Bremner's array occurs at $r=4/5$. Every nondegenerate rational lift
+there has class $34,-14$ or $-119$ in Section~\ref{second}.
+\end{theorem}
+
+Use $t=r^2$. The following triples are homogeneous, in the order $a,b,d$.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llll@{}}\toprule
+section & $a$ & $b$ & $d$ \\
+\midrule
+$P-Q$ & $8+t$ & $3t$ & $4-t$ \\
+$2P-Q$ & $8+20t-t^2$ & $8-4t-4t^2$ & $-16-10t-t^2$ \\
+$P-2Q$ & $64+80t+44t^2+t^3$ & $-64-80t+4t^2+5t^3$ & $-64-32t+16t^2-t^3$ \\
+$P+2Q$ & $t-8$ & $-3t$ & $-4-t$ \\
+\bottomrule\end{tabular}\end{center}
+
+Indeed $2P=(-2t,-t(t-1))$, $2Q=(t^2/4,t+t^3/8)$ by slopes $0,3t/2$. The four chord slopes are $-(t+2),(t-t^2)/(t+2),t(t+8)/(8-2t),(t-4)/2$. Apply $U=m^2-U_1-U_2,V=m(U_1-U)-V_1$ and the common chart. In particular $P-Q=(3t+4,(t+1)(t+8))$. The extra combination $2P+Q=(1,1-t^2)$ is on the boundary with $(a,b,d)=(1,0,1)$, step zero. Its formal tests collapse to $2-4t,8t-1,(1+4t)/2$ (smooth conics in $r$ with rational points at $r=1/2,1/2,1/2$ respectively), all excluded by repetition. On the $t$ line the remaining nondegenerate sections of height $\le 5/6$ produce no new covers. The height-$2/3$ sections $2P=(t-1:2t+1:t+2)$ and $2(P+Q)=(-t-1:2t-1:2-t)$ trace the same cell-ratio curves as $P-Q$ and $P+2Q$ respectively under the root-sign deck group (up to $D\mapsto-D$), while the height-$5/6$ classes $3P+Q$ and $3P+2Q$ are $\pm\sigma$-images of listed rows under the involution $\sigma:t\mapsto 1/t,\,b\leftrightarrow d$ (which swaps placements I and II with $\sigma(P)=-P$, $\sigma(Q)=2P+Q$).
+
+Each displayed row is generically distinct. Indeed $S$ has degree one higher than $R,D$ and $D/R$ is a nonconstant rational function of the nonconstant $a/b$. The nine coefficient triples in $R,S,D$ are distinct in each placement.
+
+For each row set $R=(a^2+b^2)^2,S=t(a^2+d^2)^2,D=4ab(a^2-b^2)$. The following is a factored specification of all 36 equations $W^2=f(r^2)$, indexed left to right within each block. Block III uses twice the square root.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lll@{}}\toprule
+block & polynomials $f(t)$ & missing-pair orbits \\
+\midrule
+I & $2R-S,2R-S-D,2R-S+D$ & BD, AF, AF \\
+II & $2S-R,2S-R-D,2S-R+D$ & BD, AF, AF \\
+III & $2(R+S-2D),2(R+S),2(R+S+2D)$ & AE, AJ, AE \\
+\bottomrule\end{tabular}\end{center}
+
+For example deleting C from the complement CDH leaves adjacent edges DH. The pairs CH and CD are knight moves. In CEG the corners CG are opposite. AB, AC, BE, BH cannot occur by adding one cell to either parallel mask, even after dihedral transport. Changing sections cannot change that combinatorial obstruction.
+
+In row order the degrees $m=\deg_t f$ are $5,9,13,5$ in every column. All constant and leading coefficients are signed powers of two. All polynomials are squarefree. An exact reproducible Euclidean certificate follows. Reduce modulo 47 except in row four column seven where use 43. The terminal monic remainders for each row are $(1,1,1,1,1,1,1,1,1)$. Full algorithm for these small certificates, using polynomial arithmetic over the indicated prime field, is
+
+\begin{lstlisting}
+A = f
+B = derivative(f)
+while B != 0:
+    while A != 0 and deg(A) >= deg(B):
+        A = A - lc(A)/lc(B) * t^(deg(A)-deg(B)) * B
+    A,B = B,A
+return A/lc(A)
+\end{lstlisting}
+
+Since $f(0)\ne0$, all $2m$ finite branch points are simple. At infinity use $1/r,W/r^m$ giving two smooth geometric points. The ordinary plane closure has just the singularity $[0:1:0]$ in coordinates $[r:W:Z]$, with two branches (each plane branch has multiplicity $m-1$, by these parameters). The weighted model is smooth. More precisely in the plane chart with W equal to one, setting the normalization parameter to $q=1/r$ gives local coordinates $(q^{m-1},q^m)$ times the same unit on each branch, with opposite leading units. Hurwitz gives genera $4,8,12,4$, with quotients $W^2=f(t)$ of genera $2,4,6,2$. The other involution quotient is $Y^2=tf(t)$ of the same quotient genus.
+
+\subsection{Local classification}
+
+All 36 curves have points over every completion, even off the finite chart exceptions. For the real place use $r=0$ in I and III and sufficiently large $r$ in II. At 2 take $r=1$ except row two where take $1/2$. At 3 take $r=1$. At 5 take infinity in I and zero in II. For III the three arguments at 5, in row order, are
+\[(1,1,1),\quad(7,1/8,1/3),\quad(1/23,1/4,4),\quad(2,2,2).\]
+For direct verification use $B(i,j)=j^{2m}f((i/j)^2)$ at each displayed fraction, with infinity $(1,0)$. Strip powers of $p$ from this nonzero integer. Each exponent is even and the unit is 1 modulo 8 at 2, 1 modulo 3 at 3 and in $\{1,4\}$ modulo 5. Smooth local points can be perturbed away from any finite exclusions.
+
+Here is a finite residue certificate for the remaining small primes. In each of the four rows the nine lists of failed primes are empty. This loop is exhaustive over the exact range required by the bound below.
+
+\begin{lstlisting}
+for p prime in [7,676]:
+    Q = {i*i mod p for i in 1..(p-1)/2}
+    for f in the table:
+        if lc(f) mod p in Q: continue
+        if no i in 0..(p-1)/2 has f(i*i) mod p in Q:
+            record p for f
+\end{lstlisting}
+
+A hit lifts by the derivative in $W$. For $p>676$ the reduction of $f(r^2)$ cannot be a constant times a square even geometrically. Its nonzero constant term would force a square root to be even, contradicting its odd half-degree. Remove square factors. The resulting smooth double cover has genus at most 12 and therefore at least $p+1-24\sqrt p$ points by Hasse--Weil. Discard at most 26 points above zeros of the original polynomial (a double root costs at most two) and two at infinity. The remainder is positive. This covers bad reduction primes too. Local solubility alone offers no global nondegenerate witness.
+
+\subsection{The AF point and its arithmetic}
+
+In the $P-Q$ row take column I.2. After dividing $W$ by two we have
+\[w^2=(2-t)G(t),\quad G=t^4-64t^3-336t^2-544t+1024,\qquad t=r^2.\]
+At $r=4/5$ the triple reduces to $(18,4,7)$. Multiply the two root triples by $5/4$ after including $r$ on the second. Then $R=425^2,S=373^2,D=138600$, giving
+\[\begin{pmatrix}565^2&23^2&222121\\289^2&425^2&527^2\\373^2&360721&205^2\end{pmatrix}.\]
+The two nonsquare entries lie strictly between the squares of 471 and 472, and of 600 and 601 respectively. This is Bremner's example \cite[pp.~289--290]{bremner} up to symmetry. The section label uses the displayed root signs. The genera four and two rule out an elliptic parametrization of either curve by Riemann--Hurwitz.
+
+There is an elementary descent constraint. Write $r=i/j$ in lowest terms, $A=2j^2-i^2$, $B=j^8G(i^2/j^2)$. Their gcd divides $1904=16\cdot7\cdot17$ by $G(2)=-1904$ and $(A,j)=1$. Neither vanishes ($2$ is nonsquare and $G$ has no rational square root argument, as follows also from the rational root test on the monic polynomial $G(r^2)$). Thus $A,B$ share a signed squarefree class $d$ supported on $2,7,17$. Requiring $dA,dB$ both square modulo 256 and modulo 3 leaves
+\[d\in\{1,34,238,-2,-14,-119\}.\]
+To reproduce, for each signed squarefree divisor of 238 and each modulus $M$ use $(i,j)=(k,1),(1,k)$ for $0\le k<M$ (scale a unit coordinate), testing membership of both values in $\{k^2\bmod M\}$. Discard if either modulus has no simultaneous solution. The witness has $d=34$.
+
+The plus genus-two quotient Jacobian has rational torsion exactly $C_2$ and positive rank. At the good primes 11 and 13 the counts are
+\[(\#C(\mathbf F_p),\#C(\mathbf F_{p^2}),\#J(\mathbf F_p))=(11,93,96),\quad(20,198,286)\]
+respectively. To reproduce them check the gcd with the derivative as above, then sum $1+\chi((2-t)G(t))$ over each field and add one at infinity, using $\chi(0)=0$ and the norm to compute the quadratic character over the extension. The last count is $(N_1^2+N_2)/2-p$ by the symmetric square. For odd primes of good reduction the entire rational torsion injects into $J(\mathbf F_p)$ (ramification index $e=1<p-1$, Katz), so $\#J(\mathbf Q)_{\mathrm{tors}}$ divides $\gcd(96,286)=2$, attained by the branch point at 2 minus infinity. The point $(1,9)$ minus infinity is nontorsion since it differs from its hyperelliptic conjugate in the Abel embedding. Pullback to the genus-four Jacobian preserves positive rank by norm composition. Faltings gives finiteness of rational points on every nondegenerate cover here. We now determine the ranks for the genus-four rows.
+
+\section{Ranks of the two quotients of each genus-four cover}\label{pairrank}
+
+Take $s=1,-1$ for $P-Q,P+2Q$ respectively.
+Take $a=t+8s$, $b=3st$ and $d=4s-t$. Then
+\[R=(a^2+b^2)^2,\ S=t(a^2+d^2)^2,\ D=4ab(a^2-b^2).\]
+Write $4f_i$ for the nine polynomials of Section~\ref{parcovers} in table order.
+
+The models are $w^2=f(r^2)$, one component of the vector at a time. The quotients are $w^2=f(t)$ and $y^2=tf(t)$ with $t=r^2,y=rw$. Inverting the second coordinate on the base gives the odd model $y'^2=x^5 f(1/x)$ with $x=1/t,y'=x^3 y$.
+
+Each pair is (plus rank, minus rank). In each case the dimension of the 2-Selmer group is the rank plus the last column, using the corresponding section value.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llccc@{}}\toprule
+Column & Orbit & $P-Q$ & $P+2Q$ & $\dim J[2](\Q)$ \\
+\midrule
+I.1 & BD & $4,3$ & $3,3$ & $0,1$ \\
+I.2 & AF & $4,3$ & $3,2$ & $1,2$ \\
+I.3 & AF & $3,2$ & $3,2$ & $1,1$ \\
+II.1 & BD & $3,4$ & $3,3$ & $0,1$ \\
+II.2 & AF & $2,3$ & $2,3$ & $1,2$ \\
+II.3 & AF & $3,4$ & $2,3$ & $1,1$ \\
+III.1 & AE & $5,4$ & $3,3$ & $0,1$ \\
+III.2 & AJ & $3,3$ & $2,2$ & $2,3$ \\
+III.3 & AE & $4,5$ & $3,3$ & $0,1$ \\
+\bottomrule\end{tabular}\end{center}
+
+For clarity, the last column gives one number for each of the two sections, common to its two quotient signs. The genus-four Jacobian rank is the sum, since the two pullbacks have complementary differential spaces and hence give an isogeny from the product.
+
+Use the involution of columns $\pi=(1\ 4)(2\ 6)(3\ 5)(7\ 9)$ for $P-Q$ and $(1\ 4)(2\ 5)(3\ 6)$ for $P+2Q$. Directly
+\[t^5 f_{\pi(i)}(16/t)=1024 f_i(t).\]
+Indeed $R,S$ interchange with this scaling and $D$ picks up the additional factor $-s$. This is an isomorphism exchanging plus and minus after scaling the ordinate. Thus either sign can supply the lower bound for its partner. Explicitly $(t,w)\mapsto(16/t,128w/t^3)$ maps the plus curve to the paired minus curve. In Appendix~\ref{gp}, the minus lower bounds for indices $11,12,13,15,16,18$ are short by one. Use the plus bounds at indices $14,15,10,12,16,18$, respectively. In particular Bremner's I.2 has ranks $(4,3)$ and genus-four Jacobian rank seven.
+
+The finite affine search with PARI height parameter 10000 returned $r=\pm1,\pm2,\pm4$ throughout $P-Q$ and $\pm2$ throughout $P+2Q$. These have $R=S$ or $D=0$. The only extras were $\pm4/5$ in I.2 and $\pm5$ in II.3 of $P-Q$, related by $r\mapsto4/r$ and giving the same Bremner orbit by exchange and reversal of the progressions. The row $P+2Q$ has $R=S$ at $r=\pm2$. Zero and infinity cannot contribute a distinct positive square since one of the progression centres vanishes after homogeneous scaling. No search cutoff is used for an upper bound or a uniqueness claim.
+
+\subsection{Descent certificate}
+
+We describe the certificate implemented in Appendix~\ref{gp}. Use standard odd-degree hyperelliptic 2-descent (Schaefer's Kummer map, see \cite{schaefer,stoll}). For $y^2=g(x)$ of degree $2h+1$ and leading coefficient $c$, take $X=cx$, $Y=c^h y$, $f=c^{2h}g(X/c)$ monic. In the product of the fields of the irreducible factors of $f$, write $\theta$ for the tautological root. The Kummer image of a point relative to infinity is $X-\theta$, and for a divisor one multiplies and takes norms. The ambient cohomology is the square-norm kernel modulo squares, by the split norm sequence on signs for odd degree. For the branch subset of a monic factor $H$, use $(-1)^{\deg H}H(\theta)$ off that factor and the analogous expression for the complement on it, since the total branch sum is principal. Rational 2-torsion has dimension number of factors minus one.
+
+Outside the primes dividing $2\operatorname{disc} f$ the local image is unramified by good reduction and étaleness of doubling. Equivalently these are exactly the even valuations, by the dimension of the norm kernel on unit classes. Each factor field has certified odd class number (\texttt{bnfcertify} with full certification). Thus the global candidates have representatives in the S-units, since an ideal whose square is principal in the S-class group is principal there. The code takes an S-unit basis including torsion in each factor separately. Rows of $A$ first impose sign and valuation parity of the total norm.
+
+At each bad prime, \texttt{loc} gives valuation parity followed by unit logarithms modulo two in the even cyclic factors modulo $\mathfrak p^{2e+1}$ at 2 or $\mathfrak p$ elsewhere. This is exact by Hensel. The \texttt{idealaddtoone} adjustment clears denominators at other primes over the same rational prime by a square which is a unit at the selected prime. At infinity use the real signs. The local image dimension is the number of local field factors minus one, plus $h$ at 2 (apply doubling to an open subgroup isomorphic to $\mathbb Z_p^h$ and the finite quotient). At infinity it is $(r_1-1)/2$ by the real components, equivalently by the real torus doubling formula. A zero-dimensional finite-place image at an odd prime with one factor imposes no extra condition since the local norm kernel itself is zero.
+
+The program in Appendix~\ref{gp} generates actual divisor images until these dimensions are attained, with explicit failure guards. For the quadratic algebra with generator $t$ and $r=g(t)$, put $a=\operatorname{Tr}(r)/2$. If $w^2=N(r)$ and $s=(a\pm w)/2$ is a nonzero square, then $\sqrt s+(r-a)/(2\sqrt s)$ squares to $r$. This proves the degree-two construction, including split algebras. The p-adic square decisions retain at least three relative digits. The left nullspace of each local image imposes linear constraints on the global columns. Thus the nullity of $A$ is the exact Selmer dimension. The independent lower bound uses the rank of the stacked localization matrix $R$ of genuine global classes. Subtract the rational 2-torsion dimension from both. The ranges used to find divisors and the extra good primes need no exhaustiveness because independence and the local dimensions certify the bounds.
+
+\section{A second descent on the Bremner bridge}\label{second}
+
+Return to the quartic $G$ of Section~\ref{parcovers}. The six square
+classes found there give the simultaneous conditions
+\[d(2-r^2)=z^2,\qquad dG(r^2)=v^2.\]
+The first equation is a conic, with trivial Jacobian. The second is genus three with elliptic quotient $v^2=dG(t)$ and genus-two quotient $C_d:y^2=dtG(t)$, $y=rv$. Thus the following is a descent on necessary quotients of the covers. The full fibre product also has the original genus-four factor.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}ccccc@{}}\toprule
+$d$ & Elliptic rank & $\rk J(C_d)$ & Dyadic survivors & Nondegenerate lifts \\
+\midrule
+$1$ & $2$ & $1$ & $1$ & none \\
+$34$ & $2$ & $2$ & $2$ & Bremner, uniqueness open \\
+$238$ & $0\text{--}2$ & $0\text{--}1$ & $0$ & none \\
+$-2$ & $1$ & $1$ & $1$ & none \\
+$-14$ & $1$ & $2$ & $1$ & open \\
+$-119$ & $0\text{--}1$ & $0\text{--}1$ & $1$ & open \\
+\bottomrule\end{tabular}\end{center}
+
+The fourth column counts Selmer elements with zero-root component $d$
+surviving the dyadic tests below. An interval records lower and upper
+bounds. The upper endpoint is the $2$-Selmer dimension less the dimension
+of rational $2$-torsion, zero for the elliptic models and one for $C_d$.
+The binary quartic Jacobian formula applied to $dG$ gives
+\[Y^2=X^3-336dX^2+30720d^2X+5866496d^3.\]
+The extra quadratic divisor for 34 has polynomial $17t^2-64t+128$. The degenerate values 1,4,16 have respective classes $1,-2,-14$. For $16/25$ the first factor is $34/25$ and $25^4 G(16/25)=34\cdot2448^2$.
+
+\subsection{Why 238 disappears}
+
+Project the Selmer group of $C_d$ to the factor at zero. For a finite nonzero lift this class must be $d$ since $X=dr^2$. At 2 cover the projective line by integral $r$ and even $1/r$. On either chart write $t=a^2$ at the centre of a disk $a+2^m\mathbb Z_2$. The two square tests use $d(2-t),dG(t)$ or $d(2t-1),dt^4G(1/t)$ in the reciprocal chart. The Kummer representative has components $dt-\theta$ (replace the zero-root component by $d$), or $d-t\theta$. All these integral expressions change by multiples of $2^m$. A value with valuation strictly less than $m-2$ in rational normalization has constant square class on the disk. Discard if a settled test fails, record the vector when all are settled, otherwise subdivide into both children. The depth guard never fires. Intersecting with the localized global candidates leaves the counts above, in particular zero for 238. This is a global descent obstruction, even though the original bridge is everywhere locally soluble.
+
+\subsection{Coleman calculation at 5 for 1 and -2}
+
+Both curves have good reduction (gcd with the derivative modulo five is one). Use $P=(a,b)=(1,9),(4,288)$ respectively. In coordinates dual to $dx/y,x\,dx/y$, the line of the Mordell--Weil logarithm reduces to $(1,0)$ and $(1,1)$ respectively. Here is a computation including how to recover the logarithm without a Jacobian arithmetic library.
+
+Take $z=x-a$. In the basis $1,x,\ldots,x^{\lfloor n/2\rfloor},y,xy,\ldots,x^{\lfloor(n-5)/2\rfloor}y$ of functions with pole bounded by $n\infty$ (the routine \texttt{calc} translates $x$ to $z$), find a nonzero linear combination vanishing to order $n$ at the reduction of P. Take the primitive integer kernel vector for the first $n-2$ rows, which the outputs below verify lifts the required line, and write $u,v,5r,5s$ for coefficients in degrees $n,n+1,n-1,n-2$ in its expansion. The two outputs $(n,u,v,r,s)$ modulo five apart from $n$ are $(5,4,1,1,4)$ and $(44,2,3,1,3)$.
+
+For details, on the special fibre this function has divisor $n(P-\infty)$. Its lifted zeros all reduce to P and sum to zero in the Abel embedding. In the formal disk their monic Weierstrass polynomial is $z^n+5\sum_{j<n}b_j z^j$. Dividing by the unit series gives $b_{n-2}=s/u$ and $b_{n-1}=r/u-sv/u^2$ modulo five. These formulas use the exact vanishing of every lower jet. Newton sums give $\sum z_i=-5b_{n-1}$ and $\sum z_i^2=-10b_{n-2}$ modulo 25. There are at most two moving zeros, each of valuation at least $1/2$. Integrating powers of degree $k-1$ for $k\ge3$ contributes valuation at least $k/2-v_5(k)$, with the trace integral and divisible by 25. Thus $(b/5)n\log(P-\infty)$ (where $b$ is the $y$-coordinate of $P=(a,b)$) has reduction
+\[ (m,am+l),\qquad l=s/u,\quad m=r/u-lv/u-l y'(a)/b.\]
+There is also a direct interpretation in Mumford coordinates. Reduce
+$n(P-\infty)$ by Cantor addition. For reproducibility start with
+$(x-a,b)$, add the same point $n-1$ times and work over $\Q$.
+For a pair $(U,V)$ with $U(a)\ne0$, interpolate $V$ modulo $U$
+and $b$ at $a$ by adding $(b-V(a))U/U(a)$ to $V$ and multiply $U$
+by $x-a$. At a repeated point interpolate the next Taylor coefficient
+of the branch through $P$ instead. For an opposite point cancel $x-a$
+from $U$. Whenever the degree exceeds two replace $U$ by the monic
+associate of $(dxG(x)-V^2)/U$ and $V$ by $-V$ modulo the new $U$.
+The final monic polynomials reduce to $x^2$ for $(d,n)=(1,5)$
+and $(x-1)^2$ for $(-2,44)$. The first pair lies over the Weierstrass
+point at zero and the second over the two conjugate points at one.
+Each pair cancels on the special fibre. The tangent of the Abel map
+at abscissa $c$ has direction $(1,c)$, using $y$ as parameter at a
+branch point. The jet calculation above verifies that the first
+nonzero logarithms have precisely these directions.
+
+The vectors are $(4,0),(2,2)$, both nonzero. Since the ranks are one, a primitive annihilating differential therefore reduces respectively to $x\,dx/y$ and $(x-1)\,dx/y$ up to units. At any residue where it is nonzero, at most one rational point lies in the disk. Indeed the integral between two such points has valuation equal to their parameter difference by the unit linear term on a 5-adic disk, whereas the logarithm annihilator forces it to vanish.
+
+For $d=1$ the only finite residue abscissae are 0 and 1. At zero the necessary square $2-x$ fails. The other disks, including infinity, are accounted for by $(1,\pm9)$ and infinity. For $d=-2$ the finite abscissae are $0,2,3,4$, so there is no vanishing disk, including at infinity. The entire rational list is
+\[\infty,\ (0,0),\ (-8,\pm576),\ (-2,\pm72),\ (4,\pm288).\]
+Only 4 can give a nonzero rational square abscissa. Both classes thus give only degenerate bridge points. The rank bound one for $-119$ alone gives no computed logarithm line here. Thus only $\{34,-14,-119\}$ remain for nondegenerate lifts. Uniqueness of Bremner's array is open. This proves Theorem~\ref{parresult}.
+
+
 \section{Degenerate multiples on the F9-like pullback}\label{multiples}
 We now ask what happens to three sections under specialization along
-an elliptic base. This problem concerns the explicit congruent-number elliptic family $\mathrm{F4}{+}$ displayed below (arising from the parallel six-cell patterns $ABEFGJ,ABDFHJ$). On $C\colon s^2=x^3-2x$ take $G=(2,2)$ and set $\rho=1/s$. On
+an elliptic base. This problem concerns the $r$-pencil of Theorem~\ref{squarekm} with $r=\rho$ (arising from the parallel six-cell patterns $ABEFGJ,ABDFHJ$). On $C\colon s^2=x^3-2x$ take $G=(2,2)$ and set $\rho=1/s$. On
 \[
  Y^2=X^3-3\rho^4X+\rho^4(\rho^4+1)
 \]
@@ -1583,6 +1906,15 @@ numbers, trace sums, cohomology and saturation arguments are in the
 text. The finite-field program determines the specified traces
 independently of Lean.
 
+For Theorems~\ref{squarekm} and~\ref{parresult} the kernel checks
+the progression maps, changes of variables, chord identities, numerical
+height and index implications, bridge identities, Bremner coordinates,
+quartic remainder, reciprocal scaling and the two residue implications
+at five. The Kummer identification, resolution, endomorphisms,
+specialization, genera, local solubility, Jacobian counts, number fields,
+Selmer calculations and Coleman integrals use the proofs and algorithms
+in the text and Appendix~\ref{gp}. The explicit audit covers 263 theorems.
+
 For Theorem~\ref{p3} the kernel checks scaling on the actual
 chord functions, the identities used in duplication and polarization,
 the numerator interval, the complete finite list and the reduction
@@ -1616,22 +1948,25 @@ residue fields.
 \appendix
 \lstset{aboveskip=3pt,belowskip=3pt}
 \section{Formal specification in Lean 4.36.0}\label{app:lean}
-Extract the ten attachments preserving the indicated relative paths; with poppler, run \texttt{mkdir -p SixOfNineCert} and then \texttt{pdfdetach -saveall main.pdf} from an empty working directory.
-If a reader flattens filenames, place the six module files in
+Extract the twelve attachments preserving their relative paths.
+With Poppler run \texttt{mkdir -p SixOfNineCert} and then \texttt{pdfdetach -saveall /path/to/main.pdf} from an empty working directory.
+If a reader flattens filenames, place the eight module files in
 \texttt{SixOfNineCert/} and leave \texttt{SixOfNineCert.lean} at the
 package root with the toolchain, Lake configuration and manifest.
 The manifest has no external packages. From that root run
 \begin{lstlisting}
+export LEAN_NUM_THREADS=2
 lake build
 grep -rnE '\b(sorry|admit|native_decide|axiom)\b' SixOfNineCert SixOfNineCert.lean
 lake env lean SixOfNineCert/AxiomCheck.lean
 \end{lstlisting}
 The grep command exits 1 with no matches. The other commands exit 0.
-The 223 explicit theorem declarations comprise 90 in the atlas, 35
+The 263 explicit theorem declarations comprise 90 in the atlas, 35
 in the genus-seven proof, 37 in the multiples proof, 51 in the bridge
-and 10 in the summary. Of these, 12 use no axioms, 15 use only
-\texttt{propext}, 7 use \texttt{propext} and \texttt{Quot.sound},
-and 189 use these two and \texttt{Classical.choice}.
+and 10 in the summary, together with 36 in \texttt{F4PlusClosure}
+and four in \texttt{F4Bridges}. Of these, 20 use no axioms, 15 use only
+\texttt{propext}, 10 use \texttt{propext} and \texttt{Quot.sound},
+and 218 use these two and \texttt{Classical.choice}.
 
 \subsection{Definitions and data}
 Within \texttt{SixOfNineCert} the four namespaces are
@@ -1903,6 +2238,133 @@ theorem quarticData :
 end SixOfNineCert
 \end{lstlisting}
 Here \texttt{count13 k} in \texttt{Bridge.Cover} counts the points of the reduction modulo $13$ over $\F_{13}[z]/(z^2-k)$ via the quadratic-character sum, including the point at infinity.
+
+\subsection{Parallel pencils and bridge certificates}
+The two additional modules import only \texttt{Std}. In namespace
+\texttt{Wave5N}, the maps \texttt{L,M,H,gap} take the homogeneous
+arguments of Section~\ref{parallel}. The predicates are expressed by
+vanishing of the residuals \texttt{W} and \texttt{F}. For example,
+\texttt{forward} and \texttt{backward} compare the two charts after
+clearing denominators. The integer theorems \texttt{saturation}
+and \texttt{divisorBound} consume determinant equalities or bounds.
+Their geometric hypotheses are supplied by the two fibrations.
+The four statements in namespace \texttt{Wave6S} are reproduced below.
+In \texttt{reciprocal} the gap uses unsigned $3t$ before multiplying
+by the section sign.
+\begin{lstlisting}
+namespace Wave6S
+open Lean.Grind
+set_option maxHeartbeats 6000000
+variable {K : Type} [CommRing K]
+
+def quartic (x : K) := x^4-64*x^3-336*x^2-544*x+1024
+
+theorem descent (x : K) :
+    quartic x + 1904 = (x-2)*(x^3-62*x^2-460*x-1464) := by
+  unfold quartic
+  grind
+
+theorem witness :
+    (25 : Int)^4 * 1024 - 544*16*25^3 - 336*16^2*25^2 -
+      64*16^3*25 + 16^4 = 34*2448^2 := by decide
+
+theorem reciprocal (s t : K) (h : s^2=1) :
+    let a := t+8*s
+    let b := 3*t
+    let d := 4*s-t
+    let u := 16+8*s*t
+    let v := 48
+    let w := 4*s*t-16
+    t*(u^2+v^2)^2 = 1024*t*(a^2+d^2)^2 ∧
+    16*(u^2+w^2)^2 = 1024*(a^2+b^2)^2 ∧
+    t*4*u*v*(u^2-v^2) = -1024*s*4*a*b*(a^2-b^2) := by
+  grind
+
+theorem residueFive :
+    (∀ x y : Fin 5, (y.val^2)%5 =
+      (x.val*(x.val^4+x.val^3+4*x.val^2+x.val+4))%5 →
+      x.val = 0 ∨ x.val = 1) ∧
+    (∀ x y : Fin 5, (y.val^2)%5 =
+      (3*x.val*(x.val^4+x.val^3+4*x.val^2+x.val+4))%5 →
+      x.val = 0 ∨ x.val = 2 ∨ x.val = 3 ∨ x.val = 4) := by decide
+
+end Wave6S
+\end{lstlisting}
+
+\section{Reproducing the bridge descents}\label{gp}
+Save the listing as \texttt{replay.gp}. With PARI/GP 2.13.3 (Section~\ref{adj} used 2.19.1; both~\cite{pari}) run
+\begin{lstlisting}
+gp -fq -s 256M replay.gp
+\end{lstlisting}
+Wrapped lines in the typeset listing continue the same source line.
+Indices 1--9 and 10--18 denote $P-Q$ and $P+2Q$ in table order.
+Signs 0 and 1 denote plus and minus. Read the bounds in conjunction
+with the reciprocal isomorphism of Section~\ref{pairrank}.
+For each twist the elliptic interval precedes the genus-two interval
+and the dyadic count. The two jet vectors follow. The final loops
+report the bounded search, cubic factors, torsion dimensions and the
+primitive-pair test modulo 3 and 256.
+\begin{lstlisting}[breakindent=1em]
+F(s,t)={my(a=t+8*s,b=3*s*t,d=4*s-t,R=(a^2+b^2)^2,S=t*(a^2+d^2)^2,D=4*a*b*(a^2-b^2));[2*R-S,2*R-S-D,2*R-S+D,2*S-R,2*S-R-D,2*S-R+D,2*(R+S-2*D),2*(R+S),2*(R+S+2*D)]/4}
+T=concat(F(1,x),F(-1,x));
+disk(a,m,p,h)={
+my(t=a^2,b=c*if(h,2*t-1,2-t),q=c*if(h,subst(G,x,1/x)*x^4,G),v=subst(q,x,t),e=2*(p==2),z=vector(n,k,if(h,c-t*th[k],if(th[k]==0,c,c*t-th[k]))));
+if(m>20,error("depth"));
+if((valuation(b,p)+e<m&&!issquare(b+O(p^(m))))||(valuation(v,p)+e<m&&!issquare(v+O(p^m))),return());
+if(valuation(b,p)+e<m&&valuation(v,p)+e<m,
+my(ok=1);for(k=1,n,for(j=1,#L[k],my(P=L[k][j]);if(nfeltval(B[k],z[k],P)>=(m-e)*P[3],ok=0)));
+if(ok,listput(LL,loc(z));return()));
+for(i=0,p-1,disk(a+i*p^m,m+1,p,h))}
+quad(g,h,p)={
+my(t=Mod(x,h),r=subst(g,x,t),a=trace(r)/2,b=norm(r),w);
+if(!poldisc(h)||!b,return(0));
+if(!p,if(!issquare(b,&w),return(0)),my(e=valuation(b,p));if(!issquare(b+O(p^(e+40))),return(0));w=sqrt(b+O(p^(e+40))));
+for(i=0,1,my(s=(a+(-1)^i*w)/2);if(s!=0&&(!p||padicprec(s,p)-valuation(s,p)>=3)&&issquare(s),return(vector(n,k,c^2*subst(h,x,th[k]/c)))));
+0}
+lg(b,P,I,z)={my(v=nfeltval(b,z,P),u=nfeltdiv(b,z,nfeltpow(b,P[2],v)),a=valuation(denominator(u),P[1]));if(a,u=nfeltmul(b,u,nfeltpow(b,idealaddtoone(b,P,idealdiv(b,P[1]^a,idealpow(b,P,a*P[3])))[2],2)));if(nfeltval(b,u,P)||denominator(u)%P[1]==0,error("unit"));my(w=ideallog(b,u,I));concat([v],[w[j]|j<-[1..#w],I.cyc[j]%2==0])}
+loc(z)={Mod(concat(vector(n,k,concat(vector(#L[k],j,lg(B[k],L[k][j],Ia[k][j],z[k])))))~,2)}
+realv(z)={Mod(concat(vector(n,k,[s<0|s<-nfeltsign(B[k],z[k])]))~,2)}
+pt(a)={vector(n,k,a-th[k])}
+addloc(z)={my(v=loc(z));if(matrank(matconcat([M,v]))>#M,M=matconcat([M,v]))}
+initloc(p)={L=vector(n,k,idealprimedec(B[k],p));Ia=vector(n,k,vector(#L[k],j,idealstar(B[k],idealpow(B[k],L[k][j],if(p==2,2*L[k][j][3]+1,1)),1,if(p==2,0,2))))}
+run(g)={
+local(c=pollead(g),f=subst(g,x,x/c)*c^(poldegree(g)-1),H=Vec(factor(f)[,1]),n=#H,B=[bnfinit(h,1)|h<-H],th=[Mod(x,h)|h<-H],S=Vec(factor(abs(2*poldisc(f)))[,1]),U=List(),Z=List(),L,Ia,M,D,A,R,K,W);
+for(k=1,n,b=B[k];if(!bnfcertify(b)||b.no%2==0,error("class"));for(v=1,1,my(V=bnfunits(b,concat([idealprimedec(b,p)|p<-S]))[1]);for(j=1,#V,listput(U,vector(n,l,if(l==k,nfbasistoalg(b,nffactorback(b,V[j])),1))))));
+for(k=1,n,my(h=H[k],q=f/h);listput(Z,vector(n,l,if(l==k,(-1)^poldegree(q)*subst(q,x,th[l]),(-1)^poldegree(h)*subst(h,x,th[l])))));
+for(a=1,1,my(X=Set([v[1]|v<-hyperellratpoints(g,10000)]));for(j=1,#X,if(subst(g,x,X[j]),listput(Z,pt(c*X[j])))));
+for(a=-32,32,for(b=-50,50,my(z=quad(g,x^2+a*x+b,0));if(z,listput(Z,z))));
+if(g==34*x*G,listput(Z,quad(g,x^2-64/17*x+128/17,0)));
+U=Vec(U);Z=Vec(Z);
+A=Mat([Mod(vector(#S+1,j,if(j==1,normprod<0,valuation(normprod,S[j-1])))~,2)|normprod<-[prod(k=1,n,nfeltnorm(B[k],z[k]))|z<-U]]);
+R=Mat([realv(z)|z<-Z]);D=Mat([realv(z)|z<-U]);
+RR=R;for(a=-200,200,if(subst(f,x,c*a)>0,RR=matconcat([RR,realv(pt(c*a))])));
+my(rr=(matsize(R)[1]-1)/2);if(matrank(RR)!=rr,error("real"));
+A=matconcat([A;matker(RR~)~*D]);
+for(j=1,#S,my(p=S[j]);initloc(p);W=Mat([loc(z)|z<-Z]);R=matconcat([R;W]);M=matimage(W);D=Mat([loc(z)|z<-U]);my(d=sum(k=1,n,#L[k])-1+(poldegree(g)\2)*(p==2));
+for(i=0,500,if(#M==d,break);my(a=c*(-1)^i*(i\2)/if(i>300,p^2,1),v=subst(f,x,a));if(v&&issquare(v+O(p^(valuation(v,p)+4))),addloc(pt(a))));
+for(l=-4,4,if(#M==d,break);for(a=-14,14,if(#M==d,break);for(b=-12,12,if(#M==d,break);my(z=quad(g,x^2+a*p^l*x+b*p^(2*l),p));if(z,addloc(z)))));
+if(#M<d,error("local",p));if(#M>d,error("large"));
+if(#M==d&&d,A=matconcat([A;matker(M~)~*D])));
+forprime(p=3,43,if(!setsearch(S,p),initloc(p);R=matconcat([R;Mat([loc(z)|z<-Z])])));
+print(matrank(R)-n+1,"..",#U-matrank(A)-n+1);
+if(poldegree(g)==5&&subst(g,x,0)==0,
+my(Q=lift(matker(A)));V=List();
+for(i=0,2^#Q-1,my(w=Q*vector(#Q,j,bittest(i,j-1))~,z=vector(n,k,prod(l=1,#U,U[l][k]^(w[l]%2))));if(issquare(c*nfeltnorm(B[1],z[1])),listput(V,z)));
+for(jj=1,1,my(p=[2,3,7,17][jj]);initloc(p);LL=List();disk(0,0,p,0);disk(0,1,p,1);V=select(z->setsearch(Set(Vec(LL)),loc(z)),Vec(V));print("dyadic ",#V)));
+}
+for(i=1,18,for(j=0,1,print1(i," ",j," ");run(if(j,subst(T[i],x,1/x)*x^5,T[i]))))
+G=T[2]/(2-x);
+for(k=1,6,d=[1,34,238,-2,-14,-119][k];e=ellfromeqn(y^2-d*G);print(d," ",e," ",Set([z[1]|z<-hyperellratpoints(d*G,50)]));run(x^3+e[2]*x^2+e[4]*x+e[5]);run(d*x*G))
+calc(d,a,b,p)={
+my(h=subst(d*x*G,x,a+x),Y=b*sqrt((h+O(x^300))/b^2),m);
+for(n=5,180,my(V=concat([x^i|i<-[0..n\2]],[x^i*Y|i<-[0..(n-5)\2]]),M=matrix(n,#V,i,j,polcoef(V[j],i-1)),K=matker(Mod(M,p)));if(#K,my(J=matkerint(M[1..n-2,]),z=sum(j=1,#V,J[j,1]*V[j]),u=polcoef(z,n),v=polcoef(z,n+1),r=polcoef(z,n-1)/p,s=polcoef(z,n-2)/p,l=s/u,m=r/u-l*v/u-l*polcoef(Y,1)/b);print([n,Mod(m,p),Mod(a*m+l,p),Mod([u,v,r,s],p)]);break))}
+calc(1,1,9,5)
+calc(-2,4,288,5)
+for(i=1,18,print(i," ",Set([z[1]|z<-hyperellratpoints(subst(T[i],x,x^2),10000)])))
+for(k=1,6,d=[1,34,238,-2,-14,-119][k];print(factor(x^3-336*d*x^2+30720*d^2*x+5866496*d^3)~))
+print([#factor(T[i])[,1]-1|i<-[1..18]])
+forstep(d=-238,238,1,if(d&&238%d==0&&vecmin([vecmax([max(issquare(Mod(d*(2-i^2),m)),0)*issquare(Mod(d*subst(G,x,i^2),m))+issquare(Mod(d*(2*i^2-1),m))*issquare(Mod(d*subst(x^4*subst(G,x,1/x),x,i^2),m))|i<-[0..m-1]])|m<-[3,256]]),print(d)))
+\end{lstlisting}
 
 \bibliographystyle{amsplain}
 \bibliography{references}

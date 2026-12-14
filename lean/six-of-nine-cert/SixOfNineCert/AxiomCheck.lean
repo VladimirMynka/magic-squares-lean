@@ -1,4 +1,4 @@
-import SixOfNineCert.MainTheorems
+import SixOfNineCert
 
 #print axioms SixOfNineCert.Atlas.conic
 #print axioms SixOfNineCert.Atlas.conicInv
@@ -223,3 +223,43 @@ import SixOfNineCert.MainTheorems
 #print axioms SixOfNineCert.quotientModel
 #print axioms SixOfNineCert.dyadicExclusion
 #print axioms SixOfNineCert.quarticData
+#print axioms Wave6S.descent
+#print axioms Wave6S.witness
+#print axioms Wave6S.reciprocal
+#print axioms Wave6S.residueFive
+#print axioms Wave5N.progression
+#print axioms Wave5N.inverseConic
+#print axioms Wave5N.commonGap
+#print axioms Wave5N.symmetric
+#print axioms Wave5N.congruent
+#print axioms Wave5N.forward
+#print axioms Wave5N.backward
+#print axioms Wave5N.invariants
+#print axioms Wave5N.chord
+#print axioms Wave5N.twist
+#print axioms Wave5N.bridge
+#print axioms Wave5N.bremnerCurve
+#print axioms Wave5N.bremner
+#print axioms Wave5N.heights
+#print axioms Wave5N.saturation
+#print axioms Wave5N.torsion
+#print axioms Wave5N.twicePminusQ
+#print axioms Wave5N.PminusTwiceQ
+#print axioms Wave5N.PplusTwiceQ
+#print axioms Wave5N.boundary
+#print axioms Wave5N.congruentSections
+#print axioms Wave5N.gram
+#print axioms Wave5N.magic
+#print axioms Wave5N.componentBound
+#print axioms Wave5N.discriminants
+#print axioms Wave5N.descent
+#print axioms Wave5N.doubles
+#print axioms Wave5N.congruentInverse
+#print axioms Wave5N.divisorBound
+#print axioms Wave5N.witnessCells
+#print axioms Wave5N.placementIII
+#print axioms Wave5N.congruentGram
+#print axioms Wave5N.congruentHeight
+#print axioms Wave5N.bremnerLift
+#print axioms Wave5N.minusTrace
+#print axioms Wave5N.rootScale

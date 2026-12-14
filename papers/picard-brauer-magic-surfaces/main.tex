@@ -52,22 +52,24 @@
 \newcommand{\bX}{\overline X}
 \newcommand{\bU}{\overline U}
 \newtheorem{proposition}[theorem]{Proposition}
-\title[Picard lattices and Brauer--Manin obstructions]{Integral Picard lattices and Brauer--Manin obstructions on magic square surfaces}
+\title[Picard lattices, Brauer--Manin and orbifold covers]{Integral Picard lattices, Brauer--Manin obstructions, and orbifold covers of magic square surfaces}
 \author{Vladimir Mynka}
+\urladdr{https://orcid.org/0009-0007-0538-3716}
 \date{December 2026}
-\thanks{Vladimir Mynka is the sole author, directed the research and
+\thanks{Vladimir Mynka (ORCID: 0009-0007-0538-3716) is the sole author, directed the research and
 takes full scientific responsibility. The multi-agent workflow included
 OpenAI GPT-6.3-Astra for mathematical proofs, computations, Lean~4.36.0
 certificates and manuscript drafting, Claude Opus~5.5 for independent
 adversarial mathematical refereeing, braid-free verification of selected
 N\'eron--Severi lattices, independent Galois cohomology checks and Lean
 audits, and Gemini for orchestration and build verification.
-Section~\ref{sec:boundary} specifies the verification boundary.}
+Section~\ref{sec:boundary} specifies the verification boundary, including
+the external Todd--Coxeter check and mathematical arguments outside Lean.}
 \newcommand{\attachlean}[1]{%
   \IfFileExists{../../lean/picard-brauer-cert/#1}%
     {\embedfile[filespec={#1}]{../../lean/picard-brauer-cert/#1}}%
     {\IfFileExists{#1}{\embedfile[filespec={#1}]{#1}}{}}}
-\pdfinfo{/Title (Integral Picard lattices and Brauer-Manin obstructions on magic square surfaces) /Author (Vladimir Mynka)}
+\pdfinfo{/Title (Integral Picard lattices, Brauer\string\205Manin obstructions, and orbifold covers of magic square surfaces) /Author (Vladimir Mynka)}
 \raggedbottom
 \begin{document}
 \attachlean{lean-toolchain}
@@ -77,6 +79,7 @@ Section~\ref{sec:boundary} specifies the verification boundary.}
 \attachlean{PicardBrauerCert/Picard9of9.lean}
 \attachlean{PicardBrauerCert/BrauerManin.lean}
 \attachlean{PicardBrauerCert/MainTheorems.lean}
+\attachlean{PicardBrauerCert/OrbifoldCovers.lean}
 \attachlean{PicardBrauerCert/AxiomCheck.lean}
 \begin{filecontents*}[nosearch]{records.cjs}
 const fs=require("node:fs"), assert=require("node:assert/strict")
@@ -489,8 +492,10 @@ function audit(T,F){
   }
   console.log(T,'Gram integral, G stable, determinant valuation',v)
 }
-isolate()
-for(let T of [...masks,238])calc(T)
+if(require.main===module){
+  isolate()
+  for(let T of [...masks,238])calc(T)
+}else module.exports={arrange,initial,compare,grid,cells,masks,bits,lattice,data}
 \end{filecontents*}
 \embedfile[filespec={meridians.cjs},mimetype={text/plain}]{meridians.cjs}
 \begin{abstract}
@@ -502,7 +507,13 @@ of rank 424. For all twelve types with seven or more roots we
 compute the integral saturation by meridians and give explicit
 generators of the algebraic Brauer group modulo constants. On the
 nine-root resolution this group has order eight. The full compact
-Brauer quotient is finite. On the distinct nonzero locus the algebraic
+Brauer quotient is finite. For $t$ retained triples the geometric fundamental
+group of the smooth locus is $(\Z/2)^{t-1}$. Every finite
+quasi-\'etale cover has irregularity zero on resolution.
+We determine the local twist images and construct restricted
+adeles on the full cover over the distinct open orthogonal to
+all compact Brauer classes, simultaneously on every quotient.
+On the distinct nonzero locus the algebraic
 Brauer condition forces all finite components to be a single rational
 point.
 \end{abstract}
@@ -623,9 +634,37 @@ where $P_f$ is diagonal at all finite places and $C(P)$ is the
 connected component of $P$ in $U(\mathbb R)$.
 \end{theorem}
 Thus the open condition is equivalent for existence to finding a
-rational point, also with positivity. The open questions left by
-Theorems~\ref{th:geom}--\ref{th:open} are summarized in
-Section~\ref{sec:open}.
+rational point, also with positivity. We next ask whether passing to covers of the nodal model
+introduces a positive-dimensional Albanese variety or a simultaneous
+compact obstruction.
+
+\begin{theorem}\label{th:covers}
+For each mask of Table~\ref{tab:main} let $t$ count the retained
+triples of branch lines. Geometrically,
+\[
+ \pi_1^{\rm orb}(V)=\pi_1(V_{\rm sm}(\mathbb C))
+ \simeq(\Z/2)^{t-1},\qquad q(\widetilde W)=0
+\]
+for every smooth projective completion $\widetilde W$ of a connected
+finite \'etale cover of $V_{\rm sm}$. This includes resolutions
+of finite quasi-\'etale covers of $V$. The full cover split at
+$P_0$ admits a restricted adele above $U$, with positive real
+entries, orthogonal to its entire compact Brauer group and
+simultaneously to those of all intermediate quotients.
+\end{theorem}
+Here the orbifold convention retains the order-two local group
+at each node of $V=V_T$. On nine roots the group has order 128,
+inside an arrangement orbifold group of order $32\,768$.
+Thus Chabauty via the Albanese of any such completed cover has
+no positive-dimensional target. This leaves methods on individual
+curves and the open Brauer group distinct from compact descent.
+
+This third paper in the series follows the five- and six-root
+studies \cite{five,series2}. The companion papers treat low-genus
+curves \cite{series4}, hyperbolicity and jets \cite{series5}, and
+the formal architecture \cite{series6}. For the series catalogue
+we include the present title as well \cite{series3}.
+Section~\ref{sec:open} records the remaining questions.
 
 \section{Deck characters and double planes}
 The ratios $L_i/L_b$, $i\in T\setminus\{b\}$, are independent
@@ -1690,6 +1729,214 @@ all their squared differences to be units already has no
 $\Z_2$-points, since odd squares agree modulo eight. Clearing
 denominators of a rational configuration imposes no such unit
 condition.
+\section{Orbifold covers and the exceptional lattice}\label{sec:covers}
+Work geometrically until the discussion of twists. Put $n=|T|$,
+$V=V_T$ and $r=t-1$, where $t$ counts retained triples. Index the
+triples by their masks in the order of the triple array in Section~2.
+Write $E_i$ for the reduced block of $b=2^{n-4}$ exceptional curves
+over triple $i$. Table~\ref{tab:covers} gives the rank of the
+exceptional columns of $B$ modulo two. The last column counts full
+twists supported at $2,3$ soluble at every place, as proved below.
+
+\begin{table}[ht]
+\caption{Exceptional blocks, binary ranks and twists.}\label{tab:covers}
+\centering\small
+\begin{tabular}{rlrrrrr}\toprule
+$T$ & Retained triples & $b$ & Nodes & Rank & $r$ & Twists\\
+\midrule
+511 & 7 73 273 146 84 292 56 448 & 32 & 256 & 249 & 7 & 128\\
+495 & 7 73 292 448 & 16 & 64 & 61 & 3 & 32\\
+383 & 7 73 273 84 292 56 & 16 & 96 & 91 & 5 & 64\\
+510 & 146 84 292 56 448 & 16 & 80 & 76 & 4 & 64\\
+382 & 84 292 56 & 8 & 24 & 22 & 2 & 8\\
+351 & 7 73 273 84 & 8 & 32 & 29 & 3 & 32\\
+367 & 7 73 292 & 8 & 24 & 22 & 2 & 16\\
+319 & 7 273 292 56 & 8 & 32 & 29 & 3 & 32\\
+381 & 73 273 84 292 56 & 8 & 40 & 36 & 4 & 32\\
+506 & 146 56 448 & 8 & 24 & 22 & 2 & 8\\
+494 & 292 448 & 8 & 16 & 15 & 1 & 4\\
+254 & 146 84 56 & 8 & 24 & 22 & 2 & 4\\
+\bottomrule\end{tabular}
+\end{table}
+
+By \eqref{eq:test} the binary kernel of the last $bt$ columns
+classifies the exceptional sums divisible by two. Each projected
+row has the same parity in every block, and the rank is $bt-t+1$
+by the pivot certificates in Appendix~\ref{app:lean}. Hence this
+kernel consists precisely of the even unions of whole blocks.
+There are $\binom{t}{2j}$ such sets of size $2jb$, each Galois
+invariant. Pairing an integral class $\sum a_E E/d$ with each
+individual exceptional curve gives $d\mid 2a_E$, so the exceptional
+saturation quotient has exponent two.
+
+\subsection{Equations and branching}
+
+On triple $i$ with roots in increasing index order $(x,y,z)$ put
+\[
+f_i=(2y+x+z)/4,\qquad g_i=(2y-x-z)/4,\qquad f_i g_i=((x-z)/4)^2.
+\]
+This is the tangent section of $x^2+z^2=2y^2$. Away from the vertex either tangent can serve as square-class chart, since simultaneous vanishing forces the vertex. At a node over the triple, the three roots are the cone coordinates étale locally. Blowing up the vertex contributes multiplicity one, and on the direction conic the tangent cuts twice a point. At other nodes one chart is a unit. The reduced tangent locus $D_i$,
+given by $x=z=-y$, can meet a node only over a triple disjoint from $i$ (apart from the vertex of its own cone).
+There $x+z$ and $g_i$ are units. Since $x^2-z^2$ pulls back a
+nonzero plane linear form through the triple point, it has order
+two on the exceptional conic. It follows that $f_i$ has order four there. Hence $\operatorname{div}_0 f_i=2\widetilde D_i+E_i+4\sum E'$ on $X$ (summed over those exceptional curves on disjoint triples), and in particular $\operatorname{div}_0 f_i \equiv E_i \pmod 2$, which is all that is used for the double-cover branch locus.
+
+Fix a retained triple $o$ and nonzero constants $d_i$. Take the normalization in
+\[
+d_i w_i^2=f_i/f_o\quad(i\ne o).
+\]
+For a single pair use just one equation. For any even subset $A$ of triples use $d w^2=\prod_{i\in A} f_i/f_o^{|A|}$. These formulas define the finite normal models over $V$ or $X$ by normalization of the indicated base. Over $X$ the reduced branch locus of a character is exactly its selected blocks. Locally after étale extraction of units and removal of squares there is at most one square root of a regular parameter. This proves smoothness over the resolved base and degree $2^r$ for the full system by independent valuations. Over $V$ the normal map is quasi-étale, and over the smooth locus it is étale. The resolved cover over $X$ need not be finite over $V$. All equations are rational and the untwisted fiber at the all-positive sign point splits.
+
+Equivalently write
+\[
+(x,y,z)=c_i(u_i^2+2u_iv_i-v_i^2,\ u_i^2+v_i^2,\ u_i^2-2u_iv_i-v_i^2)
+\]
+in common projective scaling for the full system, with $c_o=1,c_i=d_i$ up to squares. Indeed $f_i=c_i u_i^2$, $g_i=c_i v_i^2$. Equate shared roots. When triples meet, the pair construction already comes from their five-root union. Matching the shared coordinate gives a smooth quadric in four spinor coordinates, with the two rulings over the splitting field. Quotient by changing one pair's sign recovers the four-node intersection of two quadrics. The quadric need not be split over the ground field. Disjoint triples use six roots directly. The graph joining intersecting retained triples is connected by \texttt{allArrangements}, so products along a path generate every pair from the five-root constructions.
+
+\subsection{Fundamental group and irregularity}
+
+Let $G$ be the projective complex line-complement group modulo squares of line meridians. The sign covering gives the exact sequence
+\[
+1\longrightarrow\pi_1(V_{\rm sm})\longrightarrow G\longrightarrow
+ \mathbf F_2^n/\langle\mathbf1\rangle\longrightarrow1.
+\]
+Indeed first remove the lines and take the ordinary sign covering. Restoring smooth ramification divisors kills the lifted squares and all their conjugates. Isolated smooth intersections do not affect the group. This is also the orbifold interpretation with the local order-two groups at the nodes of the canonical stack.
+
+We give a finite upper-bound certificate for $G$ on 511. Use the real projection \eqref{eq:chart} implemented in \texttt{meridians.cjs}, restricting to the nine lines. Initial order is 012345678. In order of increasing critical abscissa the crossing blocks are
+
+
+\begin{center}\small\ttfamily 678 345 012 38 05 37 048 15 07 18\\036 147 258 16 27 57 246 13 56 23\end{center}
+
+These can be reproduced by sorting the abscissae of pairwise cross products and merging equal points. Projectivity sets the initial product equal to one. At a double crossing impose commutation. At a triple the full twist centralizes the product in the sense that $h=abc$ commutes with each entering meridian. Since $ab=h c$ and cyclically, the three commutators are $h^2$, an involution (conjugate $ab$ by $a$). Half twisting reverses order and multiplies only the middle label by this involution, by the Hurwitz formula $(a,b)\mapsto(aba,a)$. Thus each crossing has the relators of the enumeration. Only necessary relations are needed.
+
+The Todd--Coxeter enumeration in Appendix~\ref{app:lean} starts with one group element. Each new table vertex represents a word obtained by right multiplication. Scanning a relator from both ends forces equality or an edge when at most one step is missing. Merging propagates equality under right multiplication. All generators are involutions, including the eight auxiliary commutators. Consequently every identification is valid in $G$. Once closed under the generators the surviving vertices give an \emph{upper bound}, even if some still coincide. The final table has $665\,611$ allocated and $32\,768$ surviving vertices. The implementation asserts contiguity of every crossing block before reversing it.
+
+
+The lower bound is $256\cdot128$ by the explicit covers. Thus the kernel on 511 is exactly elementary abelian of order 128 and equals the derived subgroup since the abelianization is the sign group. It is central. Indeed a sign change on an endpoint multiplies the tangent square class by 2, since $(2y+x+z)(2y-x+z)=2(y+z)^2$. Changing the middle multiplies by $-1$ using the opposite tangent. Geometrically all these constants are squares, hence the action on the entire dual is trivial.
+
+Deleting lines gives a quotient of $G$ by their meridians. Its derived group is central, generated by the surviving local triple commutators, since killing them reduces all crossings to commutations. Each lost triple commutator dies by choosing a pair containing a deleted meridian. Squaring the projective product in this class-two group gives the product of all remaining pair commutators, hence of all surviving triple commutators (three equal factors each). This is one relation even after deletion. The independent tangent covers attain the resulting bound $2^{t-1}$ on the kernel. This computes both the topological group and its profinite completion. Over the rationals the geometric kernel has trivial Galois action by the equations and the arithmetic sequence splits at the sign point.
+
+This proves the group assertion of Theorem~\ref{th:covers}.
+Any connected finite geometric \'etale cover of $V_{\rm sm}$ has finite fundamental group by the subgroup correspondence. Purity makes the restriction of any finite quasi-étale cover to this smooth locus étale. Inclusion into a smooth projective completion surjects on fundamental groups by general position. Thus $b_1=2q(\widetilde W)=0$ for every such completion $\widetilde W$, and the Albanese is zero on every twist. In fact on the full cover the completion is simply connected. Intermediate completions over $X$ are also simply connected when the missing inertia vectors generate the corresponding subgroup, a condition not needed here. For a double cover $2L=\sum_{i\in A}E_i$, the direct image splitting gives $h^1(-L)=0$. Every selected exceptional has intersection $-1$ with $K+L$, so subtracting all of them gives $h^0(K+L)=h^0(K-L)=\chi(\mathcal O_X)-b|A|/4$ by Riemann--Roch and $h^0(-L)=0$ for nonempty $A$. Here $L^2=-b|A|/2$ and $K\cdot L=0$. This proves the
+irregularity assertion for all masks.
+
+\section{Twists and local lifting}\label{sec:twists}
+\subsection{Local images}
+
+The bad primes of the displayed \emph{nodal arrangement model} (failure of the same tame incidence and node description) are 2 and 3, except for 381 where only 2 occurs. Indeed at 2 the defining quadrics become squares geometrically. At odd primes pairs stay independent and the nonzero three-row determinants have absolute values at most four, with 3 occurring exactly as certified by \texttt{allArrangements}. A new dependence changes the incidence. This statement concerns this model, without a claim about potential good reduction. Away from these primes the cone calculation works over the valuation ring and gives simultaneous resolution, with étale node centers. The untwisted normalized covers over $X$ also have smooth proper reduction there by the same chart calculation. Unit twists preserve this description.
+
+For a field $K$ evaluate the vector of tangent classes in
+$(K^*/K^{*2})^t/\mathrm{diagonal}$, using either nonzero chart. Taking ratios to $o$ gives the full twist coordinates. For any quotient project this vector by the corresponding even characters. Local solubility in $U$ is exactly membership in the image described below. Smooth local points outside $U$ suffice since the allowed open is dense analytically near them by smoothness and geometric integrality.
+
+
+\par\smallskip\noindent Over the reals the vector consists of the signs of the middle roots. All consistent choices occur at sign points, with the same sign for repeated middles.
+
+\par\smallskip\noindent At 3 the image consists of $2^{e_i}$ modulo diagonal, where $e_i=s_x+s_y+s_z$ in $\mathbf F_2$ for arbitrary root sign bits $s$. Here subscripts denote the indices of the three roots. Indeed take primitive integral roots. The triple equation implies all three vanish modulo 3 or none do. Connectivity and the determinant-one triple of indices in their union exclude simultaneous vanishing. After independent sign changes every involved root is 1 modulo 3, giving square tangent units. The middle flip contributes a nonsquare just as the endpoint flips do. All choices occur at sign points.
+
+\par\smallskip\noindent At 2 all involved roots are odd by the same propagation using squares modulo four. Their squares are 1 modulo eight, so $m=1+8a,S=8b',D=8c'$ with integral parameters by the unimodular minor. Make each root 1 modulo four by sign changes. The tangent is then a unit congruent to $x$ modulo eight by \texttt{dyadicChart}. Since $x^2=L_j$ for the first endpoint $j$, its unit class is $5^{a+(\lfloor j/3\rfloor-1)b'+(j\bmod3-1)c'}$. Restore signs to get exactly
+\[
+(-1)^{s_y}2^{s_x+s_z}5^{a+(\lfloor j/3\rfloor-1)b'+(j\bmod3-1)c'}.
+\]
+All parameters modulo two are free because every value is 1 modulo eight and has a square root.
+
+For the signed squarefree classes dividing 6 the valuation at 3 first excludes every factor 3, in each projected coordinate. The subgroup generated by $-1,2$ maps injectively at 2 and is complementary there to the bit 5. Hence the \emph{exact everywhere surviving set}, for any quotient, is precisely the projection of
+\[
+\left((-1)^{s_y}2^{s_x+s_z}\right)_i\pmod{\mathrm{diagonal}}.
+\]
+Necessity follows at 2, and sufficiency at every place follows from the same rational sign point. For one character $A$ this gives the subgroup generated by the factors contributed by each single root flip, multiplying over $A$. To reproduce the last column of Table~\ref{tab:covers}, form the binary matrix with rows the middle singleton and endpoint pair of each triple, subtract the two rows of $o$ from the corresponding rows, and take two to the binary rank. Equivalently loop over the 512 sign words, coding a triple as twice its middle bit plus the XOR of its endpoints, XOR every code with the first code, and count distinct tuples. This finite enumeration is exactly the entire domain of the linear map.
+
+\subsection{Good places and the failed Chevalley--Weil inference}
+
+Here is a finite residue formula also covering arbitrary twists at each good odd $p$.
+
+\begin{enumerate}\item Enumerate the projective root solutions of $V$ over the residue field (equivalently all plane points and compatible roots allowing a common scalar). At every smooth one take the vector of nonzero tangent charts as \emph{unit} square classes by reduction. Use all resulting vectors.
+\item At every rational node take the same units for all other triples and allow \emph{all four} local classes in the vanishing triple. Take the union and project as above.
+
+\end{enumerate}For the first rule use Hensel and unit square detection. For the second fix a nonvanishing root to 1. The triple roots determine the plane parameters together with that normalization, by a unit minor, and all other nonzero roots lift uniquely with prescribed residual signs. In the cone take $(x,y,z)=(u,u,u)$ with any nonzero $u\in p\mathbf Z_p$ of the desired class. Perturb on the smooth generic fiber into $U$. Conversely every primitive point reduces to one of these strata. This proves both directions, including at 3 on 381.
+
+For a finite global test let $d$ be the degree of the selected connected cover. Outside twist support and model bad primes one can stop at $p>d e(X)$, where
+\[
+e(X)=2^{n-3}\left[\binom n2-2n(n-3)+2(n-3)(n-2)\right].
+\]
+Expand $(1+h)^n/(1+2h)^{n-3}$ through degree two on a smooth deformation, where $h$ is the hyperplane class. Replacing a node by its exceptional line has the same Euler correction as smoothing. The smooth compact cover has Euler number at most $d e(X)$ by stratification over the disjoint branch curves. Since $b_1=b_3=0$, smooth proper base change and the Weil bounds give a positive point count there. Hensel and analytic density finish. Restricted adeles also exist whenever these tests pass, by Lang--Weil for the open at almost all primes.
+
+The rational lift class of a point is exactly its tangent vector. Good reduction of the arrangement cannot force it to be a unit at a node. For Bremner's 1999 AF point (recalled in \cite[pp.~289--290]{bremner}) on mask 319 the omitted values are $360721$ and $222121$.
+The parameters and retained roots are
+\[
+ (m,S,D)=(180625,41496,-138600),
+\]
+\[
+(z_0,z_1,z_2,z_3,z_4,z_5,z_8)=(527,373,23,565,425,205,289).
+\] The pair 7 and 273 has tangent numerators 1296 and 1666, with product $34(36\cdot7)^2$. The ratio therefore has class $34$. The three roots $527,425,289$
+of triple 273 have minimum valuation one at 17, giving reduction
+to an $A_1$ node. Thus \emph{17 is necessary}, disproving the
+restriction to twists supported at $2,3$ even for rational points. More generally, outside bad primes the parity of the valuation of a triple tangent in primitive coordinates is that of the minimum valuation of its three roots, by dividing out their common power and choosing a unit chart. Primes at which every ratio must be a unit include all those with no rational node. There is no proper étale cover of $X$ here to which a finite Chevalley--Weil argument applies. The open permits specialization to the omitted branch. No conclusion about finiteness of the rational image follows from this failure.
+
+In fact every nontrivial quotient here has \emph{infinitely many everywhere locally soluble twists}. Choose a triple whose coordinate vector has nonzero projection to that quotient. Take primes $l>d e(X)$ congruent to 1 modulo 8 and modulo every odd prime up to $d e(X)$, infinitely many by Dirichlet. Put $l$ in that one coordinate and 1 elsewhere before projection. At all small places and infinity the vector is trivial locally. At $l$ all nodes of the chosen block are rational by the node fields in Section~\ref{sec:lattice} (contained in $\mathbf Q(i,\sqrt2)$). Use the second residue rule. The other tangent units at that node must also be matched. Choose one fixed geometric node over a number field and enlarge the splitting condition on $l$ to complete splitting in the normal closure of the field obtained by adjoining square roots of its other nonzero tangent chart values in one fixed root normalization. Include the cyclotomic congruence field in the compositum and discard finitely many denominator and zero reductions. Chebotarev gives infinitely many such primes. The other coordinates are now squares, and the vanishing coordinate can realize $l$. The large-prime bound handles all remaining places. Distinct primes give distinct projected twists by valuation.
+
+\section{Hilbert symbols and simultaneous compact descent}
+\label{sec:descent}
+\subsection{Explicit compact algebras}
+
+Pull back I--V from Section~\ref{sec:az} wherever defined. Here are additional constructions.
+
+
+\par\smallskip\noindent If the inertia at $i$ and $j$ is nontrivial in the quotient, $(a,f_i/f_j)$ for \emph{any} rational nonzero $a$ extends on the smooth cover. Indeed its divisor there is even. Over the quadratic constant extension its half is a norm preimage, giving the cyclic Azumaya construction of Section~\ref{sec:az}. The class vanishes modulo constants if the pair itself was extracted. More generally one may leave a block unramified if $a$ becomes square over every node field there, by the residue criterion.
+
+\par\smallskip\noindent There is a genuine gain already on the untwisted double cover selecting $7,73,292,448$ on 511 or 495. Use $(3,f_7/f_{73})$. At 3 the four triples XOR to 170, so the sign points lifting locally correspond to \emph{the sign words orthogonal to 170}. The change of invariant in half units is the bit pairing with $7\mathbin{\mathrm{xor}}73=78$, since $(3,-1)_3=(3,2)_3=-1$. Neither 78 nor $78\mathbin{\mathrm{xor}}170=228$ lies in the span of 45,195,360 (on 495 all these masks omit the center). To extend the single-flip table to arbitrary words, each sign automorphism preserves the algebraic coset of each symbol. On each quadric it preserves the chosen ruling class or interchanges it with its conjugate, changing the cocycle by a coboundary. Thus the difference is constant and normalized evaluation on the sign orbit is additive. By Theorem~\ref{th:arith} and the evaluation table in Section~\ref{sec:az}, this gives a nonconstant algebraic class outside the pullback of the compact algebraic group. Evaluation can equally be taken on the tangent unit charts or by local constancy.
+
+\par\smallskip\noindent On the full spinor model take two shared-coordinate quadrics as above with the same nonsquare determinant class $a$. Use the ratio of their tangent linear forms at rational smooth points as second slot of $(a,\cdot)$. Each tangent section is a pair of conjugate ruling lines. The maps to these quadrics extend on the smooth cover since two distinct triple blocks cannot vanish together (use a nonzero spinor as local scale). Thus the ratio has norm divisor and again gives an algebraic Azumaya class. For example on untwisted 511 take the shared indices 1 and 3 of pairs (7,146) and (73,56), respectively, with all spinors $(1,0)$. Both determinants have class $-2$ by the binary forms above. This construction makes no assertion of independence.
+
+The full new Picard module remains uncomputed. The next argument treats all classes regardless of generators.
+
+\subsection{Simultaneous compact Brauer--Manin survival}
+
+Write $Y$ for the smooth full cover over $X$ twisted to contain a rational point $R$ over a fixed sign point. Its geometric Picard group is finitely generated and torsion-free by simple connectivity and the exponential sequence. By Bright--Newton, Theorem D~\cite{BN}, evaluation of \emph{all} compact classes is constant outside one finite set of places. At the exceptional places we need a simultaneous argument. The following restriction argument avoids any Tate conjecture for $Y$.
+
+\begin{lemma}\label{lem:localcurve}
+
+Let $k=\mathbf Q_p$, let $Y$ be smooth projective geometrically integral with a $k$-point $R$ and $H^1(\bar Y,\mathbf Q_p)=0$, and $C$ a smooth geometrically integral projective curve in $Y$ through $R$, with Jacobian $J$. Then the image
+\[
+\operatorname{Br}(Y)\longrightarrow\operatorname{Br}(C)/\operatorname{Br}(k)
+ = H^1(k,J)
+\]
+is finite.
+\end{lemma}
+\begin{proof}
+The identification uses Hochschild--Serre, the point, and vanishing of the geometric Brauer group of a curve.
+
+Here are details of the $p$-primary issue. Local duality identifies the target with the Pontryagin dual of $J(k)$, hence a finite group plus finitely many copies of $\mathbf Q_p/\mathbf Z_p$. The $p$-primary source modulo constants is also of cofinite type. The source modulo constants has finite $p$-torsion by Kummer, finite-coefficient Hochschild--Serre and local finiteness, using $R$ to split constants. A discrete $p$-primary group with finite $p$-torsion is of cofinite type by duality and topological Nakayama. Indeed the compact dual modulo $p$ is finite, so the dual is a
+finitely generated $\Z_p$-module. Dualizing its structure theorem
+leaves a finite group and copies of $\Q_p/\Z_p$. A divisible
+summand maps trivially to the finite quotient of the target.
+Between the divisible parts the homomorphism is a matrix over
+$\Z_p$, detected faithfully after passing to rational Tate modules.
+It therefore suffices to show that the induced rational map is zero.
+
+Take a compatible tower of Brauer classes on $Y$. Kummer lifts it to continuous $H^2(Y,\mathbf Q_p(1))$ after tensoring. Normalize the tower at $R$ to split off constants. The sets of lifts
+in $H^2(Y,\mu_{p^n})$ are finite and nonempty. Every finite set of
+compatibility conditions is satisfied by projecting a lift at the
+highest level down, so compactness of the product gives a compatible
+system. The groups $H^1(Y,\mu_{p^n})$ are finite as well, hence
+Mittag--Leffler, and their $\varprojlim^1$ vanishes. Subtract a rational multiple of an ample Chern class to make geometric restriction to $C$ degree zero. Put
+\[
+V_J=H^1(\bar C,\mathbf Q_p(1))=V_pJ,\qquad
+ B=\ker[H^2(\bar Y,\mathbf Q_p(1))\to H^2(\bar C,\mathbf Q_p(1))].
+\]
+The geometric image $b$ is invariant in $B$. The restriction of the lift to $C$ modulo constants has Hochschild--Serre component in $H^1(k,V_J)$ equal up to sign to the connecting class of $b$ in
+\[
+0\to V_J\to H^2(\bar Y,\bar C;\mathbf Q_p(1))\to B\to0.
+\]
+Indeed in the Galois cochain double complex write the geometric cocycle as $u$, with $\sigma u-u=d v_\sigma$ from the next component of the arithmetic lift. Write $u|_C=d w$. The relative lift $(u,w)$ has difference represented in curve cohomology by $\sigma w-w-v_\sigma|_C$, the negative of the edge cocycle after removing $dw$. This also explains the use of vanishing geometric first cohomology on $Y$.
+
+By excision the middle term is $H^2_c(\bar Y\setminus\bar C,\Q_p(1))$. It is de Rham by duality and the comparison theorem \cite{DR}. Pulling the extension back along $b$ therefore gives a de Rham extension, since de Rham representations are closed under subobjects and quotients. Thus the edge lies in $H^1_g(k,V_pJ)$. By Bloch--Kato \cite[Example~3.11]{BK} this is the rational Kummer image of $J(k)$ ($p$-adic completion tensored with $\mathbf Q_p$). In particular it dies in $V_p H^1(k,J)$. This last quotient computes exactly the induced map on Brauer towers. Indeed $H^1(\bar C,\mu_{p^n})=J[p^n]$, and the edge followed by inclusion in the Picard group is the Brauer edge by naturality of $\mu_{p^n}\to\mathbf G_m$. Equivalently the Kummer images of degree-zero line bundles and the constant part both die. \end{proof}
+
+\subsection{Construction of the adeles}
+
+At each exceptional finite place choose by Bertini a smooth geometrically integral very ample section through $R$ meeting the inverse image of $U$ (use sufficiently high degree and a transverse tangent at $R$). On this curve the lemma reduces the whole family of evaluations modulo constants to finitely many, so a common local neighborhood of $R$ has identical evaluations. It contains points over $U$ since only finitely many curve points are excluded. At the real place use the connected component of $R$ and perturb within it, keeping positive entry values. At all remaining places perturb freely and choose integral points of the lifted open almost everywhere by Lang--Weil and smooth lifting. This gives a restricted adele over $U$ with precisely the evaluations of $R$ at every place. Reciprocity gives orthogonality to the full compact Brauer group.
+
+Push forward along every intermediate quotient. The normalized models over $X$ give actual morphisms, so functoriality supplies simultaneous orthogonality on the corresponding twists. In particular \emph{every everywhere locally soluble twist in the list supported at 2 and 3 survives compact Brauer--Manin}, since the projected sign word lifts to its full sign twist. Taking the all-positive word gives one common projected adele for the whole hierarchy. This proves nonemptiness even allowing all twists. This completes Theorem~\ref{th:covers}. The argument does not classify the Brauer--Manin set on every other twist or use the generally larger Brauer group of the nonproper open. It gives no rational point in the distinct open on an unresolved mask.
+
 \section{Verification boundary}\label{sec:boundary}
 \subsection{What the kernel verifies}
 The embedded Lean package proves finite identities and algebraic
@@ -1705,6 +1952,15 @@ that rule with geometry, interpreting the finite algorithms and
 proving the cohomological and adelic implications are arguments
 in this paper. The external transcription check and the meridian
 calculation are separate executable computations.
+
+The sixteen theorems of \texttt{OrbifoldCovers} certify the twelve
+projected binary matrices with their rank witnesses, the incidence
+and determinant tests, the complete dyadic chart implication,
+odd cancellation and the AF identities. The comparison with
+the computed meridian rows, the twist counts and the Todd--Coxeter
+bound are external executable checks. The fundamental group,
+irregularity, local lifting and simultaneous compact descent theorems
+use the mathematical arguments above.
 
 \subsection{Independent checks and the upper bounds}
 An independent braid-free calculation was carried out during
@@ -1780,22 +2036,26 @@ bounds, rational ranks and finiteness argument do not require
 these saturation upper bounds.
 
 \subsection{What remains open}\label{sec:open}
-Three questions remain open beyond Theorems~\ref{th:geom}--\ref{th:open}:
+Questions remaining beyond Theorems~\ref{th:geom}--\ref{th:covers}:
 \begin{enumerate}
 \item Whether $U_T(\Q)\ne\emptyset$ is open for the nine-root mask $T=511$ (a $3\times3$ magic square of nine distinct squares), for all three eight-root masks $T\in\{495,383,510\}$, and for seven of the eight seven-root orbits (only the $AF$ orbit $T=319$ has a known rational point, namely Bremner's square). Theorem~\ref{th:open} shows that the open Brauer--Manin set is nonempty precisely when $U_T(\Q)$ is, so it yields neither an obstruction nor an existence proof.
 \item While $\Br(X)/\Br_1(X)$ is proved finite for all twelve masks in Table~\ref{tab:main}, its exact order is not determined.
 \item For all seven-, eight-, and nine-root rows of Table~\ref{tab:main}, the upper bound $h\le d_1$ on algebraic Brauer rank rests on the executable braid-meridian saturation computation of Section~\ref{sec:meridian}; braid-free saturation proofs exist only for the auxiliary masks $173, 238, 350$ outside Table~\ref{tab:main}.
+\item The geometric Picard module of the full cover and the rational
+twist image in general remain undetermined. Infinitely many locally
+soluble twists do not imply infinitely many rational lift classes.
 \end{enumerate}
 
 \appendix
 \section{Formal specification in Lean~4.36.0}\label{app:lean}
-The PDF contains eight package files and two separate text
+The PDF contains nine package files and four separate text
 attachments with the executable arithmetic checks. Extract with
 package-relative paths. For example, with Poppler and the PDF
 in the parent directory of a fresh working directory, run
 \begin{lstlisting}
 mkdir -p PicardBrauerCert
 pdfdetach -saveall ../main.pdf
+export LEAN_NUM_THREADS=2
 lake build
 grep -rnE '\b(sorry|admit|native_decide|axiom)\b' \
   PicardBrauerCert PicardBrauerCert.lean
@@ -1804,10 +2064,17 @@ lake env lean PicardBrauerCert/AxiomCheck.lean
 The grep command returns status 1 with no matches. Lake uses
 the pinned Lean toolchain and no external packages. The audit
 covers 388 theorems in \texttt{Picard9of9}, 24 in
-\texttt{BrauerManin} and five below. Of 417 theorems, two use
-no axioms, 116 use only \texttt{propext}, four use
-\texttt{propext} and \texttt{Quot.sound}, and 295 use these two
-and \texttt{Classical.choice}.
+\texttt{BrauerManin}, five in \texttt{MainTheorems} and sixteen
+in \texttt{OrbifoldCovers}. The 433 audit results break down as follows.
+\begin{center}\small
+\begin{tabular}{lr}\toprule
+Dependencies & Theorems\\\midrule
+None & 4\\
+\texttt{propext} & 129\\
+\texttt{propext}, \texttt{Quot.sound} & 5\\
+\texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice} & 295\\
+\bottomrule\end{tabular}
+\end{center}
 
 \subsection{Definitions and statements}
 We print \texttt{MainTheorems.lean} in full. The columns of
@@ -1903,7 +2170,7 @@ The polynomial array \texttt{appendix} has 22 rows of seven
 coefficient lists. In particular the 8c minus polynomial there
 includes the mixed factor.
 
-\subsection{Reproducing the two external checks}
+\subsection{Record and meridian checks}
 Use Node.js with its standard library. The first command verifies
 the digest of the pinned file before checking the record orbits
 and transcription. The second requires no external input.
@@ -1955,6 +2222,175 @@ multiplication. The supplementary routine \texttt{audit} checks
 Gram integrality and stability separately from the index
 calculation.
 
+\subsection{Reproducing the orbifold computation}
+The module uses namespace \texttt{Wave4K} and imports only
+\texttt{Std}. For each mask the theorem \texttt{nodes} followed by
+its decimal mask checks one row list and a list of combinations.
+Each row packs the exceptional columns starting at the low bit.
+The parity fold uses at most 32 bits per block. The combinations
+encode one-based row indices in ten-bit lanes, with a binary
+lookup tree padded to 512 leaves by zero rows. The resulting
+exclusive-or sums have strictly increasing nonzero lowest bits,
+so are independent. Equal block parities give the reverse bound.
+The remaining statements are \texttt{allArrangements},
+\texttt{dyadicChart}, \texttt{oddDivisor} and \texttt{AFtwist}.
+Odd squares modulo 64 depend only on the roots modulo 32.
+
+Run the following from the extraction directory. The first command
+projects the rows of \texttt{lattice(T).H} and computes the full
+sign images. The row bases can differ. The script compares the
+ranks of the two projections and their stacked matrix, proving
+equality of row spaces. For an optional literal comparison pass
+the path of \texttt{DeepKernelCert/LatticeData.lean} as the sole
+argument to \texttt{orbifold.cjs}. In each base-$65536$ digit $u$
+of a packed row the column is $\lfloor u/128\rfloor$ and the
+coefficient is $(u\bmod128)-64$. Retain zero rows as well. The final pipeline supplies the
+ordered crossings to the enumeration. Its last line must be
+\texttt{665611 32768}. The capacity guard exits with status 2
+if storage is exhausted.
+\begin{lstlisting}
+node orbifold.cjs
+g++ -std=c++17 -O3 cosets.cpp -o cosets
+node orbifold.cjs wires | ./cosets
+\end{lstlisting}
+\begin{filecontents*}[nosearch]{orbifold.cjs}
+const {readFileSync}=require("node:fs")
+const {strict:assert}=require("node:assert")
+const {arrange,initial,compare,grid,cells,masks,bits,lattice,data}=require("./meridians.cjs")
+const wires=cells.slice().sort((i,j)=>compare(initial(grid[i]),initial(grid[j])))
+assert.equal(wires.join(""),"012345678")
+const events=arrange(511).ev
+assert.equal(events.length,20)
+assert(events.every((e,i)=>!i||compare(events[i-1].x,e.x)<0))
+console.log(events.map(e=>e.b.join("")).join(" "))
+if(process.argv[2]==="wires")process.exit(0)
+const lean=readFileSync("PicardBrauerCert/OrbifoldCovers.lean","utf8")
+const counts=[128,32,64,64,8,32,16,32,32,8,4,4]
+for(const [j,T] of masks.entries()){
+  const triples=data(T).ns.map(o=>bits(o.t))
+  const b=2**(bits(T).length-4), t=triples.length
+  const rows=lattice(T).H.map(row=>Array.from(row.slice(-b*t))
+    .reduceRight((v,x)=>2n*v+BigInt(x&1),0n))
+  const literal=lean.split("def rows"+T+" : List Nat := [")[1].split("]")[0]
+  const cert=literal.split(",").map(x=>BigInt(x.trim()))
+  assert.equal(rows.length,cert.length)
+  if(process.argv[2]){
+    const src=readFileSync(process.argv[2],"utf8")
+    const h=src.split("def h"+T+" : List Nat := [")[1].split("]")[0]
+    const offset=rows.length-b*t
+    assert.deepEqual(h.split(",").map(word=>{
+      let v=0n
+      for(let w=BigInt(word.trim());w;w>>=16n){
+        const column=Number((w&65535n)>>7n)
+        if(column>=offset && (w&1n))v|=1n<<BigInt(column-offset)
+      }
+      return v
+    }),cert)
+  }
+  const piv=new Map(), images=new Set()
+  function insert(v){while(v){
+    const p=v&-v
+    if(!piv.has(p)){piv.set(p,v);break}
+    v^=piv.get(p)
+  }}
+  rows.forEach(insert)
+  assert.equal(piv.size,b*t-t+1)
+  cert.forEach(insert)
+  assert.equal(piv.size,b*t-t+1)
+  piv.clear()
+  cert.forEach(insert)
+  assert.equal(piv.size,b*t-t+1)
+  for(let s=0;s<512;s++){
+    const bit=i=>(s>>i)&1
+    const code=triples.map(([x,y,z])=>2*bit(y)+(bit(x)^bit(z)))
+    images.add(code.map(u=>u^code[0]).join(""))
+  }
+  assert.equal(images.size,counts[j])
+  console.log(T,piv.size,images.size)
+}
+\end{filecontents*}
+\embedfile[filespec={orbifold.cjs},mimetype={text/plain}]{orbifold.cjs}
+\par\medskip\noindent\textbf{\texttt{orbifold.cjs}}\par
+\lstinputlisting{orbifold.cjs}
+
+\begin{filecontents*}[nosearch]{cosets.cpp}
+#include<bits/stdc++.h>
+using namespace std;
+const int N=2000000;
+int p[N],e[N][18],n=1;
+bool change;
+vector<string> R;
+int root(int x){return p[x]==x?x:p[x]=root(p[x]);}
+void join(int x,int y){
+  x=root(x); y=root(y);
+  if(x==y)return;
+  if(x>y)swap(x,y);
+  p[y]=x; change=true;
+  for(int a=0;a<17;a++)if(e[y][a]){
+    if(e[x][a])join(e[x][a],e[y][a]);
+    else e[x][a]=e[y][a];
+  }
+}
+void edge(int x,int a,int y){
+  x=root(x); y=root(y);
+  if(e[x][a])join(e[x][a],y); else e[x][a]=y;
+  x=root(x); y=root(y);
+  if(e[y][a])join(e[y][a],x); else e[y][a]=x;
+  change=true;
+}
+void scan(int x,string const&w){
+  int i=0,j=w.size(),y=x;
+  while(i<j&&e[x][w[i]-48])x=root(e[x][w[i++]-48]);
+  while(i<j&&e[y][w[j-1]-48])y=root(e[y][w[--j]-48]);
+  if(i==j)join(x,y);
+  else if(i+1==j)edge(x,w[i]-48,y);
+}
+int main(){
+  p[1]=1;
+  string a="012345678",z[9];
+  R.push_back(a);
+  for(int i=0;i<9;i++)z[i]=a[i];
+  int k=9;
+  for(string b;cin>>b;){
+    auto i=a.find_first_of(b);
+    assert(i!=string::npos && a.find_last_of(b)-i+1==b.size());
+    b=a.substr(i,b.size());
+    reverse(a.begin()+i,a.begin()+i+b.size());
+    string c;
+    if(b.size()==3){assert(k<17); c=char(48+k++);}
+    for(char u:b)for(char v:b)if(u<v){
+      auto t=z[u-48]+z[v-48];
+      R.push_back(t+t+c);
+    }
+    if(c.size()){
+      for(char u:b){auto t=z[u-48]+c; R.push_back(t+t);}
+      z[b[1]-48]+=c;
+    }
+  }
+  assert(k==17 && R.size()==61);
+  int j=1;
+  while(true){
+    do{
+      change=false;
+      for(int i=1;i<=n;i++)if(root(i)==i)for(auto&w:R)scan(i,w);
+    }while(change);
+    int end=n;
+    for(;j<=end;j++)if(root(j)==j)for(int a=0;a<k;a++)if(!e[j][a]){
+      if(++n>=N)return 2;
+      p[n]=n; edge(j,a,n);
+    }
+    int count=0;
+    for(int i=1;i<=n;i++)count+=root(i)==i;
+    cerr<<n<<" "<<count<<endl;
+    if(n==end)break;
+  }
+}
+\end{filecontents*}
+\embedfile[filespec={cosets.cpp},mimetype={text/plain}]{cosets.cpp}
+\par\medskip\noindent\textbf{\texttt{cosets.cpp}}\par
+\lstinputlisting{cosets.cpp}
+
+\raggedright
 \bibliographystyle{amsplain}
 \bibliography{references}
 \end{document}

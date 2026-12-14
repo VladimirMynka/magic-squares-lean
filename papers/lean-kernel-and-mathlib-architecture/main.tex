@@ -1,0 +1,714 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,embedfile,url}
+\usepackage[textwidth=6.1in,textheight=9in]{geometry}
+\usepackage{microtype,upquote}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\code}[1]{\texttt{#1}}
+\newtheorem{proposition}{Proposition}
+\emergencystretch=1.5em
+\raggedbottom
+\title[Lean certificates for magic square surfaces]{Pure-kernel Lean 4.36.0 certificates and Mathlib v4.36.0 bridges for magic square surfaces}
+\author{Vladimir Mynka}
+\urladdr{https://orcid.org/0009-0007-0538-3716}
+\date{December 2026}
+\thanks{Vladimir Mynka (ORCID: 0009-0007-0538-3716), sole author, directed the research and takes full
+scientific responsibility. The multi-agent workflow included OpenAI
+GPT-6.3-Astra for mathematical proofs, computations, Lean~4.36.0
+certificates and manuscript drafting, Claude Opus~5.5 for independent
+hostile mathematical refereeing, independent PARI/SymPy verification
+and Lean audits, and Gemini for orchestration and build verification.
+Lean verifies the specified arithmetic certificates, quantified Mathlib
+bridges (normalization, Hilbert reciprocity, 22 rational charts) and the
+rational descent on the indicated section. The geometric arguments,
+interpretation of packed integers and enumerations identified in
+Section~\ref{audit} remain outside Lean.}
+\pdfinfo{/Title (Pure-kernel Lean 4.36.0 certificates and Mathlib v4.36.0 bridges for magic square surfaces) /Author (Vladimir Mynka)}
+\newcommand{\attachlean}[1]{%
+  \IfFileExists{../../lean/deep-kernel-cert/#1}%
+    {\embedfile[filespec={#1}]{../../lean/deep-kernel-cert/#1}}%
+    {\embedfile[filespec={#1}]{#1}}}
+\begin{document}
+\begin{abstract}
+A certificate for a matrix computation can be short even when the argument
+identifying the matrix is substantial. We separate these obligations for
+magic square surfaces. A dependency-free Lean package checks character
+data, 51,200 translated relations, four lifting obstructions and two degrees
+of a finite-field search. A second package uses Mathlib for projective
+normalization, arithmetic reciprocity, 22 rational charts and a rational
+descent. We give the arguments connecting the finite checks to their
+arithmetic conclusions, identify the geometric inputs and account for
+305 of the series' 2,040 public theorems. All 62 files needed to rebuild
+the first package accompany this PDF.
+\end{abstract}
+\maketitle
+
+\section{What does the kernel establish?}
+Write the cells in the order $ABC/DEF/GHJ$. A mask selects the
+cells required to be squares. A grid is magic when the three rows, three
+columns and two diagonals have a common sum. In a root chart a selected
+cell $x_i$ carries a coordinate $y_i$ with $y_i^2=x_i$. This distinction
+matters twice. Scaling every cell by a rational number can change the
+square conditions. Forgetting the signs of the $y_i$ can destroy the
+inverse to a parametrization.
+
+There is an analogous distinction in the verification problem. A
+calculation on integers can answer a question about a surface only after
+one specifies what the integers encode. Consider a matrix of translated
+relations. Testing divisibility on a chosen minor would leave open whether
+an omitted row enlarges the lattice. Our certificate tests containment
+on \emph{every} row and uses a minor only for the reverse inclusion.
+Section~\ref{mer} gives the argument over $\Z_2$.
+
+The two packages share a kernel and have independent import graphs.
+\code{DeepKernelCert} uses closed reductions and a small number of
+symbolic arguments. \code{MagicSquaresMathlib} quantifies over fields,
+integers and finite sets using library results. A mathematical connection
+between two packages need not correspond to a Lean import. We distinguish
+such connections explicitly throughout.
+
+\newpage
+\section{The six-paper inventory}\label{audit}
+The unit of account is an authored public theorem in its assigned source
+package. Imported results, generated equations, internal proof terms and
+repeated prints of the same declaration contribute no additional entries.
+Two proofs in different namespaces may concern the same mathematics.
+The counts measure declarations, with no assertion of logical independence.
+
+\begin{center}
+\small
+\begin{tabular}{@{}clrrrr@{}}
+\toprule
+Paper & Package under \code{lean/} & Embedded & Archive & Mathlib & Total\\
+\midrule
+1 & \code{magic-squares-cert} &243&0&0&243\\
+2 & \code{six-of-nine-cert} &263&0&0&263\\
+3 & \code{picard-brauer-cert} &433&0&0&433\\
+4 & \code{curves-seven-eight-cert} &249&0&0&249\\
+5 & \code{hyperbolicity-jets-cert} and L &237&310&0&547\\
+6 & \code{deep-kernel-cert} &122&0&0&122\\
+  & \code{magic-squares-mathlib} &0&0&183&183\\
+\midrule
+ & Series &1,547&310&183&2,040\\
+\bottomrule
+\end{tabular}
+\end{center}
+Of the 374 declarations in \code{Wave4\_L\_Hyperbolicity.lean}, Paper 5 counts 64 in its embedded package. This leaves 310 in the archive. Paper 6 contributes $122+183=305$.
+The series inventory excludes \code{sorry}, \code{admit},
+\code{native\_decide} and custom axioms. The fresh dependency audit below
+concerns only the two packages of Paper 6.
+
+\subsection*{Dependencies of the proof terms}
+The series calls the embedded pure Lean tier TCB-0. Zero counts extra
+library requirements beyond the stock toolchain. Kernel reduction still
+relies on Lean's implementation, including its large natural number
+operations. Standard logical axioms can occur in either tier.
+Write $P$ for \code{propext}, $Q$ for \code{Quot.sound} and $C$ for
+\code{Classical.choice}. The columns give exact dependency sets.
+
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Namespace & $\varnothing$ & $P$ & $P,Q$ & $P,Q,C$ & Total\\
+\midrule
+\code{DeepKernelCert} &2&83&0&37&122\\
+\code{MagicSquaresMathlib} &0&0&0&183&183\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A call to \code{\#print axioms} follows dependencies of a named constant.
+Coverage is a separate question. The pure package review found 262
+theorem constants, of which 21 were generated lemmas and 119 auxiliary
+proofs. The remaining 122 match the audit list. The second list comprises
+8 normalization, 13 orbit-three, 3 Hilbert, 3 common grid, $22\cdot7$
+chart and 2 descent results.
+
+\subsection*{Limits of this audit}
+Neither axiom list certifies a transcription, a general decoder for packed
+arithmetic, or the passage from braid data to divisor classes. The
+higher-degree and quadratic-field searches of Paper 4 remain external.
+The following sections separate closed checks, quantified Lean statements
+and arguments supplied here.
+
+\newpage
+\section{The character calculation}
+Paper 3 assigns 256 exceptional rows and 948 posted records to a model
+with 426 rational coordinates. The first 256 coordinates carry the
+exceptional identity block. The other 170 comprise a plane direction,
+78 four-line directions, 86 sextic lines, two sextic conics, one octic
+line and two octic conics. The last two labels use the internal numbers
+949 and 950. They do not refer to posted records.
+
+\subsection*{From signs to a minor}
+The input to \code{EquationData} consists of normalized equations on
+132 absolute templates. Each record specifies a template and signs relative
+to the first term of each equation. The parser and the normalization of
+the original file lie outside Lean. The directory check recomputes parity
+differences from monomials and checks the signs throughout 43 blocks.
+For records 417 through 948 the parity union misses a bit of mask 495.
+
+Normalize a sign column by its value at the representative. Multiplication
+of columns then corresponds to exclusive-or of character masks. The
+orbit checks close the list under this operation and test balance for
+every nonidentity column. Hence two distinct character columns have
+inner product zero, since their product has equally many signs of each
+kind. The line and conic checks supply the assignments by restricting
+the equations and substituting the prescribed parametrizations.
+
+The minor calculation postpones six line orbits until after the conics.
+At each stage directions that might occur without a specified coefficient
+must already have been selected. In the resulting row and column order
+the blocks above the diagonal vanish. Entries below the diagonal can be
+arbitrary. For a diagonal block write
+\[
+             B_i=S_i\operatorname{diag}(\lambda_{i1},\ldots,\lambda_{ik_i}),
+\]
+where $S_i$ is the selected square sign minor and the $\lambda_{ij}$ are
+the prescribed nonzero rational projection factors. Only $S_i$ is reduced
+modulo three. A pivot in every column gives $3\nmid\det S_i$, so
+$\det B_i\ne0$ even if a factor has nonzero 3-adic valuation.
+The cumulative pivot counts are 146 after the first line phase, 156
+after the conics and 168 after the deferred blocks. The selected record
+indices are distinct. With the exceptional block this gives $256+168=424$.
+
+\subsection*{Two different quantifiers}
+\code{lower424} packages Boolean checks on those data and a size identity.
+For the upper bound, let $v$ be \emph{any} ledger satisfying
+\code{Supported}. Its allowed positions exclude coordinates 424 and 425
+in zero-based numbering. By induction on a list of rational multiples,
+\code{upper424} proves that their sum vanishes in both positions.
+Evaluating the two projections on the added unit vectors gives the
+identity matrix. This explains the two extra directions in \code{lower426}.
+
+The zero ledger satisfies the support restriction as well. Thus the
+lower bound needs the actual nonzero projections. The conjunction
+\code{rank424} asserts neither a rank for every supported ledger nor a
+geometric Picard number. Identification of the projections, intersection
+pairing and ambient Picard bound belongs to Paper 3.
+
+\newpage
+\section{From meridians to a lattice at two}\label{mer}
+For $d$ branches label the $M=2^{d-1}$ sheets by binary vectors.
+The first $d-1$ branch flips change individual bits and the last changes
+all bits. The graph is connected, with $dM/2$ unoriented edges. Its
+integral cycle module $F$ has rank $f=dM/2-M+1$ by deletion of a
+spanning tree. In this section $\Z_2$ denotes the 2-adic integers.
+
+\subsection*{Construction of the rows}
+The braid checks sort rational intersection events by cross multiplication,
+test adjacency and require reversal of the initial order. A word with
+sheet shift $s$ and edge weight $u$ composes by
+\[
+       (s,u)(t,v)=(s\mathbin{\oplus}t,u+T_s v),
+\]
+where $T_s$ translates edge labels. A full twist conjugates by the
+cluster product. Subtracting the old strand gives a closed edge chain.
+Signed responses use affine actions $x\mapsto sx+v$, now with
+$s=\pm1$. Conjugation of $(t,w)$ by $(s,v)$ gives constant term
+$sw+(1-t)v$. Comparing the two half twists, exceptional responses and
+plane entries with the base rows precedes translation. The choice of
+splitting classes, orientations and topological rules is input from Paper 3.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrrrrrrr@{}}
+\toprule
+Mask &$M$&$b$&$t$&$f$&$n$&$f+n$&$a$&$e$&$\rho$&$p$\\
+\midrule
+511&256&57&14592&897&426&1323&64&596&222&201\\
+495&128&49&6272&385&150&535&32&267&82&65\\
+383&128&45&5760&385&164&549&32&222&86&77\\
+510&128&47&6016&385&157&542&32&244&86&69\\
+382&64&37&2368&161&56&217&16&91&30&25\\
+351&64&35&2240&161&61&222&16&89&32&29\\
+367&64&37&2368&161&54&215&16&85&31&22\\
+319&64&35&2240&161&57&218&16&75&32&25\\
+381&64&33&2112&161&60&221&16&66&33&27\\
+506&64&37&2368&161&56&217&16&92&32&23\\
+494&64&39&2496&161&54&215&32&106&30&22\\
+254&64&37&2368&161&58&219&32&101&36&21\\
+\midrule
+Total&&&51200&&&&&&&\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $b$ counts base relations and $t=Mb$ counts all translated rows.
+In particular mask 367 contributes $64\cdot37=2368$.
+The ambient coefficient rank is $n$, and $f+n$ is the certified
+binary image rank. For the centered triangular basis $H$ we give the
+denominator $a$ of the inverse witness $X/a$ and $e=\log_2|\det H|$.
+The last two columns enter the difference calculation below.
+
+\subsection*{Comparing bases}
+The exact identity $HX=aI$ and the raw triangular matrix test
+$RX\equiv0\pmod a$ show that $RH^{-1}$ is integral. Both determinants
+have absolute value $2^e$, so this is a unimodular change of basis.
+The columns of $X/a$ consequently form the dual basis to the rows of
+$H$ and generate the dual of the raw lattice as well.
+
+\newpage
+\section{Containment, saturation and the difference module}
+Write $F_2=F\otimes\Z_2$ and let $U$ be the $\Z_2$-span of the
+translated pairs $(u,c)$ in $F_2\oplus\Z_2^n$. The edge witness $Y$
+has opposite values on reversed orientations. For every row the verifier
+requires $uY+cX\equiv0\pmod a$. Computing modulo $2a$ retains the
+quotient modulo two.
+
+\begin{proposition}
+If the images $(u,(uY+cX)/a)$ have rank $f+n$ modulo two, then
+$\{c:(0,c)\in U\}=\operatorname{row}_{\Z_2}(H)$.
+\end{proposition}
+\begin{proof}
+The congruences make the displayed map integral on $U$. A full minor
+has odd determinant, hence an inverse over $\Z_2$. The images therefore
+span $F_2\oplus\Z_2^n$. For first component zero the map on the second
+component is $c\mapsto cH^{-1}$. Its image is all of $\Z_2^n$ and its
+inverse is right multiplication by $H$.
+\end{proof}
+This argument interprets \code{allPresentations}. It leaves odd-primary
+comparison open. The matrix checks in \code{allMasks} also test the
+Gram matrix $G$ and the three action generators $g$. They require
+\[
+ X^{\mathsf T}(G/2)X\equiv0\pmod{a^2/2},
+ \qquad H(g-I)X\equiv0\pmod a .
+\]
+Thus the pairing on the dual basis is integral and the row lattice $L$
+is stable. Here $G$ is even entrywise. The geometric intersection
+numbers used to construct it remain hypotheses.
+
+\subsection*{Why the fixed rank is needed}
+Let $J=\sum_g L(g-I)$ for the generators of the finite group $\Gamma$.
+Over $\Q$ the average $|\Gamma|^{-1}\sum_{\gamma\in\Gamma}\gamma$
+projects onto the invariants. Its kernel is spanned by differences,
+since subtracting the average expresses any vector in the kernel as
+an average of differences. Consequently $r=\operatorname{rank}J=n-\rho$.
+The plane contributes one to $\rho$, trivial splitting characters contribute
+one each, and a node block contributes the number of trivial subset
+products of its ratio characters by the character decomposition of
+translations. This averaging argument supplies the fixed rank
+\emph{outside Lean}.
+
+In $H$ coordinates the stacked differences are $H(g-I)X/a$ modulo
+four. Unit pivots give rank $p$ modulo two. Divide the even part of the
+image modulo four by two and take its binary rank. Independence of the
+unit pivots modulo two forces their coefficients in an even combination
+to be even after elimination. Hence their reductions together with the
+halved even remainders span this second space. In Smith coordinates it
+counts factors of valuation zero or one. Reaching $r$ exhausts the factors
+only because the rational upper bound is available.
+
+Thus the 2-primary torsion of $L/J$ is elementary of dimension $r-p$.
+In table order the dimensions are $(3,3,1,2,1,0,1,0,0,1,2,1)$.
+Paper 3 identifies the character dual with $H^1(\Gamma,L^\vee)$.
+
+\newpage
+\section{Finite obstructions for curves}
+\subsection*{Four unrestricted lifting problems}
+For the four additional elliptic octics of type $8b$ in Paper 4,
+write each of eight sections as $U(x)+V(x)y$ on
+$y^2=x^3+Ax+B$. Its square has components
+\[
+           U^2+V^2(x^3+Ax+B),\qquad 2UV .
+\]
+There are eight coefficients per section and two curve coefficients.
+Five equations of sixteen coefficients give a polynomial map
+$F:\Z^{66}\to\Z^{80}$. The checker compares the input reductions with
+two lists and their transposes in descending pole order. Both $A$ and
+$B$ vary in the linearization.
+
+For a solution $p_0$ modulo five, let $D$ be its Jacobian over $\F_5$.
+For any representative $p$ above $p_0$, the $j$th column is
+$(F(p+25e_j)-F(p))/25\bmod5$ by polynomial expansion. The first
+correction $p_0+5v$ requires $Dv=-F(p_0)/5\bmod5$. All four matrices
+have 64 pivots, so any nonempty solution space has $5^{66-64}=25$
+elements. The certificate supplies 25 solutions per case from root
+scaling and weighted coordinate scaling, checks vanishing modulo 25
+and distinguishes them by two coordinates. This proves exhaustiveness
+by the affine dimension argument.
+
+For each resulting $p$, the second correction must satisfy
+\[
+ F(p+25w)\equiv F(p)+25Dw\pmod{125},\qquad
+ Dw=-F(p)/25\quad\text{in }\F_5^{80}.
+\]
+\code{UnrestrictedMod125} obtains a nonzero remainder for all 100
+right-hand sides against the full column space. Thus all 100 lifting
+problems fail. There are no successful lifts modulo 125 in these cases.
+
+\subsection*{Interpreting the packed operations}
+The pure and mixed coefficients occupy positions 0 through 8 and
+9 through 15 respectively. A bound for each accumulated lane is
+$253(5\cdot50^2+3\cdot50^2\cdot101)<2^{40}$. During field elimination
+a scaled sum is at most $4+4\cdot4=20$. Adding 27 in six bits sets
+bit five precisely for values at least five. Four conditional subtractions
+suffice. These bounds justify the decoding in this argument.
+
+\subsection*{The genus-zero prefix}
+For degree $D$ the normalized line search takes all tails of $a,b,h$
+of degrees at most $d,d,D-2d$ with constants $(1,j,1)$, $j=0,2$.
+It groups by the resulting polynomial $T$, removes $T^2$ and deduplicates
+square values. For an ordered pair $v,w$, put $x=v-T^2$, $z=w-T^2$.
+The common test requires $T^2+x+2z$ square. The remaining tests exclude
+proportional offsets and $T^2=v+w$ and require at least two squares
+among cells indexed $4,7,8$. The counts (entries, ordered pairs) are
+$(8,18)$ and $(282,1664)$ for $D=2,4$ over $\F_5$, with zero survivors
+for each omission. This exhausts the encoded prefix only. Degrees
+$6,8,10$ and the search over $\F_{25}$ are outside it.
+
+\newpage
+\section{Scaling and reduction over the integers}
+For $S\subseteq\{0,\ldots,8\}$, \code{Point} requires a magic grid,
+a nonzero entry somewhere and a square on each marked cell. Positivity
+and pairwise distinctness are separate predicates. Ordinary projective
+equivalence allows a scalar in $\Q^\times$. Square equivalence allows a
+scalar in $(\Q^\times)^2$. The latter preserves squareness in both
+directions, including at zero.
+
+\subsection*{Failure of primitivity}
+The theorem \code{primitive\_scaling\_counterexample} refutes arbitrary
+mask reduction to primitive marked grids. Put
+\[
+        l=(8,1,6,3,5,7,4,9,2),\qquad x=2l .
+\]
+Then $A=16$ and $J=4$ are squares. Every integral representative $z$
+of this projective class is $z_B l$, since $l_B=1$. The gcd of the
+entries is $|z_B|$, so primitivity forces $A=\pm8$, neither a square.
+The marked roots $4,2$ have gcd two. Dividing the grid by four to
+normalize them would give $B=1/2$. This single projective class
+disproves the universal assertion.
+
+\subsection*{The replacement theorem}
+Let $x$ be a rational point for any mask. Clear denominators by $d^2$
+and write the positive gcd of the resulting integral entries as $b^2t$
+with $t$ square-free. Then
+\[
+                  z=(d/b)^2x
+\]
+is integral and has square-free gcd. The magic relations are homogeneous
+and the scale is nonzero. A rational square that is an integer has an
+integer square root by cancellation in lowest terms. This proves
+preservation of the entire square pattern in both directions, including
+the unmarked cells. The formal result is
+\code{squarefree\_integral\_representative}.
+
+When all nine cells are squares, a prime dividing the gcd must divide
+each root, hence its square divides the gcd. Square-freeness forces
+primitivity. Equivalently one can normalize all nine roots by
+\code{primitive\_roots} and square them. For a partial mask,
+\code{integral\_marked\_roots} transports the chosen signs, while
+\code{coprime\_marked} can normalize the marked roots when some marked
+root is nonzero. The scalars in these constructions can differ.
+
+\subsection*{What local reduction retains}
+For every $m>1$, \code{reduction} maps a primitive integral point to
+a point over $\Z/m\Z$. If all entries vanished, $m$ would divide their
+gcd. For square-free gcd, \code{reduction\_squarefree} gives a weaker
+alternative at each prime $p$. Either a cell survives modulo $p$ or
+$p$ divides the gcd exactly once. A marked cell divisible by $p$ is
+divisible by $p^2$, so in the second case an unmarked entry must have
+valuation one. Distinct entries can coincide after reduction. Applications
+to local exclusions must account for both issues.
+
+\newpage
+\section{Orbit 3 and the product formula}
+For the mask $ABCDG$ use lower-case letters for the marked roots.
+The equations and a substitution on the first quadric are
+\begin{align*}
+ b^2+c^2&=d^2+g^2,& 2a^2+2b^2&=c^2+3g^2,\\
+ (b,c)&=(rP-sQ,sP+rQ),& (d,g)&=(rP+sQ,rQ-sP).
+\end{align*}
+The mixed terms cancel in the second equation. With
+$\alpha=2s^2-r^2$ and $\beta=2r^2-s^2$, the resulting conic is
+$a^2=\alpha P^2+\beta Q^2$. The theorem \code{Abcdg.fiber} proves
+the equivalence after substitution. Reconstruction of the grid from
+the two quadrics is a separate result.
+
+\subsection*{A finite statement for rational coefficients}
+Assume $\alpha\beta\ne0$. Let $d_x$ denote the positive denominator
+of a rational $x$. The statement of \code{Abcdg.reciprocity} supplies
+two lists $A,B$ of factors from $-1,2$ and the odd primes with products
+$\alpha d_\alpha^2,\beta d_\beta^2$. Write $\epsilon_v(u,w)$ for the
+explicit local table on generators and put
+\[
+       h_v(A,B)=\prod_{u\in A}\prod_{w\in B}\epsilon_v(u,w).
+\]
+For every finite set $S$ containing $0,2,3$ and the prime supports of
+both lists, the theorem gives $\prod_{v\in S}h_v(A,B)=1$.
+Place zero denotes infinity. The explicit hypothesis $3\in S$ is unused.
+If 3 occurs as a prime factor, coverage already includes it.
+
+For distinct odd primes $p,q$, the two odd contributions multiply to
+$(q/p)(p/q)$ in Legendre notation. Their product cancels the dyadic
+sign $(-1)^{(p-1)(q-1)/4}$ by quadratic reciprocity. For the diagonal
+the odd contribution is $(-1/p)$. The supplementary laws handle
+$-1$ and 2, with the real sign for two negative generators.
+\code{Hilbert.pair\_product} proves the generator identity.
+Commuting the finite products gives \code{Hilbert.product\_formula}
+with repetitions allowed. The specialization to the conic enters
+through the choice of lists.
+
+\subsection*{Separate local information}
+For a base primitive at three, $r^2+s^2$ is nonzero modulo three,
+so both coefficients are units there. The result \code{symbol\_three}
+gives sign $+1$ for their integral factorizations. In $\Z/8\Z$,
+$r^2=4$ and $s^2=1$ force $4a=4P=4Q=0$ by \code{dyadic\_fiber}.
+An integral solution in that case would have all three coordinates
+even, excluding a primitive triple.
+
+The product formula uses an arithmetic definition of the Hilbert symbol.
+The package does not prove independence from factorization or identify
+the table with local norm solvability. It neither determines the
+Brauer--Manin set nor establishes a local-to-global principle for the
+surface.
+
+\newpage
+\section{Twenty-two signed root charts}
+For every figure except 3 the first three marked cell rows determine
+the grid parameters by a constant invertible linear system. The five
+signed polynomials then give \code{marked} and the magic identities
+\code{valid} for all $t,h\in\Q$. The following directory records the
+parameter of the positive witness, the infinite ray ($n\ge0$) and the
+two cells used to distinguish its projective classes.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rlccc@{}}
+\toprule
+Figure & Mask & Positive $(t,h)$ & Ray $(t,h)$ & Ratio\\
+\midrule
+1&ABCDE&$(1,1)$&$(n+1,1)$&$A/C$\\
+2&ABCDF&$(1,1)$&$(n+1,1)$&$A/B$\\
+4&ABCDH&$(1,1)$&$(n+1,1)$&$A/B$\\
+5&ABCDJ&$(2,1)$&$(n+1,1)$&$C/A$\\
+6&ABCEG&$(2,1)$&$(n+1,1)$&$B/A$\\
+7&ABCEH&$(1,1)$&$(n+1,1)$&$C/A$\\
+8&ABCGH&$(2,1)$&$(n+1,1)$&$A/C$\\
+9&ABCGJ&$(1,1)$&$(n+1,1)$&$A/G$\\
+10&ABDEF&$(1,2)$&$(n+1,1)$&$A/B$\\
+11&ABDEJ&$(1,1)$&$(n+1,1)$&$A/D$\\
+12&ABDFH&$(1,1)$&$(n+5,1)$&$B/A$\\
+13&ABDFJ&$(2,1)$&$(n+1,1)$&$B/A$\\
+14&ABEFG&$(3,2)$&$(n+1,2)$&$E/B$\\
+15&ABEFH&$(2,2)$&$(n+1,1)$&$B/A$\\
+16&ABEFJ&$(1,2)$&$(n+1,1)$&$B/A$\\
+17&ABEGH&$(1,2)$&$(n+1,1)$&$B/A$\\
+18&ABEGJ&$(3,2)$&$(n+1,1)$&$B/A$\\
+19&ABEHJ&$(14,4)$&$(n+1,1)$&$A/H$\\
+20&ABFGH&$(1,2)$&$(n+1,1)$&$B/A$\\
+21&ABFGJ&$(1,2)$&$(n+1,1)$&$B/A$\\
+22&ACEGJ&$(50,1)$&$(n+1,1)$&$A/G$\\
+23&BDEFH&$(2,1)$&$(n+1,1)$&$B/F$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Recovery in the function field}
+The result \code{chart} exhibits one point where $L_1L_2\ne0$, so the
+open set is nonempty. The theorem \code{chart\_point} uses $L_1\ne0$
+alone to exclude the zero grid. On the common open set \code{recover}
+gives $H_1/L_1=t$ and $H_2/L_2=h$ in the signed root coordinates.
+Clearing denominators gives polynomial identities, since the rational
+points of this open subset of the parameter plane are dense over the
+infinite field $\Q$. Thus the pulled-back rational functions on the
+signed image contain both generators of $\Q(t,h)$, proving equality of
+function fields with that image. Squaring the roots loses the signs
+used by this inverse.
+
+\subsection*{Infinitely many classes}
+The common lemma \code{ray} compares positive quadratic root polynomials.
+Equality of squared ratios at $m,n$ gives equality of the ratios by
+positivity. After cross multiplication the difference factors as
+$(n-m)$ times a strictly positive expression controlled by three
+coefficient minors. Hence $n=m$. This proves \code{infinite} even for
+arbitrary projective scaling. The separate theorem \code{positive}
+supplies a positive nondegenerate grid. It makes no uniform assertion
+about positivity or distinctness within every grid of the sequence.
+
+\newpage
+\section{Descent on the indicated genus-seven section}
+For the $ABDEFHJ$ section of Paper 2 put
+\[
+ R=u^2+2uv-v^2,\quad L=u^2-2uv-v^2,\quad C=u^2+v^2.
+\]
+The binary form used in \code{Genus7DescentQ} can be written
+\[
+ H(u,v)=25R^8-168R^6C^2+568R^4C^4-32R^2C^6+16C^8 .
+\]
+The result \code{genus7\_empty} excludes every $u,v,w\in\Q$ with
+$(u,v)\ne(0,0)$ and $w^2=H(u,v)$. The homogeneous statement retains
+the point at infinity of the parameter line in its scope.
+
+\subsection*{Why ordinary projective clearing works here}
+By \code{projective\_clear} there is $c\in\Q^\times$ with
+$(cu,cv)=(U,V)$ a primitive integral pair. Homogeneity gives
+\[
+                    H(U,V)=c^{16}H(u,v)=(c^8w)^2 .
+\]
+The right side is an integer square by
+\code{Rat.isSquare\_intCast\_iff}. Here the parameters have weight one
+and the root has weight eight. There is no need to preserve the square
+class of an individual weight-one coordinate.
+
+The module \code{IntegerDescent.lean} carries the integer proof through
+to \code{Descent.empty}. The identity $R^2+L^2=2C^2$ supplies the
+auxiliary conic. After common factors are removed, norm splitting and
+the constraints modulo eight leave twist 5, which the reduction modulo
+seven excludes. The internal lemmas enter the dependency audit through
+the endpoint. This proves emptiness on the indicated section only.
+A claim about every grid with those seven marks would additionally
+require a reduction to this section.
+
+\section{Cost of checking}
+Reported wall times on x86-64 Linux with Lean 4.36.0 and Lake 5.0.0
+are single observations from the original package runs. The clean builds
+used \code{LEAN\_NUM\_THREADS=4}, as did the Mathlib repeat and audit.
+The pure repeat used the default environment.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Operation & Pure Lean (s) & Mathlib package (s)\\
+\midrule
+Dependency bootstrap and cache retrieval & --- &109.629\\
+Build with local products cleared &349.188&52.825\\
+Immediate repeat &0.158&5.442\\
+Elaborate axiom audit on existing build &0.545&4.415\\
+\bottomrule
+\end{tabular}
+\end{center}
+The bootstrap includes extraction of 9,117 files. The 52.825 seconds
+exclude compilation of Mathlib itself. In the pure build the signed
+checks alone took about 122 seconds. The packages discharge different
+obligations, so these observations cannot isolate a library overhead.
+
+\newpage
+\section{Reproducing the audit}
+The sources are at
+\url{https://github.com/VladimirMynka/magic-squares-lean}.
+Use Lean 4.36.0 for both packages. The second package contains 31 Lean
+files and pins Mathlib v4.36.0 at
+\code{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}.
+
+\subsection*{Extracting the standalone package}
+Start in a fresh directory containing only \code{main.pdf}. Preserve
+the relative paths carried by the PDF file specifications. The root
+module, 58 submodules and three Lake or toolchain files suffice.
+{\small
+\begin{verbatim}
+mkdir -p DeepKernelCert && pdfdetach -saveall main.pdf
+printf '%s\n' *.lean DeepKernelCert/*.lean lakefile.toml \
+  lean-toolchain lake-manifest.json | LC_ALL=C sort |
+  xargs sha256sum | sha256sum
+LEAN_NUM_THREADS=1 lake build
+LEAN_NUM_THREADS=1 lake env lean DeepKernelCert/AxiomCheck.lean
+\end{verbatim}
+}
+The build checks the sources; expect tens of minutes single-threaded, or
+increase \code{LEAN\_NUM\_THREADS} to match available cores. The final
+command queries the resulting environment. The optional generators and
+their original input files are unnecessary for this replay.
+
+\subsection*{Comparing the two source trees}
+From each respective package root in a Git checkout run
+{\small
+\begin{verbatim}
+git ls-files '*.lean' lakefile.toml lean-toolchain \
+  lake-manifest.json | LC_ALL=C sort | xargs sha256sum | sha256sum
+\end{verbatim}
+}
+The outer hash covers the sorted list of inner checksum records,
+including the relative filenames. The expected digests in order
+\code{deep-kernel-cert}, \code{magic-squares-mathlib} are
+{\small
+\begin{verbatim}
+060f29bc3f67adb463493a88dce94130a266a7aca07e15368487dd06ca58379b
+ee2754d1a8cccabf3800ee22101f4d4edfce189f5ec7f83a8784b8f18480926d
+\end{verbatim}
+}
+On the existing Mathlib package build use
+{\small
+\begin{verbatim}
+LEAN_NUM_THREADS=1 lake env lean MagicSquaresMathlib/AxiomCheck.lean
+\end{verbatim}
+}
+These hashes identify source inputs. They do not authenticate prebuilt
+modules. Repeating an axiom query presupposes that the imported
+artifacts correspond to the sources.
+
+\subsection*{The series by Vladimir Mynka}
+\small
+\begin{enumerate}
+\item The arithmetic of five square cells in a magic square
+\item Arithmetic of six-square magic K3 surfaces, degenerate multiples, and adjacent bridges
+\item Integral Picard lattices, Brauer--Manin obstructions, and orbifold covers of magic square surfaces
+\item Low-genus curves on seven- and eight-square magic surfaces
+\item Carlson's theorem, effective hyperbolicity, and jet differentials on eight- and nine-square magic surfaces
+\item Pure-kernel Lean 4.36.0 certificates and Mathlib v4.36.0 bridges for magic square surfaces
+\end{enumerate}
+\attachlean{lean-toolchain}
+\attachlean{lakefile.toml}
+\attachlean{lake-manifest.json}
+\attachlean{DeepKernelCert.lean}
+\attachlean{DeepKernelCert/Action.lean}
+\attachlean{DeepKernelCert/ActionData.lean}
+\attachlean{DeepKernelCert/Annihilator.lean}
+\attachlean{DeepKernelCert/AxiomCheck.lean}
+\attachlean{DeepKernelCert/BinaryChecks.lean}
+\attachlean{DeepKernelCert/BinaryData.lean}
+\attachlean{DeepKernelCert/BinaryOps.lean}
+\attachlean{DeepKernelCert/Cohomology.lean}
+\attachlean{DeepKernelCert/Cohomology511.lean}
+\attachlean{DeepKernelCert/CohomologyChecks.lean}
+\attachlean{DeepKernelCert/ConicRecords.lean}
+\attachlean{DeepKernelCert/Directory.lean}
+\attachlean{DeepKernelCert/DirectoryChecks.lean}
+\attachlean{DeepKernelCert/DualChecks.lean}
+\attachlean{DeepKernelCert/EquationData.lean}
+\attachlean{DeepKernelCert/FreeBraid.lean}
+\attachlean{DeepKernelCert/FreeBraidChecks.lean}
+\attachlean{DeepKernelCert/FullOps.lean}
+\attachlean{DeepKernelCert/Genus0Mod5Exhaustion.lean}
+\attachlean{DeepKernelCert/Gram.lean}
+\attachlean{DeepKernelCert/GramChecks.lean}
+\attachlean{DeepKernelCert/Hermite.lean}
+\attachlean{DeepKernelCert/HermiteSmall.lean}
+\attachlean{DeepKernelCert/IntegralNS12Masks.lean}
+\attachlean{DeepKernelCert/Isolation.lean}
+\attachlean{DeepKernelCert/LatticeData.lean}
+\attachlean{DeepKernelCert/LatticeOps.lean}
+\attachlean{DeepKernelCert/LineChecks.lean}
+\attachlean{DeepKernelCert/LineRecords.lean}
+\attachlean{DeepKernelCert/MainTheorems.lean}
+\attachlean{DeepKernelCert/Meridian254.lean}
+\attachlean{DeepKernelCert/Meridian319.lean}
+\attachlean{DeepKernelCert/Meridian351.lean}
+\attachlean{DeepKernelCert/Meridian367.lean}
+\attachlean{DeepKernelCert/Meridian381.lean}
+\attachlean{DeepKernelCert/Meridian382.lean}
+\attachlean{DeepKernelCert/Meridian383.lean}
+\attachlean{DeepKernelCert/Meridian494.lean}
+\attachlean{DeepKernelCert/Meridian495.lean}
+\attachlean{DeepKernelCert/Meridian506.lean}
+\attachlean{DeepKernelCert/Meridian510.lean}
+\attachlean{DeepKernelCert/Meridian511.lean}
+\attachlean{DeepKernelCert/MeridianOps.lean}
+\attachlean{DeepKernelCert/MeridianReduction.lean}
+\attachlean{DeepKernelCert/OrbitChecks.lean}
+\attachlean{DeepKernelCert/PicardRank426.lean}
+\attachlean{DeepKernelCert/Planes.lean}
+\attachlean{DeepKernelCert/PostedMinor.lean}
+\attachlean{DeepKernelCert/RawData.lean}
+\attachlean{DeepKernelCert/RawOps.lean}
+\attachlean{DeepKernelCert/RawPart0.lean}
+\attachlean{DeepKernelCert/RawPart1.lean}
+\attachlean{DeepKernelCert/RawPart2.lean}
+\attachlean{DeepKernelCert/RawPart3.lean}
+\attachlean{DeepKernelCert/RecordData.lean}
+\attachlean{DeepKernelCert/SignedBraid.lean}
+\attachlean{DeepKernelCert/SignedChecks.lean}
+\attachlean{DeepKernelCert/UnrestrictedMod125.lean}
+\end{document}

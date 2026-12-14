@@ -1,0 +1,6 @@
+name = "hyperbolicity-jets-cert"
+defaultTargets = ["Certificates"]
+
+[[lean_lib]]
+name = "Certificates"
+roots = ["Wave3_H_EightNineCarlson", "Wave4_L_Core", "Wave5_O_NineNineGenus2", "Wave5_P_EightNineODE", "Wave6_Q_NineNineGenus2Tight", "Wave6_R_EightNineJetsBounds"]

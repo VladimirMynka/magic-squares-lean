@@ -4,6 +4,8 @@ Pure Lean 4 (`v4.36.0`) Lake package `OpenProblems`, no external dependencies (n
 plus platform notes and three proposal drafts. Local only: nothing has been submitted.
 
 ```bash
+export ELAN_HOME=/home/codex/work/magic-squares/runtime/non-backup/elan
+export PATH="$ELAN_HOME/bin:$PATH"
 lake build                                   # builds everything, incl. AxiomCheck
 lake env lean OpenProblems/AxiomCheck.lean   # kernel dependency audit
 ```
