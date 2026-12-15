@@ -1,0 +1,8 @@
+{
+  "lean": [
+    "lean/magic-squares-cert",
+    "lean/six-of-nine-cert",
+    "lean/picard-brauer-cert"
+  ],
+  "checks": []
+}
