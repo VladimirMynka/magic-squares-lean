@@ -1,4 +1,3 @@
-import Std
 
 /-! Exact algebra and finite certificates for the adjacent bridge. Geometry, local
 field interpretation, descent theory and the PARI ranks are in the paper. -/

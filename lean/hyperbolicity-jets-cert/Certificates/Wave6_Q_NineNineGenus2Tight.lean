@@ -1,4 +1,3 @@
-import Std
 set_option Elab.async false
 namespace Wave6Q
 

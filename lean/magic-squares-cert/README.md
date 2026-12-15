@@ -29,13 +29,9 @@ finite facts about specific numbers use `decide`. The larger finite tables use
 | SmoothAndNodes | 29 |
 | MainTheorems | 14 |
 
-`AxiomCheck.lean` queries all 243 of them. A clean `lake build` takes about 61 s
-of wall-clock time on the project host. Modules build in parallel, and
-`OrbitExtension` is the slowest at about 30 s.
+`AxiomCheck.lean` queries all 243 of them.
 
-**Appendix facade.** `MagicSquaresCert/MainTheorems.lean` restates the paper's
-headline results as 12 theorems, written to be pasted verbatim into the
-appendix of `main.pdf`:
+**Appendix facade.** `MagicSquaresCert/MainTheorems.lean` collects 12 certificate statements reproduced in the appendix:
 
 1. `magic3_characterization`
 2. `burnside_23_orbits_126`
@@ -55,12 +51,12 @@ The file also contains two helper lemmas: `lin5_squares` and `orbitTable_getD_me
 ## Build and verify
 
 ```bash
-export ELAN_HOME=/home/codex/work/magic-squares/runtime/non-backup/elan
-export PATH="$ELAN_HOME/bin:$PATH"
-cd /home/codex/work/magic-squares/lean/magic-squares-cert
-lake build                                        # exits 0, no warnings
-grep -rnE '\b(sorry|native_decide|axiom)\b' MagicSquaresCert MagicSquaresCert.lean  # no matches
-lake env lean MagicSquaresCert/AxiomCheck.lean    # 243 theorems, only propext / Classical.choice / Quot.sound
+cd lean/magic-squares-cert
+export LEAN_NUM_THREADS=2
+ulimit -s 8192
+lake build
+lake env leanchecker MagicSquaresCert.All23Orbits MagicSquaresCert.Arith MagicSquaresCert.ConicBundle MagicSquaresCert.Magic3 MagicSquaresCert.MainTheorems MagicSquaresCert.OrbitExtension MagicSquaresCert.PencilAndObstruction MagicSquaresCert.RationalMaps MagicSquaresCert.SmoothAndNodes MagicSquaresCert.WitnessAndCurve MagicSquaresCert
+lake env lean MagicSquaresCert/AxiomCheck.lean
 ```
 
 ## Modules and theorem inventory (namespace `MagicSquaresCert`)
@@ -165,7 +161,7 @@ lake env lean MagicSquaresCert/AxiomCheck.lean    # 243 theorems, only propext /
 - `generic_fiber_coeffs`: the base `[t:1]` gives the fiber `x² - (2-t²)y² - (2t²-1)z²`.
 - `two_thirds_not_square_in_Q_sqrt2`: there are no integers `x, y, d` with `d ≠ 0`, `3(x²+2y²) = 2d²` and `2xy = 0`.
 
-### `All23Orbits.lean`: all 23 orbits and the two Auel–Singer Table 1 errata
+### `All23Orbits.lean`: all 23 orbits and pencil data for comparison with Auel–Singer (arXiv:2609.09351v1, Table 1)
 Data comes from `papers/five-of-nine-arithmetic/main.tex` (the orbit table and the configuration lists) and from the `FIGURE`/`ROWS` data in `scripts/prove_five_of_nine_q_arithmetic.py`. Cells `A…J` are numbered `0…8`.
 - Cell coordinates.
   - `cellRow` is the paper's `ROWS` matrix.
@@ -226,7 +222,7 @@ The integer forms come from the recipe in main.tex ("Explicit plane coordinates�
 - `φ(t,h)` lies on both planes, and the inverse is exact: `H₁(φ) = t·L₁(φ)` and `H₂(φ) = h·L₂(φ)`.
 - `L₁(φ)` and `L₂(φ)` are both nonzero at an explicit point.
 
-The proofs are `ratMap1_cert` … `ratMap23_cert` (orbit 3 omitted), collected in `all_ratMaps_cert`. The maps `φ` are the signed maximal minors of the 4×5 plane matrix. The integer data was extracted once from the paper's recipe with SymPy. Every identity is then proved in Lean with `grind`, so the extraction is not trusted.
+The proofs are `ratMap1_cert` … `ratMap23_cert` (orbit 3 omitted), collected in `all_ratMaps_cert`. The scope of these identities is described below.
 
 ### `SmoothAndNodes.lean`
 - **Rational squares.** `IsRatSquare` is defined here.
@@ -247,21 +243,14 @@ The proofs are `ratMap1_cert` … `ratMap23_cert` (orbit 3 omitted), collected i
     - `N`, `N'` and `V = O − N` lie on both quadrics;
     - every point `sN + tV` lies on both quadrics, for all `s, t`;
     - `N, V, N'` are independent, so `N'` is not on the line `NV`.
-- **Segre types.** `segre_type_counts`: the subsets split `28, 76, 22` by type, and `28·16 + 76·8 + 22·4 = 1144`. The per-type line counts are Auel–Singer's.
+- **Segre types.** `segre_type_counts`: the subsets split `28, 76, 22` by type, and `28·16 + 76·8 + 22·4 = 1144`. The per-type counts are proved separately in Section 2.
 - **Veronese layer.** `veronese_identity`, `verU_ne_zero`, `verS_ne_zero`, `veronese_kappa_ne_zero`, `veronese_fiber_identity`.
 
 ## Scope boundary
-Every computational and algebraic certificate in `papers/five-of-nine-arithmetic/main.tex` is formally verified here in pure Lean 4.36.0. No Python result is used as evidence; SymPy served only to extract the integer data, which Lean then re-checks completely.
 
-The following external theorems are cited, not re-proved. The package proves the exact finite and algebraic hypotheses each one is applied to.
-- Várilly-Alvarado–Viray, Theorem 3.4, Proposition 3.3 and Lemma 3.2: the Brauer group of a dP4 from its pencil.
-- Colliot-Thélène–Skorobogatov: birational and stable-birational invariance of the Brauer group.
-- BLR §8.1, Lipman, Bright: the relative Picard group at the nodes.
-- Dolgachev's Weierstrass–Segre classification, and Auel–Singer's line counts per Segre type.
-- Hasse–Minkowski, for solubility of the fibers.
+The TCB-0 replay covers 243 Lean theorems. The paper supplies the geometric and arithmetic deductions below.
 
-The following geometric facts are also cited rather than formalized:
-- Irreducibility of the surfaces, which turns "explicit map plus exact inverse" into "birational".
-- The lemma that two general planes meet in one point.
-- Smoothness or nodality, as consequences of the stated pencil data.
-- Invariance of the canonical configuration list as a complete invariant. Non-equivalence is proved directly, via the harmonic obstruction.
+- Section 2 derives normality, geometric integrality and the anticanonical embedding from the pencil data. It proves the six geometric classes and the line counts. Four distinct zeros give eight lines in D. Two double zeros give four lines in F. Lean checks the orbit partition, configuration data and weighted arithmetic using 16, 8 and 4.
+- In Section 6, `RatMapCert` proves integer identities for the two quadrics, factorizations, plane equations and quotient recovery. Its `phi : Int → Int → List Int` field has general function type. Inspection of the 22 concrete charts gives five polynomial coordinates and expansion identifies the signed maximal minors up to projective scale. Density of the integer grid extends the identities to polynomials. A certified evaluation makes both denominators nonzero on a common nonempty open. The left inverse there and geometric integrality give birationality.
+- For Sections 4–5 Lean checks ranks, discriminants with square factors, square-class comparisons, equal pairs, outside nonsquares, absence of a qualifying triple, tangent forms, node fields and split-line identities. The paper applies Várilly-Alvarado–Viray, relative Picard descent and stable birational invariance to obtain the Brauer groups and stable irrationality. Those conclusions lie outside the formal statements.
+- Section 7 uses Hasse–Minkowski for a terminating enumeration with recoverable parameters on soluble fibers. The base direction and a parameter relative to a chosen fiber point recover a signed point. Section 8 establishes exclusion from the trivial square-class cover of either ruling for the positive witness.

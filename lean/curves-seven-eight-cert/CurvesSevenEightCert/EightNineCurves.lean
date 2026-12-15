@@ -1,4 +1,3 @@
-import Std
 
 /-! Finite arithmetic on the supplied character data,
 and symbolic identities for the curve argument. See the paper for the

@@ -1,6 +1,6 @@
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,amsmath,amssymb,booktabs,embedfile,url}
+\usepackage{lmodern,amsmath,amssymb,booktabs,array,embedfile,url}
 \usepackage[textwidth=6.1in,textheight=9in]{geometry}
 \usepackage{microtype,upquote}
 \newcommand{\Q}{\mathbb Q}
@@ -24,7 +24,7 @@ Lean verifies the specified arithmetic certificates, quantified Mathlib
 bridges (normalization, Hilbert reciprocity, 22 rational charts) and the
 rational descent on the indicated section. The geometric arguments,
 interpretation of packed integers and enumerations identified in
-Section~\ref{audit} remain outside Lean.}
+Section~\ref{audit} remain outside Lean. Allow tens of minutes for a single-threaded clean build.}
 \pdfinfo{/Title (Pure-kernel Lean 4.36.0 certificates and Mathlib v4.36.0 bridges for magic square surfaces) /Author (Vladimir Mynka)}
 \newcommand{\attachlean}[1]{%
   \IfFileExists{../../lean/deep-kernel-cert/#1}%
@@ -52,7 +52,10 @@ columns and two diagonals have a common sum. In a root chart a selected
 cell $x_i$ carries a coordinate $y_i$ with $y_i^2=x_i$. This distinction
 matters twice. Scaling every cell by a rational number can change the
 square conditions. Forgetting the signs of the $y_i$ can destroy the
-inverse to a parametrization.
+inverse to a parametrization. With all nine roots present, eliminating
+the common sum gives the six quadrics in $\mathbb P^8$ studied by
+Auel and Singer~\cite{as}. Our character calculation concerns divisor
+data on a resolution, so it also needs the exceptional rows.
 
 There is an analogous distinction in the verification problem. A
 calculation on integers can answer a question about a surface only after
@@ -62,17 +65,20 @@ an omitted row enlarges the lattice. Our certificate tests containment
 on \emph{every} row and uses a minor only for the reverse inclusion.
 Section~\ref{mer} gives the argument over $\Z_2$.
 
-The two packages share a kernel and have independent import graphs.
+Lean separates elaboration from kernel checking~\cite{lean4}.
+Here \code{leanchecker} replays compiled declarations from the first
+package. The two packages have independent import graphs.
 \code{DeepKernelCert} uses closed reductions and a small number of
 symbolic arguments. \code{MagicSquaresMathlib} quantifies over fields,
-integers and finite sets using library results. A mathematical connection
+integers and finite sets using the algebraic structures and finite
+products of Mathlib~\cite{mathlib}. A mathematical connection
 between two packages need not correspond to a Lean import. We distinguish
 such connections explicitly throughout.
 
 \newpage
 \section{The six-paper inventory}\label{audit}
-The unit of account is an authored public theorem in its assigned source
-package. Imported results, generated equations, internal proof terms and
+The unit of account is an authored theorem selected for the public
+audit of its package. Imported results, generated equations, internal proof terms and
 repeated prints of the same declaration contribute no additional entries.
 Two proofs in different namespaces may concern the same mathematics.
 The counts measure declarations, with no assertion of logical independence.
@@ -95,9 +101,8 @@ Paper & Package under \code{lean/} & Embedded & Archive & Mathlib & Total\\
 \bottomrule
 \end{tabular}
 \end{center}
-Of the 374 declarations in \code{Wave4\_L\_Hyperbolicity.lean}, Paper 5 counts 64 in its embedded package. This leaves 310 in the archive. Paper 6 contributes $122+183=305$.
-The series inventory excludes \code{sorry}, \code{admit},
-\code{native\_decide} and custom axioms. The fresh dependency audit below
+The file \code{Wave4\_L\_Hyperbolicity.lean} under \code{lean/open-problems/OpenProblems/} has 374 declarations; Paper 5 counts 64 in its embedded package, leaving 310 in the archive. Paper 6 contributes $122+183=305$.
+The series inventory excludes proof placeholders, native evaluation and custom axioms. The fresh dependency audit below
 concerns only the two packages of Paper 6.
 
 \subsection*{Dependencies of the proof terms}
@@ -134,8 +139,54 @@ The following sections separate closed checks, quantified Lean statements
 and arguments supplied here.
 
 \newpage
+\section*{Where each proof is checked}
+The focused repository for certXiv's TCB-0 GitHub Actions replay is
+\url{https://github.com/VladimirMynka/magic-squares-paper6-lean-kernel}.
+It selects only \code{DeepKernelCert} (K, 122 theorems, no Mathlib).
+The separate \code{MagicSquaresMathlib} package (M, 183 audited theorems)
+lives in \url{https://github.com/VladimirMynka/magic-squares-lean}.
+Its multi-gigabyte Mathlib v4.36.0 cache exceeds the scope of this
+lightweight replay. A successful K run gives no build result for M.
+
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright}p{1.35in}>{\raggedright}p{2.83in}>{\raggedright\arraybackslash}p{1.45in}@{}}
+\toprule
+Group (count) & Modules with audited declarations & Optional helpers\\
+\midrule
+K, characters (20) & PostedMinor, Annihilator, OrbitChecks, ConicRecords,
+DirectoryChecks, LineChecks, PicardRank426 & records, equations\\
+K, braids (26) & Isolation, SignedChecks, FreeBraidChecks & planes\\
+K, meridians (17) & Meridian followed by a mask, BinaryChecks, MeridianReduction &
+meridian, meridian-summary\\
+K, lattices (53) & RawPart0 through RawPart3, DualChecks, Hermite, HermiteSmall,
+GramChecks, CohomologyChecks, Cohomology511, IntegralNS12Masks &
+lattice, raw, action, hermite, checks, summary\\
+K, curves (6) & UnrestrictedMod125, Genus0Mod5Exhaustion & ---\\
+\midrule
+M, scaling (8) & ProjectiveReduction & ---\\
+M, orbit 3 (16) & AbcdgReciprocity, Hilbert & ---\\
+M, charts (157) & OrbitTools and Orbit1 through Orbit23 except Orbit3 & ---\\
+M, descent (2) & IntegerDescent, Genus7DescentQ & ---\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last column names scripts in \code{tools/} with suffix \code{.cjs}.
+They prepare data or assemble statements. Some read external inputs
+from Paper~3. Lake consumes the checked-in Lean files directly.
+For instance, replacing a generator cannot change the statement
+about the 51,200 rows unless the resulting Lean inputs also change.
+
+The two audit lists select endpoints at different levels of detail.
+For example, the descent row counts \code{Descent.empty} and
+\code{genus7\_empty}. The intermediate divisibility lemmas in
+\code{IntegerDescent} enter through their dependencies.
+The axiom report for those two endpoints therefore answers a different
+question from a count of all source lines beginning with \code{theorem}.
+
+\newpage
 \section{The character calculation}
-Paper 3 assigns 256 exceptional rows and 948 posted records to a model
+Paper~3~\cite{picard} assigns 256 exceptional rows and 948 posted records to a model
 with 426 rational coordinates. The first 256 coordinates carry the
 exceptional identity block. The other 170 comprise a plane direction,
 78 four-line directions, 86 sextic lines, two sextic conics, one octic
@@ -466,7 +517,7 @@ surface.
 
 \newpage
 \section{Twenty-two signed root charts}
-For every figure except 3 the first three marked cell rows determine
+In the five-cell classification of Paper~1~\cite{five}, for every figure except 3 the first three marked cell rows determine
 the grid parameters by a constant invertible linear system. The five
 signed polynomials then give \code{marked} and the magic identities
 \code{valid} for all $t,h\in\Q$. The following directory records the
@@ -529,7 +580,7 @@ about positivity or distinctness within every grid of the sequence.
 
 \newpage
 \section{Descent on the indicated genus-seven section}
-For the $ABDEFHJ$ section of Paper 2 put
+For the $ABDEFHJ$ section of Paper~2~\cite{six} put
 \[
  R=u^2+2uv-v^2,\quad L=u^2-2uv-v^2,\quad C=u^2+v^2.
 \]
@@ -586,12 +637,14 @@ checks alone took about 122 seconds. The packages discharge different
 obligations, so these observations cannot isolate a library overhead.
 
 \newpage
+\appendix
 \section{Reproducing the audit}
-The sources are at
-\url{https://github.com/VladimirMynka/magic-squares-lean}.
+{\raggedright The bridge is at
+\url{https://github.com/VladimirMynka/magic-squares-lean}, commit
+\code{5bdf5da4b825496e7cccfe3bd6134349ab5eb1a2}.
 Use Lean 4.36.0 for both packages. The second package contains 31 Lean
 files and pins Mathlib v4.36.0 at
-\code{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}.
+\code{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}.\par}
 
 \subsection*{Extracting the standalone package}
 Start in a fresh directory containing only \code{main.pdf}. Preserve
@@ -603,17 +656,21 @@ mkdir -p DeepKernelCert && pdfdetach -saveall main.pdf
 printf '%s\n' *.lean DeepKernelCert/*.lean lakefile.toml \
   lean-toolchain lake-manifest.json | LC_ALL=C sort |
   xargs sha256sum | sha256sum
-LEAN_NUM_THREADS=1 lake build
-LEAN_NUM_THREADS=1 lake env lean DeepKernelCert/AxiomCheck.lean
+ulimit -s 8192
+export LEAN_NUM_THREADS=1
+lake build
+mods=$(printf '%s\n' DeepKernelCert/*.lean | sed 's@/@.@;s/\.lean$//')
+lake env leanchecker $mods DeepKernelCert
+lake env lean DeepKernelCert/AxiomCheck.lean
 \end{verbatim}
 }
-The build checks the sources; expect tens of minutes single-threaded, or
+Allow tens of minutes for a single-threaded build or
 increase \code{LEAN\_NUM\_THREADS} to match available cores. The final
 command queries the resulting environment. The optional generators and
 their original input files are unnecessary for this replay.
 
 \subsection*{Comparing the two source trees}
-From each respective package root in a Git checkout run
+Use the focused checkout for K and the pinned umbrella checkout for M. From each package root run
 {\small
 \begin{verbatim}
 git ls-files '*.lean' lakefile.toml lean-toolchain \
@@ -625,7 +682,7 @@ including the relative filenames. The expected digests in order
 \code{deep-kernel-cert}, \code{magic-squares-mathlib} are
 {\small
 \begin{verbatim}
-060f29bc3f67adb463493a88dce94130a266a7aca07e15368487dd06ca58379b
+cfca59644841ba166264e12f229036e7b8477643f6711f75ca14ec952d51d110
 ee2754d1a8cccabf3800ee22101f4d4edfce189f5ec7f83a8784b8f18480926d
 \end{verbatim}
 }
@@ -639,16 +696,9 @@ These hashes identify source inputs. They do not authenticate prebuilt
 modules. Repeating an axiom query presupposes that the imported
 artifacts correspond to the sources.
 
-\subsection*{The series by Vladimir Mynka}
-\small
-\begin{enumerate}
-\item The arithmetic of five square cells in a magic square
-\item Arithmetic of six-square magic K3 surfaces, degenerate multiples, and adjacent bridges
-\item Integral Picard lattices, Brauer--Manin obstructions, and orbifold covers of magic square surfaces
-\item Low-genus curves on seven- and eight-square magic surfaces
-\item Carlson's theorem, effective hyperbolicity, and jet differentials on eight- and nine-square magic surfaces
-\item Pure-kernel Lean 4.36.0 certificates and Mathlib v4.36.0 bridges for magic square surfaces
-\end{enumerate}
+\newpage
+\bibliographystyle{plain}
+\bibliography{references}
 \attachlean{lean-toolchain}
 \attachlean{lakefile.toml}
 \attachlean{lake-manifest.json}

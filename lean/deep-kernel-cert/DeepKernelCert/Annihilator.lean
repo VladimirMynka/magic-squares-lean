@@ -1,4 +1,3 @@
-import Std
 import DeepKernelCert.PostedMinor
 
 namespace DeepKernelCert.Posted

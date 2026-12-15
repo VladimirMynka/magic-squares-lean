@@ -1,4 +1,3 @@
-import Std
 
 /-! Finite certificate for the integral calculation. The surface and the interpretation of
 the lattices and Hilbert symbols are in the accompanying manuscript. -/

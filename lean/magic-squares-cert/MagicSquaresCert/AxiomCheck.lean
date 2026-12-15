@@ -67,7 +67,7 @@ open MagicSquaresCert
 #print axioms cover_inv2
 #print axioms cover_nonzero_column_square
 #print axioms cover_inv1_scaled
--- WitnessAndCurve (27 theorems)
+-- WitnessAndCurve (30 theorems)
 #print axioms curve_base
 #print axioms curve_eq_forward
 #print axioms curve_conic

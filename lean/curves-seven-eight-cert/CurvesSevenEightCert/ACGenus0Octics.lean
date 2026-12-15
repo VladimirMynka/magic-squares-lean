@@ -1,4 +1,3 @@
-import Std
 
 namespace Wave6S
 open Lean.Grind

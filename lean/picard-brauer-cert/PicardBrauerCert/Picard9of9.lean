@@ -1,4 +1,3 @@
-import Std
 
 /-! Exact finite certificates for the nine-square surface. See the accompanying
 manuscript for the mathematical interpretation and scope of the checks. -/

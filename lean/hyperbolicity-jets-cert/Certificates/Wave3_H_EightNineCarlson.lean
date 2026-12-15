@@ -1,4 +1,3 @@
-import Std
 
 /-! Wave 3 H. Exact finite subcertificates. The search and geometric
 arguments are external. The modular elimination checks derive their input table from the integer tensor data below. -/

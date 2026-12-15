@@ -1,4 +1,3 @@
-import Std
 namespace Wave5N
 open Lean.Grind
 set_option maxHeartbeats 4000000

@@ -1,4 +1,3 @@
-import Std
 namespace Hourglass
 /-- A `3 × 3` integer square, indexed `(row, column)`. -/
 abbrev Sq3 := Fin 3 → Fin 3 → Int

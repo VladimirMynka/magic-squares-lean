@@ -1,4 +1,3 @@
-import Std
 namespace Wave3G
 open Lean.Grind
 set_option maxHeartbeats 4000000

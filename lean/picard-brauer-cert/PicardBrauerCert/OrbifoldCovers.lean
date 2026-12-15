@@ -1,4 +1,3 @@
-import Std
 namespace Wave4K
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000

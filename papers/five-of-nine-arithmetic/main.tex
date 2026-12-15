@@ -50,8 +50,7 @@ $\Q$-arithmetic classification, both Auel--Singer errata, Section~5 singular
 Picard descent, manuscript drafting and Lean semantic audits with
 GPT-6.2-Astra; pure Lean~4.36.0 formalization and independent referee review
 with Claude Opus~5.5; orchestration and build/axiom verification with Gemini
-(December 2026). All computational claims are checked by the Lean~4.36.0
-kernel.}
+(December 2026). The appendix specifies the scope of kernel verification.}
 \pdfinfo{/Title (The arithmetic of five square cells in a magic square) /Author (Vladimir Mynka)}
 \newcommand{\attachlean}[1]{%
   \IfFileExists{../../lean/magic-squares-cert/#1}%
@@ -77,8 +76,9 @@ kernel.}
 \begin{abstract}
 We recover the diagonal pencils of the 23 dihedral orbits of five marked
 cells. Exactly one signed-root surface fails stable rationality over
-the rationals. For this surface we describe a conic fibration with a
-finite inverse on rational points and exhibit a positive square outside
+the rationals. Its conic fibration gives a terminating enumeration with
+recoverable parameters on soluble fibers. We exhibit a positive
+magic square outside
 the trivial square-class cover of either ruling. Its geometric isomorphism
 class differs from that of the other four smooth orbits. Together with
 the corrected Segre symbol for the four corners and center, this gives
@@ -167,29 +167,112 @@ E denotes the exceptional surface of Theorem~1.
 22 & ACEGJ & $0,1,-2,1,0$ & $1,0,-2,0,1$ & F  & R\\
 23 & BDEFH & $0,1,-2,1,0$ & $1,0,-2,0,1$ & F  & R\\
 \bottomrule\end{longtable}\end{center}
-At each root, the number of vanishing diagonal entries is both the
-determinant multiplicity and the corank. Each vanishing entry has
-order one, so every elementary divisor is linear. Types S, D and F
-have zero, two and four geometric nodes, respectively.
+Every column $(a_i,b_i)$ is nonzero by the displayed rows. Thus each vanishing factor
+has order one, and corank equals root multiplicity.
 
-Orbits 19 ($ABEHJ$), 22 ($ACEGJ$) and 23 ($BDEFH$) have identical
-pencils in the displayed order: $a=(0,1,-2,1,0)$ and $b=(1,0,-2,0,1)$.
-Each determinant is $-2u^2v^2(u+v)$. Table~1 of \cite{as} puts 19
-and 23 in the four-node row and 22 in the two-node row. Moving the
-singleton orbit 22 to the four-node row gives the geometric line count
-$28\cdot16+76\cdot8+22\cdot4=1144$ across the 126 projections,
-in place of 1148. This line-count correction does not interact with
-the Picard-rank analysis of \cite{as}, whose non-nodal divisor
-generators come from orbits 1, 2, 3, 5, 8 and 9. We note, however,
-that the lower bound $518\le\rho(\widetilde{V}_{\overline{\Q}})$
-stated in \cite{as} does not hold: the geometric Picard number of the
-minimal resolution is $426$ (announced in \cite{bak} and
-independently re-verified via direct Frobenius traces and a $3$-adic
-pairing argument; the posted curve records plus the $256$ nodes span
-a lattice of rank $424$), while the upper bound
-$\rho(\widetilde{V}_{\overline{\Q}})\le h^{1,1}=544$ remains valid.
-The pencil yields a second correction to the same table. To check
-the configuration, send each ordered triple $l,m,n$ of distinct
+\begin{lemma}
+Over $\overline{\Q}$ each surface $X$ is an integral normal complete
+intersection. Types S, D and F have respectively zero, two and four
+nodes and no other singularities. Two such surfaces are isomorphic
+exactly when their determinant multisets are projectively equivalent.
+\end{lemma}
+\begin{proof}
+A general member has rank five, hence is irreducible. An independent
+member cuts a Cartier divisor on it, giving a complete intersection.
+By the Jacobian criterion a singular point must be supported on the
+zero coordinates of a member. An independent member $w$ has nonzero
+coefficients there, excluding a simple root. At a double root with
+vertex coordinates $i,j$ we get the two distinct points
+$w_i z_i^2+w_j z_j^2=0$. In the chart $z_i=1$ the derivative in
+$z_j$ is nonzero, so after local elimination the equation is a
+nondegenerate ternary quadratic in the complementary coordinates.
+These points are nodes. The finite singular locus gives $R_1$ and
+the complete intersection is Cohen--Macaulay, hence $S_2$. Serre's
+criterion gives normality.
+
+The Koszul resolution on $\PP^4$ is
+\[
+ 0\to\mathcal O(-4)\to\mathcal O(-2)^2\to\mathcal O\to
+ \mathcal O_X\to0 .
+\]
+Vanishing of intermediate cohomology for line bundles gives
+$h^0(\mathcal O_X)=1$. Thus $X$ is connected and its normal
+components, being disjoint, form a single integral surface.
+Adjunction gives $\omega_X^\vee=\mathcal O_X(1)$ even at the nodes.
+Twists by one and two of the resolution identify the complete
+anticanonical system with ambient hyperplanes and its quadratic
+relations with precisely the given pencil. Thus an abstract
+isomorphism extends linearly and carries one pencil to the other.
+Equivalently, blowing up a node gives a smooth exceptional conic
+of self-intersection $-2$ (normal bundle of degree $-2$).
+Adjunction on this curve gives discrepancy zero. The minimal
+resolution therefore has the same anticanonical ring by normality
+and the projection formula, recovering $X$ as its anticanonical model.
+
+For complete intersections of two quadrics with a nonsingular
+pencil member over an algebraically closed field of characteristic
+zero, the Weierstrass--Segre criterion
+\cite[Theorem~8.6.3]{dolgachev} gives projective equivalence if
+and only if a projectivity of pencils matches the singular
+parameters with their partitions of elementary divisor exponents.
+Here each partition consists of ones since each diagonal factor
+vanishes simply. The converse is direct. After changing the pencil basis and permuting coordinates
+to match repeated as well as simple factors, corresponding linear
+forms are proportional. Scaling coordinates by square roots of the
+required ratios identifies both equations.
+\end{proof}
+
+\begin{lemma}
+The numbers of distinct geometric lines in types S, D and F are
+$16,8,4$, respectively.
+\end{lemma}
+\begin{proof}
+For D and F choose a rank-three member and scale the three
+complementary coordinates so its base conic is
+$C:\sum_{k=1}^3 x_k^2=0$. Write the independent equation as
+$w_i z_i^2+w_j z_j^2+R(x)=0$, where
+$R=\sum_{k=1}^3\lambda_k x_k^2$ and $w_iw_j\ne0$.
+The vertex line is not contained in $X$. Projection from it
+sends every surface line to a point of $C$, since a linear
+projection of a line cannot trace a smooth conic. Over $[x]\in C$
+the generating plane cuts out
+\[
+ w_i z_i^2+w_j z_j^2+t^2 R(x)=0.
+\]
+For $R(x)\ne0$ this plane conic is smooth. At a zero it splits
+into two distinct lines, one through each vertex node. Each line
+determines its plane by projection, so none is counted twice.
+
+In D the $\lambda_k$ are distinct. The equations for the squares
+give the ratio
+$(\lambda_2-\lambda_3:\lambda_3-\lambda_1:\lambda_1-\lambda_2)$,
+with all entries nonzero. There are four projective sign choices,
+hence eight lines. In F take $\lambda_1=\lambda_2\ne\lambda_3$.
+On $C$ the restriction is $(\lambda_3-\lambda_1)x_3^2$.
+The line $x_3=0$ cuts $C$ transversely at two points, each thus
+a double zero. They give four lines. At $z_i=z_j=0$ the two
+components in each plane meet at a node on the other vertex.
+
+For S normalize the forms to $\sum z_i^2$ and $\sum \mu_i z_i^2$
+with distinct $\mu_i$, and put $A=\operatorname{diag}(\mu_i)$.
+A line corresponds to a common totally isotropic two-space $U$.
+Since $AU\subset U^\perp$ for the first form and
+$\dim U^\perp/U=1$, some nonzero $v\in U$ has $Av\in U$.
+No eigenvector is isotropic, so $U=\langle v,Av\rangle$ and
+the choice of $[v]$ is unique (an invariant $U$ would contain
+an eigenvector). Conversely the conditions are exactly
+$\sum_i\mu_i^k v_i^2=0$ for $0\le k\le3$.
+Every four columns of this Vandermonde matrix are independent.
+The unique projective vector of squares has full support,
+yielding $2^4$ lines.
+\end{proof}
+
+Summing orbit sizes in the three types gives $28,76,22$, hence
+$28\cdot16+76\cdot8+22\cdot4=1144$ lines across the 126 projections.
+In particular 19 ($ABEHJ$), 22 ($ACEGJ$) and 23 ($BDEFH$)
+have the same ordered pencil with determinant $-2u^2v^2(u+v)$.
+
+To check the configuration, send each ordered triple $l,m,n$ of distinct
 support points to $0,1,\infty$ in turn. Writing $[p,q]$ for the
 two-by-two determinant, the image of $p$ has coordinates
 \[
@@ -221,12 +304,18 @@ The resulting unordered multisets are
 3 &21952/9,\ 21952/9,\ 35152/9,\ 35152/9,\ 1556068/81 .
 \end{array}
 \]
-The first multiset also describes row 1 of Table~1 in \cite{as}.
-The occurrence of $1728$ twice in the first and zero times in the
-second distinguishes the smooth classes over $\overline{\Q}$.
-The Weierstrass--Segre classification \cite[Theorem~8.6.3]{dolgachev}
-applied to the six configurations and their elementary divisors gives
-six geometric isomorphism classes.
+The multiplicity of $1728$ separates the smooth classes.
+Lemma~2 now gives exactly six geometric classes.
+
+\paragraph*{Comparison with Auel and Singer.}
+We use the numbering of Figure~5 in arXiv:2609.09351v1
+(8 September 2026). In \cite[Table~1, p.~25]{as} row~1 groups
+$1,2,3,8,9$ under $\{-2,-1,0,2,\infty\}$, which gives the first
+$j$-multiset above. Orbit~3 requires the second.
+Row~4 lists the singleton orbit~22 with two nodes and eight lines.
+Its pencil places it with 19 and 23 in row~5 (four nodes and four
+lines). This changes the total in \cite[Proposition~4.3]{as}
+from 1148 to 1144.
 \section{Two pencils of planes}
 A rank-three member is a cone with vertex a line over a nonsingular
 plane conic. The conic has a rational point induced by
@@ -246,13 +335,19 @@ A general point of the intersection determines a unique plane in each
 chosen family. Conversely two planes in $\PP^4$ always meet. Every
 point of their intersection satisfies both pencil equations. A
 positive-dimensional intersection contains a line on the surface.
-There are only finitely many such lines in all three Segre types
-\cite[Table~1]{as}. Two distinct planes in a rank-three family meet in the
+Lemma~3 gives finitely many lines. Two distinct planes in a rank-three family meet in the
 vertex line; in a fixed rank-four ruling they meet in the vertex point.
 No vertex line lies on the other quadric, whose restriction has two
 nonzero coefficients. Hence each line of the surface occurs in at
 most one plane per family, giving only finitely many bad pairs.
-Thus general planes intersect in exactly one point.
+Also discard pairs whose intersection is a single point on
+either vertex. A rank-four vertex misses $X$. For each rank-three
+vertex node the other vertex is disjoint from it, since different
+roots have disjoint zero positions. Thus precisely one plane of
+the other chosen family contains the node. Excluding these finitely
+many parameter fibers leaves a dense open where the unique intersection
+point recovers both planes. Conversely restrict $X$ off the vertices
+and the finitely many surface lines.
 \end{proof}
 The construction gives formulas by linear algebra. For rank three,
 parametrize the quotient conic by lines through the image of $O$
@@ -281,9 +376,14 @@ ABCGJ&1&1&1&3&3&0
 Every row except the third admits two split rank-four members.
 In the singular rows the same determinant calculation supplies at
 least two eligible members, counting rank-three members as eligible.
-Thus the lemma proves all the rationality assertions. For smooth
-proper rational surfaces birational invariance \cite{cts} gives the zero entries
-in the last column. The same conclusion holds on smooth projective
+Thus Lemma~4 proves the rationality of these 22 surfaces. Over a field $k$
+of characteristic zero the cohomological Brauer group of a smooth
+proper geometrically integral variety is a birational invariant,
+compatibly with constants, and pullback along a product with
+$\PP^n_k$ is an isomorphism \cite{cts}. Hence stable birational
+equivalence preserves the quotient by $\Br k$, which vanishes for
+rational varieties. This gives the four zero entries.
+The same conclusion holds on smooth projective
 resolutions of the singular rows. The Brauer group on the singular
 projective model itself requires a separate calculation
 \cite{bright}.
@@ -301,17 +401,24 @@ $O$ smoothly since its diagonal is nonzero and all coordinates of $O$
 are nonzero. The characteristic is zero, the intersection is smooth
 and projective, and $O$ gives a rational point on it.
 
-The converse of \cite[arXiv v3, Theorem~3.4]{vv} requires every singular
-quadric indexed by a point of degree at most two to have a smooth
-point over its residue field. Here all five residue fields are $\Q$,
-and the preceding gradient computation supplies the same smooth point
-$O$ on every member of the pencil. In this criterion, a pair of rational roots
-qualifies when both classes are nonsquare and their product is square.
-Here the two pairs are the equal pairs; for each there is a nonsquare
-outside the pair. Proposition~3.3 of \cite[arXiv v3]{vv} therefore gives a nonconstant class. Dimension two
-would require three rational roots with the same nonsquare class;
-there are none. By \cite[arXiv v3, Lemma~3.2]{vv}, using tangent linear forms at $O$, representatives
-of the unique nonzero coset are
+We spell out the rational-root case of
+\cite[arXiv v3, Lemma~3.2, Proposition~3.3 and Theorem~3.4]{vv}.
+For a smooth intersection of two quadrics in $\PP^4$ over a field
+of characteristic zero, suppose the five singular parameters are
+rational and each singular quadric has a smooth rational point.
+The Brauer quotient by constants has order $1,2$ or $4$.
+Two distinct roots with the same nonsquare discriminant class $d$
+give a class represented by $(d,\ell_1/\ell_2)$, where the linear
+forms cut tangent hyperplanes at such points on the two quadrics.
+It is nonconstant exactly when some remaining discriminant is
+nonsquare. These pairs account for every nonzero coset, and order
+four occurs exactly when three roots share a nonsquare class.
+
+Here $O$ verifies the smooth-point hypothesis on each singular
+quadric. The two pairs of classes $3$ and $6$ each leave the other
+pair outside, and neither class occurs three times. Thus the quotient
+has order two. Taking gradients at $O$ gives two representatives of
+its unique nonzero coset,
 \[
  \left(3,\frac{-2a+3c-2d+g}{2a+2b-c-3g}\right),\quad
  \left(6,\frac{2a+3b-d-4g}{-2a+b+4c-3d}\right).
@@ -327,32 +434,46 @@ point has smooth conic exceptional divisor and this blowup resolves it.
 Since $W$ is smooth, proper and rational over $\Q$, its Brauer group
 consists of constants. We must determine the kernel of pullback to $W$.
 
-We use the cohomological Brauer group $\Br X=H^2_{\text{\'et}}(X,\mathbb G_m)$. Since $X$ is normal,
-$f_*\mathbb G_m=\mathbb G_m$. Over an arbitrary base field the
-low-degree sequence \cite[\S8.1, Proposition~4]{blr} gives
+We use the cohomological Brauer group $\Br X=H^2_{\text{\'et}}(X,\mathbb G_m)$. For a proper birational morphism
+to a normal integral surface, $f_*\mathcal O_W=\mathcal O_X$
+also after \'etale localization by normality, hence
+$f_*\mathbb G_m=\mathbb G_m$. Under this latter equality the
+low-degree terms of the \'etale Leray spectral sequence
+$H^p(X,R^q f_*\mathbb G_m)\Rightarrow H^{p+q}(W,\mathbb G_m)$
+give the exact sequence \cite[\S8.1, Proposition~4]{blr}
 \[
  0\to\operatorname{Pic}X\to\operatorname{Pic}W\to
  H^0(X,R^1f_*\mathbb G_m)\to\Br X\to\Br W .
 \]
-At a geometric node the strict henselization over $\Q$ identifies with
-that after base change to $\overline{\Q}$ at the chosen lift.
-The local degree theorem \cite[Part~IV]{lipman}, applied as in
-\cite[proof of Proposition~1]{bright}, identifies the relative
-Picard stalk with $\mathbb Z$ by degree on its single exceptional curve.
+For the minimal resolution of a normal surface with finitely
+many rational singularities over an algebraically closed field,
+\cite[Proposition~1]{bright} identifies the middle relative term
+with the dual of the exceptional lattice, the map from
+$\operatorname{Pic}W$ being intersection with the exceptional curves.
+Over $\Q$ we apply the local argument in that proof. The stalk
+of $R^1 f_*\mathbb G_m$ at a geometric point is the Picard group
+of the resolution over the strict henselization, by passage to the
+limit over \'etale neighborhoods. It vanishes off the nodes.
+At a node we may compute after extending constants to $\overline{\Q}$
+at the chosen lift, since this extension is a limit of finite
+\'etale base changes.
+
+For a resolution of a normal strictly henselian surface singularity
+with algebraically closed residue field, the degree map to the
+integral dual of the free group on exceptional components is
+surjective, and for a rational singularity its kernel vanishes
+\cite[Part~IV]{lipman}. Here a node is a rational singularity. The exceptional
+curve $E\simeq\PP^1$ has conormal bundle of degree two, so the
+successive layers $\mathcal O_E(2m)$ of its thickenings have
+vanishing $H^1$ for $m\ge0$. Formal functions gives
+$R^1f_*\mathcal O_W=0$. Thus the stalk is $\mathbb Z$ by geometric
+degree on $E$.
 Degree is invariant under the residue-field Galois action. Thus
 $R^1f_*\mathbb G_m=\bigoplus_P(i_P)_*\mathbb Z$, with $i_P$ the
 inclusion of a closed node and trivial action on its stalk generator.
 Global sections have one integer coordinate per closed node.
 
-By the Jacobian criterion a geometric point is singular precisely when
-$(a_i z_i)$ and $(b_i z_i)$ are dependent. Its support must therefore
-lie in the zero positions of one pencil member. A simple root gives
-no point since an independent member is nonzero on that axis. A double
-root at $i,j$ gives precisely the two points
-$w_i z_i^2+w_j z_j^2=0$ on the vertex line, where $w$ is an independent
-member. Locally it eliminates one vertex coordinate; the other equation
-is a rank-three quadratic form in the three complementary coordinates.
-Hence both singularities are ordinary double points.
+At a double root use the notation of Lemma~2.
 The two nodes have field class $-w_i w_j$. The following list groups
 the results by the fields of the node pairs. A $1$ denotes two
 separately rational nodes.
@@ -428,26 +549,33 @@ from the preceding recipe. For each chart the Lean kernel checks
 $c_iq_i=H_iK_i+L_iN_i$ with explicit positive clearing factors $c_i$,
 both original quadrics on $\varphi(t,h)$, and the inverse identities
 $H_1=tL_1$, $H_2=hL_2$ there, for all integer inputs.
-Since the chart coordinates are polynomials, these universal identities
-hold in $\Q[t,h]$. A common explicit evaluation at which both $L_i$ are
-nonzero proves that neither denominator vanishes identically.
-No computer algebra output is a premise of these proofs.
+The field \texttt{phi} of \texttt{RatMap} accepts an arbitrary
+function of two integers with values in lists of integers.
+Inspection of the 22 definitions gives five polynomial coordinates
+in each case. Expanding the signed minors identifies the same
+projective coordinates, up to common scaling. This identification
+is independent of the certificate: the plane equations alone imply
+proportionality wherever the matrix has rank four.
+Since $\mathbb Z^2$ is Zariski dense, the checked identities hold
+in $\Q[t,h]$. For each chart the certified evaluation $(t_0,h_0)$
+shows $L_1(\varphi)L_2(\varphi)\ne0$ there. Thus on a nonempty
+open set the tuple is nonzero and both quotients are defined.
 Thus $\psi\circ\varphi$ is the identity as a rational map on
-$\PP^1\times\PP^1$. Its two-dimensional image is dense in the
+$\PP^1\times\PP^1$. The two-dimensional image of $\varphi$ is dense in the
 irreducible surface $X$, giving the inverse over function fields.
 A birational chart by itself
 can omit rational points on the complement. For exhaustive
 enumeration in such rows one can additionally enumerate primitive
 integer five-tuples in maximum-height shells and impose the two
-exact equations, normalizing common sign. This has a finite inverse
-given by clearing denominators and dividing out the gcd.
+exact equations, normalizing common sign. Clearing denominators and dividing out the gcd
+recovers this representative.
 
 \section{Global recovery on the exceptional orbit}\label{sec:conic}
 The matrix
 \[
  M=\begin{pmatrix}b+d&c+g\\c-g&d-b\end{pmatrix}
 \]
-has determinant $-Y$. Its vanishing would force all four entries
+has determinant $-Y$. Vanishing of the whole matrix would force all four entries
 $b,c,d,g$ to vanish and then $Z=0$ forces $a=0$. Its column
 direction defines a morphism to $\PP^1$ by taking either nonzero
 column. The two formulas agree on the overlap. Using the rows of $M$ gives the other ruling.
@@ -475,7 +603,7 @@ valuation at three. The nonzero residue obstructs a generic section.
 
 On a soluble fiber put $F(x,y,z)=x^2-\alpha y^2-\beta z^2$, with
 polar form $B(V,W)=(F(V+W)-F(V)-F(W))/2$. Given a rational point
-$O'$ choose $j$ with $O'_j\ne0$. Let $U$ range over $U_j=0$ and set
+$O'$ choose the least $j$ with $O'_j\ne0$. Let $U$ range over $U_j=0$ and set
 \[
  X=-F(U)O'+2B(O',U)U .
 \]
@@ -486,15 +614,26 @@ recovers $2(O'_j)^2 B(O',X)X$, nonzero since the tangent has no
 second intersection point. At $O'$ intersect the tangent with $U_j=0$.
 This also gives the unique inverse at the tangent parameter.
 
-One deterministic procedure for choosing $O'$ uses the local Hilbert
-symbols of $(\alpha,\beta)$ at infinity and at the primes dividing
-$2\alpha\beta$. The Hasse--Minkowski theorem for ternary forms \cite[Chapter~IV]{serre} decides
-solubility. On a soluble fiber search primitive triples by increasing
+By Hasse--Minkowski \cite[Chapter~IV]{serre}, a nondegenerate
+quadratic form over $\Q$ has a nonzero rational zero exactly when
+it has a nonzero zero over $\mathbb R$ and every $\Q_p$.
+For our ternary form this local condition is
+$(\alpha,\beta)_v=1$ at every place. At odd primes away from
+$2\alpha\beta$ both entries are units and the symbol is automatically
+one, leaving a finite test.
+On a soluble fiber search primitive triples by increasing
 maximum absolute value, breaking ties lexicographically. This search
 terminates by solubility. Enumerating base and direction pairs by
 their combined height now visits each rational point after finitely
-many steps. Conversely the two inverses just given recover a finite
-input from any rational point. Keeping nonnegative lifts and testing
+many steps. This is a terminating enumeration with recoverable
+parameters on soluble fibers. Each height bound takes finite time.
+The morphism to $\PP^1$ has positive-dimensional conic fibers.
+Given a signed point, recover its base direction from $M$ and
+its fiber point $[a:P:Q]$ by row division. Recompute the chosen
+$O'$ on that fiber and use the secant or tangent above to recover
+the second parameter $[U]$. It is this two-parameter construction
+that we invert.
+Keeping nonnegative lifts and testing
 the other four cells gives projective square-cell enumeration.
 
 \section{The square-class boundary}
@@ -543,7 +682,7 @@ custom axioms. The twelve headline statements appear in Appendix~\ref{app:lean}.
 
 Statements 1--5 characterize the magic grids, partition the 126 masks
 into 23 orbits, prove unique extension from each pencil, and establish
-the two table corrections, including inequivalence over every field of
+the pencil data behind the two comparisons, including inequivalence over every field of
 characteristic zero. Statements 6--9 certify the 22 charts and inverse
 relations, the five smooth discriminant rows, the distinct pair and
 outside-nonsquare conditions, the four-point $j$-multisets, and the
@@ -555,14 +694,11 @@ $\Q(\sqrt2)$, the trivial-layer identities, the class-23 curve and
 its specialization at $k=100$. The final statement includes the exact
 square-free parts and excludes projective membership for every sign lift.
 
-The geometric deductions use the Weierstrass--Segre classification
-\cite{dolgachev}, the geometry and line counts of the intersections
-\cite{as}, the vertical Brauer criterion \cite{vv}, stable birational
-invariance \cite{cts}, the relative Picard sequence and its local degree
-calculation \cite{blr,lipman,bright}, and Hasse--Minkowski \cite{serre}.
-These are cited mathematical theorems. In particular, the passage from
-chart identities to birationality uses irreducibility, and the passage
-from node data to the Brauer group uses the descent argument in Section~5.
+The proofs of integrality, the line counts and the passage from
+pencils to geometric isomorphism classes are in Section~2.
+The Brauer and descent arguments in Sections~4 and~5 and the
+local-global decision procedure in Section~7 are also mathematical
+arguments outside the kernel.
 
 \paragraph*{Multi-agent workflow and division of responsibilities.}
 The work was carried out by the author together with a cross-model team of
@@ -592,24 +728,40 @@ of its own work):
   cross-model task routing, specification checks and independent verification
   of the Lean build and axiom inventory.
 \end{itemize}
-No claim relies on trust in any AI model: every computational and algebraic
-step is checked by the Lean~4.36.0 kernel from the embedded sources, and
-every geometric deduction is explicitly stated and referenced.
-
 \appendix
 \section{Formal verification statements in Lean~4}\label{app:lean}
-The PDF embeds the complete Lean source tree and Lake build files. Extract the attachments with their package-relative paths. From the package directory, with the toolchain pinned in
+The PDF embeds the complete Lean source tree and Lake build files.
+Extract the attachments with their package-relative paths.
+From the package directory, with the toolchain pinned in
 \texttt{lean-toolchain}, run
 \begin{lstlisting}
+ulimit -s 8192
 lake build
-grep -rnE '\b(sorry|native_decide|axiom)\b' MagicSquaresCert MagicSquaresCert.lean
+lake env leanchecker MagicSquaresCert.All23Orbits MagicSquaresCert.Arith \
+  MagicSquaresCert.ConicBundle MagicSquaresCert.Magic3 MagicSquaresCert.MainTheorems \
+  MagicSquaresCert.OrbitExtension MagicSquaresCert.PencilAndObstruction \
+  MagicSquaresCert.RationalMaps MagicSquaresCert.SmoothAndNodes \
+  MagicSquaresCert.WitnessAndCurve MagicSquaresCert
 lake env lean MagicSquaresCert/AxiomCheck.lean
 \end{lstlisting}
-The middle command returns status 1 with no matches. The final command
-prints the axiom dependencies of all 243 theorems: each list is empty
-or contains only \texttt{propext}, \texttt{Classical.choice} and
-\texttt{Quot.sound}. The build checks proof terms; the dependency
-inventory identifies which axioms those terms use.
+The v3 verification repository stores two files under \texttt{evidence/}.
+The build, module replay and SHA-256 digests appear in
+\texttt{replay\_receipt.txt}. The file \texttt{axiom\_report.txt}
+contains all 243 dependency reports.
+The only axioms listed are \texttt{propext}, \texttt{Classical.choice}
+and \texttt{Quot.sound}. The TCB-0 designation applies to the Lean
+declarations. In statement~6, \texttt{RatMapCert} checks integer
+identities and simultaneous nonvanishing at a specified input.
+Polynomiality and agreement with signed maximal minors come from
+the concrete formulas, since \texttt{phi} has general function type.
+Section~6 uses polynomial density and the nonvanishing evaluation
+to define the inverse on a dense open, then integrality to obtain
+birationality. Statements~7--9 certify ranks, square classes,
+pair and triple tests, outside nonsquares, tangent data and node
+certificates. Applying the Brauer criterion, descending degrees,
+computing the groups and deducing stable irrationality are separate
+steps in the paper. Section~8 proves exclusion from the trivial
+square-class cover.
 
 \subsection{Definitions and data}
 All declarations below belong to the namespace \texttt{MagicSquaresCert}.

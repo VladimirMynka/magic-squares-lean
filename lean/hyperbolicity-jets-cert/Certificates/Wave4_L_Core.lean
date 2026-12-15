@@ -1,4 +1,3 @@
-import Std
 set_option Elab.async false
 namespace Wave4L
 set_option maxHeartbeats 0

@@ -134,12 +134,23 @@ Burnside's formula gives sixteen orbits. Applying the eight symmetries
 of the original array to each mask and keeping the lexicographically
 least word gives the two above and the fourteen nonparallel representatives below.
 
-This is Paper~2 of a six-paper series. Paper~1 \cite{five} treats
-five prescribed squares. Papers~3--6 treat integral lattices and
-obstructions \cite{picard}, low-genus curves \cite{lowgenus},
-hyperbolicity \cite{jets} and the verification architecture \cite{kernel},
-respectively. The proofs below include both parallel pencils and the
-computational certificates for their bridges.
+In Paper~1 \cite{five} one retains five signed roots. Forgetting one
+root here gives that five-cell problem, and restoring it imposes a
+further square condition. We use its notation only.
+
+\smallskip\noindent\textbf{Scope of verification.}
+The unconditional Lean theorem \texttt{genusSevenEmpty} proves the
+homogeneous nonexistence assertion. In \texttt{F9Multiples.lean} the
+finite data are verified and the reduction assumes \texttt{DescentInput}
+and \texttt{HeightInput}, both proved below.
+
+The modules \texttt{SixNineK3.lean} and \texttt{F4PlusClosure.lean} supply algebraic
+certificates. The four results in \texttt{F4Bridges.lean} certify a
+factorization, a witness, reciprocity and two implications modulo five.
+The module \texttt{AdjacentBridge.lean} checks identities and finite data including
+the supplied matrix. Its construction, the finite-field trace sums,
+PARI/GP descents and analytic arguments are external to Lean.
+Appendix~\ref{app:lean} identifies the sources and recorded outputs.
 
 \begin{theorem}\label{atlas}
 The pencils of Section~\ref{charts} and the $r$-pencil of Section~\ref{parallel} have K3 minimal models.
@@ -163,29 +174,36 @@ M=\begin{pmatrix}2&1\\1&3/2\end{pmatrix},\quad
 
 \begin{center}
 \scriptsize\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lcccccc@{}}\toprule
-Mask & Key & Ranks & Torsion & Arithmetic lattice & Geometric lattice & $\rho$ \\
+\begin{tabular}{@{}lccccccc@{}}\toprule
+Mask & B\k{a}k & Key & Ranks & Torsion & Arithmetic lattice & Geometric lattice & $\rho$ \\
 \midrule
-ABDEFH & H & $2,2$ & $T,V$ & $M$ & $[1/2,1]$ & $20$ \\
-ABDEFJ & J & $1,1$ & $V,V$ & $[2]$ & $[1/2]$ & $19$ \\
-ABEFGH & E & $1,2$ & $T,V$ & $[1]$ & $[1/2,1]$ & $20$ \\
-ABCGHJ & G & $1,2$ & $V,V$ & $[3]$ & $Z$ & $20$ \\
-ABCDEH & DEH & $2,3$ & $T,T$ & $M$ & $[1/2,1/2,1]$ & $19$ \\
-ABCDEJ & DEJ & $1,2$ & $T,T$ & $[2]$ & $[1/2,1/2]$ & $18$ \\
-ABCDFH & DFH & $1,3$ & $T,T$ & $[2]$ & $[1/2,1/2,1]$ & $19$ \\
-ABCDHJ & DHJ & $1,2$ & $T,T$ & $[2]$ & $[1/2,1/2]$ & $18$ \\
-ABCEGH & CE & $2,3$ & $T,T$ & $M$ & $[1/2,1/2,1]$ & $19$ \\
-ABCEGJ & CE & $2,3$ & $T,T$ & $M$ & $[1/2,1/2,1]$ & $19$ \\
-ABCDEF & DEF & $2,6$ & $T,T$ & $N$ & $W\oplus Z\oplus[1]$ & $20$ \\
-ABCDEG & DEG & $1,5$ & $T,T$ & $[4]$ & $W\oplus[1,1]$ & $19$ \\
-ABCDFG & DFG & $2,4$ & $T,T$ & $[2,4]$ & $W\oplus[1]$ & $18$ \\
-ABCDGJ & DGJ & $2,5$ & $T,T$ & $[2,4]$ & $W\oplus[1,1]$ & $19$ \\
+ABDEFH & 6c & H & $2,2$ & $T,V$ & $M$ & $[1/2,1]$ & $20$ \\
+ABDEFJ & 6b & J & $1,1$ & $V,V$ & $[2]$ & $[1/2]$ & $19$ \\
+ABEFGH & 6a & E & $1,2$ & $T,V$ & $[1]$ & $[1/2,1]$ & $20$ \\
+ABCGHJ & 6p & G & $1,2$ & $V,V$ & $[3]$ & $Z$ & $20$ \\
+ABCDEH & 6f & DEH & $2,3$ & $T,T$ & $M$ & $[1/2,1/2,1]$ & $19$ \\
+ABCDEJ & 6g & DEJ & $1,2$ & $T,T$ & $[2]$ & $[1/2,1/2]$ & $18$ \\
+ABCDFH & 6j & DFH & $1,3$ & $T,T$ & $[2]$ & $[1/2,1/2,1]$ & $19$ \\
+ABCDHJ & 6e & DHJ & $1,2$ & $T,T$ & $[2]$ & $[1/2,1/2]$ & $18$ \\
+ABCEGH & 6h & CE & $2,3$ & $T,T$ & $M$ & $[1/2,1/2,1]$ & $19$ \\
+ABCEGJ & 6i & CE & $2,3$ & $T,T$ & $M$ & $[1/2,1/2,1]$ & $19$ \\
+ABCDEF & 6o & DEF & $2,6$ & $T,T$ & $N$ & $W\oplus Z\oplus[1]$ & $20$ \\
+ABCDEG & 6m & DEG & $1,5$ & $T,T$ & $[4]$ & $W\oplus[1,1]$ & $19$ \\
+ABCDFG & 6n & DFG & $2,4$ & $T,T$ & $[2,4]$ & $W\oplus[1]$ & $18$ \\
+ABCDGJ & 6l & DGJ & $2,5$ & $T,T$ & $[2,4]$ & $W\oplus[1,1]$ & $19$ \\
 \midrule
-ABEFGJ & $\mathrm{F4}^+$ & $2,2$ & $0,0$ & $[1/3,1/3]$ & $[1/3,1/3]$ & $20$ \\
-ABDFHJ & $\mathrm{F4}^+$ & $2,2$ & $0,0$ & $[1/3,1/3]$ & $[1/3,1/3]$ & $20$ \\
+ABEFGJ & 6d & $\mathrm{F4}^+$ & $2,2$ & $0,0$ & $[1/3,1/3]$ & $[1/3,1/3]$ & $20$ \\
+ABDFHJ & 6k & $\mathrm{F4}^+$ & $2,2$ & $0,0$ & $[1/3,1/3]$ & $[1/3,1/3]$ & $20$ \\
 \bottomrule\end{tabular}\end{center}
 
-The proof of Theorem~\ref{atlas} occupies Sections~\ref{charts}--\ref{saturation} and Section~\ref{parallel}. The geometric Picard numbers $\rho$ agree with the six-cell surface calculations of B\k{a}k \cite{bak} (where the table above records the chosen elliptic K3 fibrations and distinguishes the $2$-isogenous quotient in row~E). We use
+The proof of Theorem~\ref{atlas} occupies Sections~\ref{charts}--\ref{saturation} and Section~\ref{parallel}. The second column identifies the types in B\k{a}k
+\cite[Theorem A and Table 4]{bak}. Delete the three released pairs
+$(i,j)$ in his table from the coefficient grid above, read the six
+remaining cell letters and minimize under the eight signed permutations
+of the two grid coordinates. For instance 6a deletes $D,J,C$, giving
+$ABEFGH$ directly. The last column agrees in every row for the original
+surface. In row E compare before taking the degree-two quotient.
+This comparison supplies no input to the rank proofs. We use
 the Shioda--Tate formula and local height pairings as in
 \cite[Sections 4, 6 and 11]{ss}. The distinction between a generic
 rank gain and the existence of a rational parameter is central to the
@@ -715,6 +733,17 @@ II & $(S,D,R-S)$ & BGF, JEA & C,D,H = $2S-R+(0,-D,D)$ \\
 III & $((R+S)/2,(R-S)/2,D)$ & HAF, DJB & C,E,G = $(R+S)/2+(-D,0,D)$ \\
 \bottomrule\end{tabular}\end{center}
 
+A \emph{nondegenerate lift} on a parallel bridge is a rational
+point with finite $r\ne0$ for which the indicated placement reconstructs
+nine pairwise distinct positive entries in the opening array
+$(e_0,u_0,v_0)=(E,X,Y)$, including the prescribed seventh square.
+Explicitly $X,Y,X+Y,X-Y$ must have nonzero, pairwise distinct absolute
+values strictly below $E$. Thus $D=0$, $R=S$, zero centres and all
+other collisions are excluded. Evaluate homogeneous triples after
+cancelling common factors, excluding undefined reconstructions.
+Smoothness is a property of the covering curve. Even a smooth rational
+point may give repeated entries.
+
 Each triple lists low, middle, high in oriented order. Read the six signed roots back in that order. In particular swapping the two progressions changes the evaluation in I. The table follows by linear substitution and gives both directions, including III where the centre need not be square.
 
 For one conic let $A=2m+l+h$, $B=h-l$. Then $(L,M,H)(A,B)=4A(l,m,h)$ and on the parametrization $(A,B)=(4a^2,4ab)$. Use primes for the second conic. On $AA'BB'\ne0$ take
@@ -870,7 +899,7 @@ To reproduce, for each signed squarefree divisor of 238 and each modulus $M$ use
 
 The plus genus-two quotient Jacobian has rational torsion exactly $C_2$ and positive rank. At the good primes 11 and 13 the counts are
 \[(\#C(\mathbf F_p),\#C(\mathbf F_{p^2}),\#J(\mathbf F_p))=(11,93,96),\quad(20,198,286)\]
-respectively. To reproduce them check the gcd with the derivative as above, then sum $1+\chi((2-t)G(t))$ over each field and add one at infinity, using $\chi(0)=0$ and the norm to compute the quadratic character over the extension. The last count is $(N_1^2+N_2)/2-p$ by the symmetric square. For odd primes of good reduction the entire rational torsion injects into $J(\mathbf F_p)$ (ramification index $e=1<p-1$, Katz), so $\#J(\mathbf Q)_{\mathrm{tors}}$ divides $\gcd(96,286)=2$, attained by the branch point at 2 minus infinity. The point $(1,9)$ minus infinity is nontorsion since it differs from its hyperelliptic conjugate in the Abel embedding. Pullback to the genus-four Jacobian preserves positive rank by norm composition. Faltings gives finiteness of rational points on every nondegenerate cover here. We now determine the ranks for the genus-four rows.
+respectively. To reproduce them check the gcd with the derivative as above, then sum $1+\chi((2-t)G(t))$ over each field and add one at infinity, using $\chi(0)=0$ and the norm to compute the quadratic character over the extension. The last count is $(N_1^2+N_2)/2-p$ by the symmetric square. For odd primes of good reduction the entire rational torsion injects into $J(\mathbf F_p)$ (ramification index $e=1<p-1$, Katz), so $\#J(\mathbf Q)_{\mathrm{tors}}$ divides $\gcd(96,286)=2$, attained by the branch point at 2 minus infinity. The point $(1,9)$ minus infinity is nontorsion since it differs from its hyperelliptic conjugate in the Abel embedding. Pullback to the genus-four Jacobian preserves positive rank by norm composition. Faltings gives finiteness of rational points on each of these smooth projective covers. We now determine the ranks for the genus-four rows.
 
 \section{Ranks of the two quotients of each genus-four cover}\label{pairrank}
 
@@ -898,7 +927,10 @@ III.2 & AJ & $3,3$ & $2,2$ & $2,3$ \\
 III.3 & AE & $4,5$ & $3,3$ & $0,1$ \\
 \bottomrule\end{tabular}\end{center}
 
-For clarity, the last column gives one number for each of the two sections, common to its two quotient signs. The genus-four Jacobian rank is the sum, since the two pullbacks have complementary differential spaces and hence give an isogeny from the product.
+The file \texttt{evidence/quotient\_ranks\_36.txt} lists each sign's
+independent bounds, torsion dimension and any borrowed lower bound.
+The six twist pairs and dyadic counts are in
+\texttt{evidence/twist\_descents.txt}. For clarity, the last column gives one number for each of the two sections, common to its two quotient signs. The genus-four Jacobian rank is the sum, since the two pullbacks have complementary differential spaces and hence give an isogeny from the product.
 
 Use the involution of columns $\pi=(1\ 4)(2\ 6)(3\ 5)(7\ 9)$ for $P-Q$ and $(1\ 4)(2\ 5)(3\ 6)$ for $P+2Q$. Directly
 \[t^5 f_{\pi(i)}(16/t)=1024 f_i(t).\]
@@ -1072,7 +1104,14 @@ For $x=A/D$ in lowest terms on the source orbit, $D>0$, duplication gives
 \[
 x(2T)=\frac{(A^2+2D^2)^2}{4AD(A^2-2D^2)}.
 \]
-The gcd has no odd divisor by coprimality and subtraction of the two quadratic factors. It is $1$ for odd $A$ and $4$ for even $A$ by the numerator valuation. The unreduced numerator lies between $A^4$ and $4A^4$. After division by the gcd the numerator lies between $A^4/4$ and $4A^4$ and exceeds the denominator since $x(2T)>\sqrt2$. Thus $|h(x(2T))-4h(x(T))|\le2$, so $|H_C(T)-h(x(T))|\le2/3$. An exact expression for $H_C(G)$ is $1+\sum_{j\ge0}4^{-j-1}(h(x(2^{j+1}G))-4h(x(2^j G)))$. The tail after $k$ terms is bounded by $2/(3\cdot4^k)$. By induction using the duplication identity (the single step is \texttt{source\_double}), $\texttt{sourceX}\ k=x(2^kG)$. The kernel check \texttt{source\_bits} puts the numerator of $x(256G)$ in $[2^{57552},2^{57553})$, and the denominator is smaller by the real bound, hence
+The gcd has no odd divisor by coprimality and subtraction of the two quadratic factors. It is $1$ for odd $A$ and $4$ for even $A$ by the numerator valuation. The unreduced numerator lies between $A^4$ and $4A^4$. After division by the gcd the numerator lies between $A^4/4$ and $4A^4$ and exceeds the denominator since $x(2T)>\sqrt2$. Thus $|h(x(2T))-4h(x(T))|\le2$, so $|H_C(T)-h(x(T))|\le2/3$. An exact expression for $H_C(G)$ is $1+\sum_{j\ge0}4^{-j-1}(h(x(2^{j+1}G))-4h(x(2^j G)))$. The tail after $k$ terms is bounded by $2/(3\cdot4^k)$. By induction using the duplication identity (the single step is \texttt{source\_double}), $\texttt{sourceX}\ k=x(2^kG)$. For the exclusion threshold, two duplications suffice:
+\[
+ x(2G)=9/4,\qquad x(4G)=\frac{(81+32)^2}{4\cdot9\cdot4(81-32)}
+ =\frac{12769}{7056}.
+\]
+The reduced numerator exceeds $2^{13}=8192$, so
+$H_C(G)=H_C(4G)/16>(13-2/3)/16=37/48>3/4$.
+For the sharper interval the kernel check \texttt{source\_bits} puts the numerator of $x(256G)$ in $[2^{57552},2^{57553})$, and the denominator is smaller by the real bound, hence
 \[
 \frac{57552-2/3}{65536}\le H_C(G)<\frac{57553+2/3}{65536}.
 \]
@@ -1558,7 +1597,26 @@ y^2+x^2y=P(x)=48x^5+152x^4+178x^3+93x^2+20x+1.
 \]
 The integral discriminant has absolute value $2^{22}3^3 67$ by the binary sextic discriminant of $4P+x^4$ divided by $2^{12}$. PARI 2.19.1 genus2red gives the odd conductor $3^2 67$ and marks the dyadic exponent unknown. For an independent check at odd primes, at 67 the reduction is one node and the discriminant valuation is one. At 3 the reduction in the finite chart is the smooth cubic with right side $x^3+2x+1$ after completing the square. At infinity the reversed sextic is $192s+609s^2+712s^3+\dots$ with $v_3(192)=v_3(609)=1$, giving tangent cone $Y^2-\overline{64}\,\pi s$ with $\pi$ the initial form of 3. This is a smooth projective conic. The $A_1$ double point therefore contributes one $(-2)$-conic after a single blowup. Thus the minimal regular special fibre has $n_{67}=1$ component at 67 (type $[I_{1-0-0}]$) and $n_3=2$ components at 3 (PARI type $[I_0\text{-}III\text{-}0]$, component group $[2]$).
 
-Here are the precise ingredients in the conductor computation.
+Work over the strict henselization of the local DVR, as in
+\cite[pp.~51--53]{liu}. The residue field is algebraically closed,
+$v$ is normalized and the generic curve is smooth, projective,
+geometrically connected of genus two. For its minimal regular model
+$X/S$ write $n_p$ for the number of geometric special-fibre components
+and $f_p$ for the conductor exponent of the Jacobian, including Swan.
+The multiplicities have gcd one here (the original fibre has a
+reduced component at each prime). Liu's Proposition~1, definition (1)
+and Theorem~1 \cite[pp.~51, 53, 70]{liu} give
+\[
+ \begin{gathered}-\operatorname{Art}(X/S)=f_p+n_p-1,\\
+ v(\Delta_{\min})=-\operatorname{Art}(X/S)+c(X),\qquad c(X)=(d-1)/2.\end{gathered}
+\]
+Here $Y$ contracts the components of dualizing degree zero, $Z$ is
+its hyperelliptic quotient and $d$ counts the components of the special
+fibre of the minimal desingularization of $Z$. Equivalently $c(X)$ is
+the length of the cokernel of
+$\operatorname{Sym}^2 H^0(X,\omega_{X/S})\to H^0(X,\omega_{X/S}^{\otimes2})$
+by \cite[Remark 3, (3), p.~60]{liu}.
+
 Write $W$ for the flat double cover defined by this equation, with
 map $\pi$ to the projective line over the valuation ring. Adjunction
 gives $\omega_W=\pi^*\mathcal O(1)$. The isolated double points
@@ -1567,15 +1625,12 @@ in regular threefolds. These are crepant by adjunction, so the resulting
 regular model $X$ is relatively minimal since its dualizing sheaf is
 nef. Contracting the curves of degree zero recovers the normal canonical
 model $W$. Its quotient by the involution is the smooth projective
-line, so $d_{\rm Liu}=1$ and
-$c(X)=(d_{\rm Liu}-1)/2=0$ by \cite[Th\'eor\`eme 1]{liu}.
-The splitting $\pi_*\mathcal O_W=\mathcal O\oplus\mathcal O(-3)$
-shows that $dx/(2y+x^2)$ and $x\,dx/(2y+x^2)$ give an integral basis.
-Hence the equation is minimal and its discriminant has minimal
-valuation by \cite[Proposition 2(c),(d)]{liu}. With zero correction
-the discriminant formula gives $v(\Delta_{\min})=-\operatorname{Art}(X)$,
-and \cite[Proposition 1]{liu} gives
-$-\operatorname{Art}(X)=n_p-1+f_p$ for $n_p$ geometric components.
+line, so $Y=W$, $Z=\PP^1_S$, $d=1$ and $c(X)=0$
+\cite[Proposition 4, p.~67]{liu}.
+Indeed $\pi_*\mathcal O_W=\mathcal O\oplus\mathcal O(-3)$ gives
+the basis $dx/(2y+x^2),x\,dx/(2y+x^2)$ and their three quadratic
+products span the bicanonical lattice. Thus the equation realizes
+$v(\Delta_{\min})$ by \cite[Definition 1 and Proposition 2(c),(d), p.~56]{liu}.
 In particular $f_{67}=1+1-1=1$ and $f_3=3+1-2=2$.
 
 At 2 the special fibre has two rational components $y=1,1+x^2$, meeting at zero and infinity. Here are details of the resolution count.
@@ -1607,6 +1662,20 @@ These two blowups add four components.
 
 \noindent At the remaining vertex $U=-1,V=0$ put $V=x+p,\ U=-1+q-p$. The ambient local parameters are $x,p,q$ since $2=x^2U$. The quadratic part is $pq$. More precisely the term independent of $p,q$ before using $2=x^2U$ is $84x-22x^2+19x^6-3x^9$, of order four with unit leading term. Terms linear in $p,q$ have coefficients of order at least three, using $2=x^2U$ (the terms of low degree are $2xp-78x(q-p)+46x^2(q-p)$). Terms of higher degree beyond $pq$ are divisible by $x$. Blowing up adds two lines. In the $x$ chart $p=xP_1,q=xQ_1$, after division by $x^2$ the new tangent cone is $P_1Q_1+x^2$ over the residue field, smooth projectively even in characteristic two. Its blowup adds one conic and finishes the resolution.
 
+The table counts new geometric components, retaining strict
+transforms. The last column starts with the two original components.
+\begin{center}\small
+\begin{tabular}{@{}lllr@{}}\toprule
+Centre & Projective tangent cone & Exceptional curves & Total\\\midrule
+Infinity, $i=0$ & $Y(Y+s)$ & two lines & 4\\
+$i=1$ & $Y_1(Y_1+s_1)$ & two lines & 6\\
+$i=2$ & $Y_2(Y_2+s_2)$ & two lines & 8\\
+$i=3$ & $Y_3^2+Y_3s_3+\pi s_3$ & one conic & 9\\
+Zero & $Z(Z+\pi)$ & two lines & 11\\
+$x=S=T=0$ & $S(S+T+x)$ & two lines & 13\\
+$x=p=q=0$ & $pq$ & two lines & 15\\
+$x=P_1=Q_1=0$ & $P_1Q_1+x^2$ & one conic & 16\\
+\bottomrule\end{tabular}\end{center}
 The total is $n_2=2+7+4+3=16$, giving $f_2=22+1-16=7$ and conductor $2^7 3^2 67=77184$. The model identity is kernel checked. The resolution and conductor argument are mathematical proofs outside Lean.
 
 As a separate numerical diagnostic, PARI's \texttt{lfuncheckfeq}
@@ -1689,7 +1758,12 @@ At $b=1,-2-k,-2+k$ respectively the left sides are $4(1-k^2),2(k-1)(k^2+3k+4),-2
 The smooth genus-five curve at $s=2$ or $3$ has exactly the 32
 rational points over $h=\pm24/25$.
 \end{theorem}
-We follow the covering strategy of \cite[Section 2, Case 2]{diagonal}.
+We use the construction for $T=[D_{ij}-D_{ik}]$ in
+\cite[Section 2, Case 2]{diagonal}.
+It retains one conic and takes the square root of a twisted product
+of two linear factors over a biquadratic field. Here $U,Y$ are the
+shared coordinates, the retained conic is $99X^2=100U^2-49Y^2$
+and the factors are $U-uY,U-vY$. We determine the twist directly.
 The key is to place every rational point, after choosing signs, on
 one elliptic curve over a quartic field. Its rank is two. The two
 independent local conditions left by this rank allow us to isolate
@@ -1778,7 +1852,58 @@ Here \texttt{pi} denotes the local uniformizer in the prime ideal record. The di
 \[
 28,26,24,22,20,18,16,14,12,10,9,7,5,4,4.
 \]
-The matrix has rank 30 on 34 columns, leaving dimension four including two torsion dimensions. Thus $\operatorname{rank} E(K)\le2$. The final line also packs the matrix rows into integers least significant column first. Only the rank matters if PARI chooses different generators.
+The matrix has rank 30 on 34 columns, leaving dimension four including two torsion dimensions. Thus $\operatorname{rank} E(K)\le2$. The final line also packs the matrix rows into integers least significant column first. To compare integers use the recorded basis, since changing it
+can preserve rank while changing the rows.
+
+\smallskip\noindent\textbf{Row reconstruction.}
+The log \texttt{evidence/quartic\_sunit\_rows.txt}
+lists the integral basis, all seventeen $g_j$ as polynomials in $z$
+(printed as $y$), their valuation vectors and the fifteen prime HNF
+matrices in loop order. Each block gives $\pi$, the cyclic generators,
+every accepted abscissa and its Kummer column. Either ordinate gives
+the same column. Write $L_i$ for these columns and $H_i$ for the
+columns $\mathrm{lc}_i(g_j)$, valuation first, then unit exponents
+in the printed order. For each row $(a,b)$ of the printed left kernel
+of $L_i$ append the bits $(aH_i,bH_i)$ over $\F_2$, without further
+row operations. Thus column $j$ contributes $2^{j-1}$ in the first
+slot and $2^{17+j-1}$ in the second. The dyadic block contributes
+rows 1--6, then prime $i=2,\ldots,15$ contributes $2i+3,2i+4$.
+The script \texttt{scripts/check\_rows.sh} compares every packed row
+in sequence with \texttt{Bridge.Cover.rows} before Lean checks rank.
+
+Here is the recorded basis and prime order. Vectors are coordinates in
+\[
+ (1,(z^3-28z)/72,-z/2,8-z^2/4).
+\]
+Read the generator column independently of the prime columns.
+The prime ideal is $(p,\pi_i)$. The spanning indices refer to
+$0,A_1,A_2,T(5/7),T(-7)$, extended at 2 by
+$\pi_i^{-2},\pi_i^2,A_2+\pi_i^{11}(1+\pi_i^2)$
+and at 7 by $4,A_2+(1+z)\pi_i$. Either sign of the ordinate works.
+\begin{center}\small
+\begin{tabular}{@{}rccccc@{}}\toprule
+$i$ & $g_i$ & $p$ & $\pi_i$ & Spanning indices & Rows\\\midrule
+1 & $(-6, -1, -2, 0)$ & 2 & $(1, 0, -1, 0)$ & $1, 2, 4, 6, 7, 8$ & 1--6\\
+2 & $(-4, 0, 1, 0)$ & 3 & $(-1, 0, 1, 0)$ & $1, 4$ & 7--8\\
+3 & $(1, 1, 0, 0)$ & 3 & $(0, -1, -1, 1)$ & $1, 4$ & 9--10\\
+4 & $(-1, 1, -1, 0)$ & 3 & $(0, 1, 1, 1)$ & $1, 2$ & 11--12\\
+5 & $(-3, -1, -1, 0)$ & 3 & $(1, 0, 1, 0)$ & $1, 2$ & 13--14\\
+6 & $(8, -2, 3, -1)$ & 5 & $(-2, 0, -2, 1)$ & $1, 2$ & 15--16\\
+7 & $(15, -3, 5, -2)$ & 5 & $(-2, 0, 2, 1)$ & $1, 2$ & 17--18\\
+8 & $(2, 3, 1, 1)$ & 7 & $(-1, 0, 0, 3)$ & $2, 6$ & 19--20\\
+9 & $(2, -2, 1, -1)$ & 7 & $(1, 0, 0, 3)$ & $2, 7$ & 21--22\\
+10 & $(3, -3, -1, 1)$ & 11 & $(-4, 0, -2, 0)$ & $1, 5$ & 23--24\\
+11 & $(5, -7, -2, 2)$ & 11 & $(-2, 0, -2, 0)$ & $1, 5$ & 25--26\\
+12 & $(3, 6, 1, 2)$ & 11 & $(2, 0, -2, 0)$ & $1, 4$ & 27--28\\
+13 & $(0, -3, -1, 1)$ & 11 & $(4, 0, -2, 0)$ & $1, 4$ & 29--30\\
+14 & $(-2, 1, -1, 1)$ & 17 & $(-7, 0, -2, 0)$ & $1, 4$ & 31--32\\
+15 & $(-5, 0, -1, 0)$ & 17 & $(7, 0, -2, 0)$ & $1, 2$ & 33--34\\
+16 & $(0, 3, 0, 1)$ & & & &\\
+17 & $(-1, 0, 0, 0)$ & & & &\\
+\bottomrule\end{tabular}\end{center}
+For instance the first constraint selects generators
+$4$--$9$ and $12$--$15$ of the first slot, giving
+$(2^9-2^3)+(2^{15}-2^{11})=31224$.
 
 \subsection{Local uniqueness at 13}
 
@@ -1947,7 +2072,12 @@ residue fields.
 \appendix
 \lstset{aboveskip=3pt,belowskip=3pt}
 \section{Formal specification in Lean 4.36.0}\label{app:lean}
-Extract the twelve attachments preserving their relative paths.
+The source of record is the GitHub repository
+\begin{center}\small\texttt{github.com/VladimirMynka/magic-squares-paper2-six-of-nine}\end{center}
+\noindent Use the directory \texttt{lean/six-of-nine-cert}. Its \texttt{scripts/} and
+\texttt{evidence/} separate runnable computations from recorded outputs.
+In this edition the twelve package files are also embedded by
+\texttt{embedfile}. Extract them preserving their relative paths.
 With Poppler run \texttt{mkdir -p SixOfNineCert} and then \texttt{pdfdetach -saveall /path/to/main.pdf} from an empty working directory.
 If a reader flattens filenames, place the eight module files in
 \texttt{SixOfNineCert/} and leave \texttt{SixOfNineCert.lean} at the
@@ -1955,11 +2085,17 @@ package root with the toolchain, Lake configuration and manifest.
 The manifest has no external packages. From that root run
 \begin{lstlisting}
 export LEAN_NUM_THREADS=2
+ulimit -s 8192
 lake build
+lake env leanchecker SixOfNineCert.AdjacentBridge SixOfNineCert.F4Bridges \
+  SixOfNineCert.F4PlusClosure SixOfNineCert.F9Multiples SixOfNineCert.Genus7Empty \
+  SixOfNineCert.MainTheorems SixOfNineCert.SixNineK3 SixOfNineCert
 grep -rnE '\b(sorry|admit|native_decide|axiom)\b' SixOfNineCert SixOfNineCert.lean
 lake env lean SixOfNineCert/AxiomCheck.lean
 \end{lstlisting}
 The grep command exits 1 with no matches. The other commands exit 0.
+See \texttt{evidence/replay\_receipt.txt} for exit codes and hashes,
+and \texttt{axiom\_report.txt} there for the actual audit output.
 The 263 explicit theorem declarations comprise 90 in the atlas, 35
 in the genus-seven proof, 37 in the multiples proof, 51 in the bridge
 and 10 in the summary, together with 36 in \texttt{F4PlusClosure}

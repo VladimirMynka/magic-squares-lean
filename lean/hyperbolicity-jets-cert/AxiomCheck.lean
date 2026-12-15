@@ -1,9 +1,9 @@
-import Wave3_H_EightNineCarlson
-import Wave4_L_Core
-import Wave5_O_NineNineGenus2
-import Wave5_P_EightNineODE
-import Wave6_Q_NineNineGenus2Tight
-import Wave6_R_EightNineJetsBounds
+import Certificates.Wave3_H_EightNineCarlson
+import Certificates.Wave4_L_Core
+import Certificates.Wave5_O_NineNineGenus2
+import Certificates.Wave5_P_EightNineODE
+import Certificates.Wave6_Q_NineNineGenus2Tight
+import Certificates.Wave6_R_EightNineJetsBounds
 #print axioms Wave3H.newtonArithmetic
 #print axioms Wave3H.squeeze
 #print axioms Wave3H.nonsquareTests

@@ -36,7 +36,7 @@
 \newcommand{\Br}{\operatorname{Br}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
-\usepackage{graphicx}
+\usepackage{graphicx,url,array}
 \newcommand{\fit}[1]{\sbox0{#1}\ifdim\wd0>\linewidth
   \resizebox{\linewidth}{!}{\usebox0}\else\usebox0\fi}
 \emergencystretch=2em
@@ -103,8 +103,7 @@ that the three rows, three columns and two diagonals all have the same sum.
 For the masks here this extension is unique. The square map $\pi$ thus goes
 from $V$ to the projective plane of magic entries. The sign of an individual
 root matters on $V$. A common rescaling of the roots acts on the entries by
-a square. We follow the projection viewpoint of Auel and Singer \cite{as}
-and the coordinate convention of \cite{mynka}.
+a square. We follow the projection viewpoint of Auel and Singer \cite{as}.
 
 A curve in an arithmetic statement below is geometrically integral and
 defined over $\Q$. Its genus is that of its smooth normalization, and its
@@ -185,14 +184,32 @@ In genus two, a search over all 285 isomorphism classes over $\mathbb F_5$
 leaves 48 joins. Their images lie over lines. Sections~\ref{twelve}--\ref{covers}
 explain how this information controls the generic curve.
 
-This is Paper~4 in the series.\nocite{series4} Paper~1 fixes the arithmetic conventions
-\cite{mynka}. Paper~2 develops the K3 pencils and adjacent bridges
-\cite{series2}, and Paper~3 studies the integral lattices and orbifold
-covers \cite{series3}. The all-degree Carlson theorem on nine roots
-and the eight-root jet and hyperbolicity bounds belong to Paper~5
-\cite{series5}. Paper~6 describes the certificate architecture
-\cite{series6}. Appendices~A--E specify the verification boundary and
-give the finite computations.
+\subsection*{Proof dependencies}
+The table lists selected kernel checks for each theorem. Unqualified
+names belong to \texttt{CurvesSevenEightCert}. The geometric steps
+are proved in the text. Section~\ref{boundary} explains how the finite
+inputs are obtained and which implications require interpretation.
+\begin{center}\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l p{.29\linewidth} p{.30\linewidth} >{\raggedright\arraybackslash}p{.24\linewidth}@{}}
+\toprule
+Thm. & Geometric steps & Lean declarations & External checks\\
+\midrule
+\ref{seven} & \raggedright Pencil descent, nodal specialization and exclusion of quartics and sextics
+& \raggedright\ttfamily sevenOrbits\newline hourglassUnits\newline sevenCases
+& Polynomial square counts (App.~B, Node.js)\\[4pt]
+\ref{oct} & \raggedright Squaring, valuation tree, contact orders and quartic models
+& \raggedright\ttfamily octicCases\newline endpointCubic\newline Wave6S.contactResultant\newline Wave4M.supports
+& Sign filters and elimination (Apps.~C--D, Node.js, Singular, GP)\\[4pt]
+\ref{eight} & \raggedright Specialization at five, cycle pairing and projection from nine roots
+& \raggedright\ttfamily eightOrbits\newline fourObstructions\newline eightBound
+& Enumeration, first lifts and cycle tests (Apps.~B, E, Node.js and C++)\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular \texttt{eightBound} assumes $10<N$. The special-cycle
+argument supplies this hypothesis for genus at most one. The bounded
+point searches of Appendix~D play no role in the exclusions.
 
 \section{The seven-root surfaces}\label{grid}
 
@@ -1497,7 +1514,7 @@ Indeed for any three rational squares $Z-n,Z,Z+n$ one has $v_2(n)\ge v_2(Z)+3$. 
 
 For the index assertion duplication drops the valuation by two once $v_2(x)\le v_2(n)-3$ by the displayed formula. Odd multiples preserve it. Here are details to handle nonintegral $n$ and bad reduction. Rescale by a rational square so $v_2(n)=0$ or 1. Then $2P$ reduces to infinity on this integral Weierstrass equation, with parameter $-x/y$ of positive valuation $-v_2(x)/2$. The formal group series for multiplication by an odd integer starts with an odd multiple of the parameter and has integral higher coefficients, proving preservation. This proves the quantified obstruction without any finite height restriction.
 
-\emph{Connection to Paper~2 \cite{series2}.} The rank-raising $H$ section $x=2$ on the K3 cubic with roots $0,-4,2+2h$ has ordinate square $-24h$. Its aperture base change is precisely $h=-6s^2$ with $w=12s$. In Paper~2's chart $1\pm h$ are squares, so dividing the triple by $s^2$ gives centre $1/s^2$ and step six. Conversely any such centre with step six recovers this cover by taking $s=1/\sqrt Z$ and using Paper~2's inverse aperture map. Thus the theorem removes every pair of these apertures related by an even multiplication on the congruent-number curve, including every repeated doubling, for either placement of the missing row. This is a restriction on matching the apertures, independent of which sections of the six-root surface supply additional entries. The family has positive rank since $(12,36)$ lies on $E_6$ and its double has nonintegral $x$-coordinate $25/4$ (also its successive doubles have strictly decreasing valuation by the proof above). The two original $H$ generators have abscissae $4,2h-2$ in Paper~2's model. This leaves open the seventh-square locus of their arbitrary translates by the new section.
+\emph{Application to the quadratic section.} The rank-raising $H$ section $x=2$ on the K3 cubic with roots $0,-4,2+2h$ has ordinate square $-24h$. Its aperture base change is precisely $h=-6s^2$ with $w=12s$. In the aperture chart $1\pm h$ are squares, so dividing the triple by $s^2$ gives centre $1/s^2$ and step six. Conversely any such centre with step six recovers this cover by taking $s=1/\sqrt Z$ and inverting the conic parametrization as in Appendix~D. Thus the theorem removes every pair of these apertures related by an even multiplication on the congruent-number curve, including every repeated doubling, for either placement of the missing row. This is a restriction on matching the apertures, independent of which sections of the six-root surface supply additional entries. The family has positive rank since $(12,36)$ lies on $E_6$ and its double has nonintegral $x$-coordinate $25/4$ (also its successive doubles have strictly decreasing valuation by the proof above). The two original $H$ generators have abscissae $4,2h-2$ in this model. This leaves open the seventh-square locus of their arbitrary translates by the new section.
 
 
 \section{Fourfold covers and elliptic quartics}\label{ellquart}
@@ -2221,7 +2238,11 @@ Models including possible duplicates & Distinct progression pairs summed over mo
 286 & 27553920 & 38867145 & 48 & 36\\
 \bottomrule\end{tabular}}\end{center}
 
-Only sextic keys 16276 and 16978 occur, with 32 and 16 joins. The 36 full-grid rows have $m=0$. Each remaining row has $X+2Z=0$ or $2X+Z=0$. Paper~5's Lean theorem \emph{hyperellipticOutputs} checks all 48 line identities independently by integer multiplication. Input digits are little-endian base five in the basis above. In the packed product the $y$ part starts in slot 11. Even before reduction each ordinary coefficient is at most $6\cdot16+9\cdot64$ and each mixed coefficient at most $6\cdot16$, so the weighted sums fit well within a slot. The output rows use $t,v,w$ in that order. This certificate checks the rows, while completeness relies on the C++ enumeration. A line image cannot have genus two by the branch formula, valid here by tameness; concretely, the 48 joins are non-birational maps from the two genus-two curves 16276 and 16978 (both of the form $y^2=g(x^2)$) onto 4-group line-image elliptic components ($m=0$, $S\mp 2D$), yielding no genus-two component. This proves the claim without any smooth lifting assumption.
+Only sextic keys 16276 and 16978 occur, with 32 and 16 joins. The 36 full-grid rows have $m=0$. Each remaining row has $X+2Z=0$ or $2X+Z=0$. The external script \texttt{joins.js} squares the three sections
+$t,v,w$ by convolution, reducing $y^2=f(x)$ modulo five. Their coefficients
+are the little-endian base-five digits in the basis above. Thus
+$m=v^2+w^2-t^2$ and the two steps are $v^2-t^2,w^2-t^2$ up to interchange.
+The script checks the line equations for all output rows. A line image cannot have genus two by the branch formula, valid here by tameness; concretely, the 48 joins are non-birational maps from the two genus-two curves 16276 and 16978 (both of the form $y^2=g(x^2)$) onto 4-group line-image elliptic components ($m=0$, $S\mp 2D$), yielding no genus-two component. This proves the claim without any smooth lifting assumption.
 
 \subsection{Excluding the other special cycles in genus two}
 
@@ -2233,7 +2254,7 @@ If the special cycle is a single smooth elliptic image with multiplicity one, th
 
 The four extra octics I--IV on 255 require a different argument. In the coordinate-ring representatives of Appendix~B, block 3 the roots in cells $0,2,5,6,7$ are exactly $t+kz$ for the five different residues $k$, up to order and signs, where here $t=1+4x^2+x^4$ and $z=y(1+x^2)$ are functions on the elliptic curve. Transposition preserves that set. Thus the plane image is a smooth conic, since three distinct such squares give a basis of the binary quadratics and $z/t$ is nonconstant.
 
-Take the four-cell character on $R=\{0,5,6,7\}$. Its determinant product is 24 (Lean \emph{nonsquareTests}). By Section~\ref{more} the rational generic class has zero component in this character after orthogonal projection away from exceptional curves. This property specializes at 5. Yet the special curve has nonzero component. Indeed, project to the double plane branched over these four lines by taking the product of the four roots. The conic is tangent at four distinct points and misses all pairwise intersections of these four lines. It splits into two smooth curves $B_+,B_-$ each mapping isomorphically to the conic. Each is Cartier, avoids the nodes and has square zero by adjunction since the canonical divisor is minus the pullback of a line. They intersect with number four since their sum is the pullback of a conic. Their difference is anti-invariant and its pullback to the root surface has character $R$. By the projection formula it pairs with the octic by $\pm4$ times its positive degree over the conic. This contradicts specialization. This step avoids inferring smoothness from a product rank on the full section space.
+Take the four-cell character on $R=\{0,5,6,7\}$. Its determinant product is 24 (see \texttt{grid.js}). By Section~\ref{more} the rational generic class has zero component in this character after orthogonal projection away from exceptional curves. This property specializes at 5. Yet the special curve has nonzero component. Indeed, project to the double plane branched over these four lines by taking the product of the four roots. The conic is tangent at four distinct points and misses all pairwise intersections of these four lines. It splits into two smooth curves $B_+,B_-$ each mapping isomorphically to the conic. Each is Cartier, avoids the nodes and has square zero by adjunction since the canonical divisor is minus the pullback of a line. They intersect with number four since their sum is the pullback of a conic. Their difference is anti-invariant and its pullback to the root surface has character $R$. By the projection formula it pairs with the octic by $\pm4$ times its positive degree over the conic. This contradicts specialization. This step avoids inferring smoothness from a product rank on the full section space.
 
 \subsection{Which quartics can occur?}
 
@@ -2268,7 +2289,7 @@ For holes 7 and 8 the centre components have square $-2$ in the rational pairing
 
 Finally on hole 4 consider the two slopes. For $S+2D=0$ order the pairs as $(2,7),(0,5),(3,8),(1,6)$. The other slope is obtained by reflection. For any two of these pairs with determinant product 24 the associated character must vanish on the limiting cycle as for the extra octics. On the chosen slope its signed sum pairs nontrivially with a component, with sign given by the product of its two relative signs. This follows from the $-8$ diagonal and four neighbours of weight four exactly as in Section~\ref{cycles}. With one component on each slope use the first two pairs. Their union is not a union of reflected pairs, so a simultaneous sign flip in a reflected pair stabilizes the other component and negates this character. Thus the other component cannot cancel the first.
 
-On the same slope let $a,b,c,d$ be the changes of relative signs between the two components. The determinant matrix in Lean \emph{nonsquareTests} forces $ab=ac=bd=cd=-1$ for cancellation. Therefore exactly two signs change (Lean \emph{slopeAlternatives}), and the components are disjoint. This includes the obstruction to repetition. Combined with evenness of $N$ in every genus (Section~\ref{more}: $N=m_T+2d_T$ with $\sqrt2$ at each corner base point) and the degree $\le 6$ cycle exclusions of Section~\ref{cycles} (which do not depend on the generic genus), this establishes $N\ge 10$ for genus two over $\mathbb Q$.
+On the same slope let $a,b,c,d$ be the changes of relative signs between the two components. The determinant matrix in \texttt{grid.js} forces $ab=ac=bd=cd=-1$ for cancellation. Therefore exactly two signs change since $b=c=-a$ and $d=a$, and the components are disjoint. This includes the obstruction to repetition. Combined with evenness of $N$ in every genus (Section~\ref{more}: $N=m_T+2d_T$ with $\sqrt2$ at each corner base point) and the degree $\le 6$ cycle exclusions of Section~\ref{cycles} (which do not depend on the generic genus), this establishes $N\ge 10$ for genus two over $\mathbb Q$.
 
 For nine roots projection forgetting one root has degree one or two on a curve and preserves the hyperplane bundle under pullback. In genus two a double projection at degree eight would give a degree-four image of genus at most one, excluded by Section~\ref{cycles}. In genus zero a double projection at degree twelve gives a rational sextic, likewise excluded. The birational alternatives contradict the new results. Lower degrees use Section~\ref{cycles} and the same projection. These are arithmetic deductions only.
 
@@ -2382,11 +2403,9 @@ computations remain outside Lean. Appendix~C gives the two localized
 ideal checks and the sign and residue filters. Appendix~D separates
 quartic elimination from bounded searches. Appendix~E contains the
 exhaustive searches and cycle checks for Sections~\ref{twelve} and
-\ref{genustwo}. The shared checks \texttt{hyperellipticOutputs},
-\texttt{nonsquareTests} and \texttt{slopeAlternatives} are in Paper~5,
-in \texttt{lean/hyperbolicity-jets-cert/}\allowbreak%
-\texttt{Wave3\_H\_EightNineCarlson.lean}. These check arithmetic on
-specified data. Completeness of the searches rests on the arguments and
+\ref{genustwo}. The auxiliary scripts \texttt{grid.js} and
+\texttt{joins.js} check determinant products, sign choices and line
+identities outside Lean. Completeness of the searches rests on the arguments and
 external programs here.
 
 The three polynomial square counts in Section~\ref{two} and the nonlinear
@@ -2402,7 +2421,7 @@ For \texttt{SecondOrder.obstructionI} through \texttt{IV}, the inputs are the fo
 Here are details of the encoding for that interpretation. The polynomial calculation packs nonnegative coefficients in base $2^{40}$, adding 125 to negative multipliers. There is no carry because each input is at most 49 and each resulting coefficient is at most $260\cdot64\cdot49^2(1+49+49)<2^{40}$. The 80 rows for elimination use six bits each. Adding a multiple of a normalized column gives entries at most $4+4\cdot4=20$. Adding 27 per entry sets bit five precisely for entries at least five, with no overflow. Subtracting five in those positions four successive times effects reduction. Each insertion kills all earlier pivots and normalizes a new nonzero pivot if one exists.
 
 
-Claude Opus~5.5 independently checked 274,122 conic and 131,072 quartic
+Claude Opus~5.5 reviewed the conic and quartic
 labellings, identified the local frame error in \texttt{space(d,P)} and
 supplied the obstruction modulo 125 for type 8b.
 
@@ -2423,7 +2442,11 @@ Poppler, preserving the subdirectory. With Lean~4.36.0 installed, run
 \begin{lstlisting}
 mkdir -p CurvesSevenEightCert
 pdfdetach -saveall main.pdf
+ulimit -s 8192
 lake build
+lake build CurvesSevenEightCert.AxiomCheck
+mods=$(printf '%s\n' CurvesSevenEightCert/*.lean | sed 's/\.lean$//;s|/|.|')
+lake env leanchecker $mods CurvesSevenEightCert
 grep -rnE '\b(sorry|admit|native_decide|axiom)\b' \
   CurvesSevenEightCert CurvesSevenEightCert.lean
 lake env lean CurvesSevenEightCert/AxiomCheck.lean
@@ -2431,7 +2454,7 @@ lake env lean CurvesSevenEightCert/AxiomCheck.lean
 If necessary, move the nine modules into
 \texttt{CurvesSevenEightCert/} and leave the root import beside
 \texttt{lakefile.toml}. The manifest lists no dependencies.
-The grep command should return 1 with no matches. Both Lean commands
+The grep command should return 1 with no matches. All Lean commands
 should return 0.
 
 \begin{center}\small
@@ -2532,6 +2555,10 @@ representatives on the slice. The two unit actions in Section~\ref{five}
 explain why these four suffice.
 
 \section{Executable finite enumerations}
+All standalone scripts and their outputs are in \texttt{scripts/} and
+\texttt{evidence/} in the verification repository.
+\par\noindent\small\url{https://github.com/VladimirMynka/magic-squares-paper4-low-genus}.\par\normalsize
+
 The four JavaScript listings in this appendix are independent. To extract them
 verbatim from \texttt{main.tex} and reproduce the calculations with
 Node.js 22, run the following in a fresh directory containing that file.
@@ -2642,7 +2669,7 @@ The optional rank filter only affects the residual degree-ten case. The largest 
 
 % BEGIN one.js
 \begin{lstlisting}
-// node ledger.js D model-index (0 = line, 1..12 = elliptic models)
+// node one.js D model-index (0 = line, 1..12 = elliptic models)
 const D=+process.argv[2], model=+process.argv[3], n=2*D+1
 const range=k=>Array.from({length:k},(_,i)=>i), I=range(n)
 const mod=a=>(a%5+5)%5, eq=(a,b)=>a.every((x,i)=>x===b[i])
@@ -3560,11 +3587,10 @@ out('quit;')
 
 \subsection{Scope of the bounded searches}
 The following searches record the precise parameter ranges and outcomes.
-They supply no evidence for a general exclusion. The bridge constructions
-are developed in Paper~2. Here we use their formulas only to define the search.
+They supply no evidence for a general exclusion. The formulas below define the search domain.
 \subsection{Rank-two K3 and the quadratic section}
 
-We used the H fibration of Paper~2 \cite{series2}, with $h=4t(t^2-1)/(1+t^2)^2$, $u=(t^2+2t-1)/(1+t^2)$ and $v=(t^2-2t-1)/(1+t^2)$. On $y^2=x(x+4)(x-2-2h)$ take $P=(4,8v)$ and $Q=(2h-2,4uv)$. The rank-raising section is $R=(2,\sqrt{-24h})$. We used the raw generators, without saturation. The inverse chart below rescales Paper~2's pointed conversion by the common aperture denominator. Skip infinity and the zero denominator in that inverse.
+We used the H fibration given below, with $h=4t(t^2-1)/(1+t^2)^2$, $u=(t^2+2t-1)/(1+t^2)$ and $v=(t^2-2t-1)/(1+t^2)$. On $y^2=x(x+4)(x-2-2h)$ take $P=(4,8v)$ and $Q=(2h-2,4uv)$. The rank-raising section is $R=(2,\sqrt{-24h})$. We used the raw generators, without saturation. The inverse chart below rescales the pointed conversion by the common aperture denominator. Skip infinity and the zero denominator in that inverse.
 
 For each reduced positive $t=p/q$ with $1\le p,q\le48$, $p\ne q$, we tested $iP+jQ+mR+T$ for $-3\le i,j\le3$, all four split two-torsion translates T and $m=0,\pm1$ when R exists rationally, otherwise $m=0$. The GP run checked the reconstructed A square and tested all nine entries at 278466 chart evaluations with repetitions. No positive distinct seven-square point occurred.
 
@@ -3582,11 +3608,11 @@ d & $b=d-4$ & $b=d$\\
 116 & 8 & 16\\
 \bottomrule\end{tabular}}\end{center}
 
-The double covers of the parameter line have genus $(b-2)/2$. For the signed image one must account for possible parameter redundancy. In fact t is recovered from the D,E,F signed progression by Paper~2's inverse aperture formula. Every old root ratio is in Q(t), and the new ratio generates its quadratic extension, so the signed degree is d by pulling back the plane net and dividing by two. This tests the degree-ten double-cover and genus-one/two targets in this section box. It does not exclude other degree-ten curves or other multisections.
+The double covers of the parameter line have genus $(b-2)/2$. For the signed image one must account for possible parameter redundancy. In fact t is recovered from the D,E,F signed progression by $t=(u-v)/(2-u-v)$, by substitution in the displayed formulas for $u,v$. Every old root ratio is in Q(t), and the new ratio generates its quadratic extension, so the signed degree is d by pulling back the plane net and dividing by two. This tests the degree-ten double-cover and genus-one/two targets in this section box. It does not exclude other degree-ten curves or other multisections.
 
 \subsection{Bridge and genus-two quotient}
 
-For Paper~2's ABDEFGH bridge the intermediate curve
+For the ABDEFGH bridge the intermediate curve
 \[\fit{$\displaystyle w^2=409+580h-282h^2-484h^3+9h^4+24h^5$}\]
 has genus two since the quintic is squarefree. Imposing the aperture gives a curve of genus nine over the $t$-line. GP's \texttt{hyperellratpoints} at height 10000 returned the finite values \[h\in\{-3,-2,-1,1,5,-1/3,-25/27\}.\] None has both $1\pm h$ nonzero rational squares. This is only a point search.
 
@@ -3610,6 +3636,9 @@ For clarity the two full triples in the same order are CDH/CEG (shared C), BEH/B
 Only AF returned a primitive projective triple with seven squares, namely \[(X,Y,E)=(41496,-138600,180625).\] This is the already certified Bremner point. No other orbit or eighth square was found. All search conclusions are confined to the stated domains.
 
 \subsection{GP search replay}
+For the genus-two point search use \texttt{points.gp} in the repository.
+It checks squarefreeness and tests both aperture conditions on the returned values.
+
 
 The first block gives the finite H search. To generate the symbolic
 table, change the definition of $l$ to \texttt{my(l=0);} and delete
@@ -3909,7 +3938,7 @@ int main(){
 
 \subsection{C. Genus two over 5}
 
-Compile with \texttt{g++ -O3 -std=c++17 gg.cpp -o gg}. Run \texttt{./gg 4 i} for each integer i from 0 to 3, replacing i with the digit. The first field of each summary is a model key. Sum the remaining fields of the last summary in each shard. Concatenating the lines beginning with \texttt{hit} in shard order gives the Lean list after dropping the label. The product test uses multiplication by the thirteen basis elements of $7K$ into $12K$. All 48 joins already lie over lines before applying this test.
+Compile with \texttt{g++ -O3 -std=c++17 gg.cpp -o gg}. Run \texttt{./gg 4 i} for each integer i from 0 to 3, replacing i with the digit. The first field of each summary is a model key. Sum the remaining fields of the last summary in each shard. Concatenating the lines beginning with \texttt{hit} in shard order gives the input rows for the independent line check. The product test uses multiplication by the thirteen basis elements of $7K$ into $12K$. All 48 joins already lie over lines before applying this test.
 
 
 \begin{lstlisting}
@@ -4130,6 +4159,8 @@ for(let n=1;n<15625;n++)if(n.toString(5)[0]=='1'){
 
 \end{lstlisting}
 
+\begingroup\raggedright
 \bibliographystyle{amsplain}
 \bibliography{references}
+\endgroup
 \end{document}

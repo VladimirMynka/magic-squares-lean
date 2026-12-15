@@ -1,4 +1,3 @@
-import Std
 
 /-! Exact algebra and finite certificates for Strategic F. Geometry, local
 field interpretation and valuation trees are in the paper. -/

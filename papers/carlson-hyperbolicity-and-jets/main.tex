@@ -75,22 +75,22 @@ checks. The kernel checks specified identities and finite certificates;
 geometric proofs, packed arithmetic, archival runs and external scripts are
 distinguished in Section~\ref{boundary}.}
 \pdfinfo{/Title (Carlson's theorem, effective hyperbolicity, and jet differentials on eight- and nine-square magic surfaces) /Author (Vladimir Mynka)}
-\newcommand{\attachlean}[1]{\embedfile[filespec={#1}]{../../lean/hyperbolicity-jets-cert/#1}}
+\newcommand{\attachlean}[2][]{\embedfile[filespec={#2}]{../../lean/hyperbolicity-jets-cert/#1#2}}
 \begin{document}
 
 \attachlean{AxiomCheck.lean}
 
-\attachlean{Wave3_H_EightNineCarlson.lean}
+\attachlean[Certificates/]{Wave3_H_EightNineCarlson.lean}
 
-\attachlean{Wave4_L_Core.lean}
+\attachlean[Certificates/]{Wave4_L_Core.lean}
 
-\attachlean{Wave5_O_NineNineGenus2.lean}
+\attachlean[Certificates/]{Wave5_O_NineNineGenus2.lean}
 
-\attachlean{Wave5_P_EightNineODE.lean}
+\attachlean[Certificates/]{Wave5_P_EightNineODE.lean}
 
-\attachlean{Wave6_Q_NineNineGenus2Tight.lean}
+\attachlean[Certificates/]{Wave6_Q_NineNineGenus2Tight.lean}
 
-\attachlean{Wave6_R_EightNineJetsBounds.lean}
+\attachlean[Certificates/]{Wave6_R_EightNineJetsBounds.lean}
 
 \attachlean{lake-manifest.json}
 
@@ -129,7 +129,7 @@ Nondegeneracy means meeting the open where all nine values are nonzero and
 pairwise distinct. Unless arithmetic is specified we work geometrically
 in characteristic zero. The eight-root types $8a,8b,8c$ here are
 $383,510,495$ respectively, deleting an edge midpoint, a corner or the
-centre. Reversing both grid axes identifies $510$ with the representative $255$ of \cite{PB}. The full mask is $511$.
+centre of the coefficient grid. Reversing both grid axes identifies $510$ with the representative $255$. The full mask is $511$.
 
 Write $C$ for the smooth normalization, $\Gamma$ for the normalized
 plane image (or its plane model when measuring degree), $d$ for the
@@ -211,12 +211,50 @@ part separately for each representation improves the dimension bound.
 
 These results leave open existence at the genus-two endpoints,
 unrestricted finiteness on the deletions and the rational point
-problem. For the arithmetic of five and six cells see \cite{one,two},
-and for the sign covers see \cite{PB}. We use the lower-degree
+problem. We use the lower-degree
 theorems of \cite{LG}, including the rational eight-root bounds
 $14,12,10$ in genera $0,1,2$ and the cover exclusions at degrees
-$10$ in genus two and $12$ in genus one. For the formal architecture
-see \cite{six}.
+$10$ in genus two and $12$ in genus one.
+
+\subsection{Dependency audit}
+The middle column records hypotheses and deductions proved in prose.
+The last column names representative Lean declarations and separates
+external computations by language. The complete list is in
+\path{AxiomCheck.lean}. No Singular program is required.
+
+\begin{center}\footnotesize
+\newcommand{\auditcell}[1]{\raggedright #1}
+\begin{tabular}{@{}p{.215\linewidth}p{.31\linewidth}p{.395\linewidth}@{}}
+\toprule
+Claim & Geometric argument & Arithmetic and external work\\
+\midrule
+\auditcell{Carlson, $9/9$ (\ref{carl}) and lifts from $8/9$} &
+\auditcell{Regularity, slope elimination and branching at the missing cell} &
+\auditcell{\texttt{Wave3H.Modular.bezout}, \texttt{Wave3H.upperArithmetic}.
+Node and C++ interpolate at the first prime, Python independently checks the second.} \tabularnewline[4pt]
+\auditcell{Degree on $511$ (\ref{main})} &
+\auditcell{Slice the tangent graph and count the eight translates with stabilizers.} &
+\auditcell{\texttt{Wave4L.coprime}, \texttt{Wave6Q.charges}, \texttt{Wave6Q.orbit}.
+Node checks the projection data.} \tabularnewline[4pt]
+\auditcell{$g=2$ over $\Q$\newline $12\le N\le1832$} &
+\auditcell{Hurwitz, parity, cover exclusions and the low degrees in \cite{LG}} &
+\auditcell{\texttt{Wave5O.hurwitz}, \texttt{Wave6Q.oddParts}, \texttt{Wave6Q.rationalWindow}.
+No additional search.} \tabularnewline[4pt]
+\auditcell{$8a,8b,8c$ equations and contacts (\ref{jets}, \ref{contacts})} &
+\auditcell{Jet filtration, pole orders and contact transfer. The degree-$55$ equation concerns $8a$.} &
+\auditcell{\texttt{Wave5P.valuation}, \texttt{Wave5P.wronskian}, \texttt{Wave6R.transfer}, \texttt{Wave6R.second}.
+Node and C++ compute ranks and resultants.} \tabularnewline[4pt]
+\auditcell{$D_4$ symmetry and invariant jets} &
+\auditcell{Grid symmetry acts on the tangent map. Jet invariance concerns reparametrization.} &
+\auditcell{\texttt{Wave3H.Modular.symmetry0}, \texttt{Wave4L.Jets.invariantNine}, \texttt{Wave6R.envelope}.
+Node checks reflection. C++ optimizes twists.} \tabularnewline
+\bottomrule
+\end{tabular}
+\end{center}
+For $g\ge2$ the stronger bound $2N\le1833(2g-2)$ in
+Theorem~\ref{main} in particular recovers the earlier bound
+$N\le918(2g-2)$ of O (\texttt{Wave5O.orbit}). Theorem~\ref{carl}
+does not exclude low-genus curves on the deletions themselves.
 
 \subsection{Guide to the certificates}
 We retain source locators to identify long calculations precisely.
@@ -237,7 +275,7 @@ or two equal entries.
 \end{theorem}
 
 We use the nine tensors and three matrices of \cite{carlson}.
-The integer lists attached to this paper define the witnesses in
+The integer lists in the focused package define the witnesses in
 full. Their provenance plays no role in the verification. We first
 obtain a necessary rank condition, then compute the cost of each
 exceptional line in the slope elimination. Only the arithmetic at
@@ -1118,7 +1156,7 @@ where the exact dimension of the \emph{local} space of extension obstructions pe
 \]
 No independence of these conditions on global sections is required.
 
-Here is a derivation by ordinary surface Riemann–Roch. Take the cover adjoining square roots of ratios between the triple pencils as in \cite{PB}. Only its elementary construction is needed. A linear form on a triple of root coordinates whose line in that triple plane is tangent to the smooth progression conic has divisor twice the corresponding fibre plus the exceptional block on $Y$. Indeed the normalized projection to the conic meets the line in a double point. The base ideal on the resolution of the quadratic cone is the exceptional divisor with multiplicity one, since the blowup principalizes the three vertex coordinates. The fibre here includes any vertical components.  Hence the ratios to one fixed such form for a reference triple have independent square classes by the parities at the other exceptional blocks. Each exceptional component occurs in the branch locus since there are at least two blocks. Away from the disjoint exceptional curves the cover is étale. At any one of them, after extraction of square roots of units étale locally, one just adjoins the square root of its transverse parameter. Thus the normalized cover $p:W\to Y$ is smooth. Let $D$ be its degree, $R$ the reduced ramification divisor. Above each exceptional line are $D/2$ disjoint rational lines since an étale cover of a projective line splits. Each has square $-1$ by the projection formula. Contract them by $b:W\to Z$ to a smooth surface. The action descends and inertia at each resulting point acts by $-1$ in both tangent coordinates, as seen from the scalar action normal to the exceptional divisor in the blowup. Locally the quotient is the original node. We have
+Here is a derivation by ordinary surface Riemann–Roch. Take the cover adjoining square roots of ratios between the triple pencils. We give the construction here. A linear form on a triple of root coordinates whose line in that triple plane is tangent to the smooth progression conic has divisor twice the corresponding fibre plus the exceptional block on $Y$. Indeed the normalized projection to the conic meets the line in a double point. The base ideal on the resolution of the quadratic cone is the exceptional divisor with multiplicity one, since the blowup principalizes the three vertex coordinates. The fibre here includes any vertical components.  Hence the ratios to one fixed such form for a reference triple have independent square classes by the parities at the other exceptional blocks. Each exceptional component occurs in the branch locus since there are at least two blocks. Away from the disjoint exceptional curves the cover is étale. At any one of them, after extraction of square roots of units étale locally, one just adjoins the square root of its transverse parameter. Thus the normalized cover $p:W\to Y$ is smooth. Let $D$ be its degree, $R$ the reduced ramification divisor. Above each exceptional line are $D/2$ disjoint rational lines since an étale cover of a projective line splits. Each has square $-1$ by the projection formula. Contract them by $b:W\to Z$ to a smooth surface. The action descends and inertia at each resulting point acts by $-1$ in both tangent coordinates, as seen from the scalar action normal to the exceptional divisor in the blowup. Locally the quotient is the original node. We have
 \[
 b^*K_Z=p^*K_Y,\qquad K_Z^2=DK^2,\qquad c_2(Z)=D(c-2n)+Dn/2=Dc'.
 \]
@@ -2067,20 +2105,25 @@ give a uniform degree bound. The estimates here do not supply one.
 
 \section{Verification boundary}\label{boundary}
 \subsection{The embedded distribution}
-The ten attachments form the flat package
+The ten attachments reconstruct the package
 \path{lean/hyperbolicity-jets-cert}. In an empty directory with
 Lean 4.36.0 available run
 \begin{verbatim}
 pdfdetach -saveall /path/to/main.pdf
-LEAN_NUM_THREADS=2 lake build
-LEAN_NUM_THREADS=2 lake env lean AxiomCheck.lean
+mkdir Certificates
+mv Wave*.lean Certificates/
+ulimit -s 8192
+export LEAN_NUM_THREADS=2
+lake build
+lake env leanchecker -v
+lake env lean AxiomCheck.lean
 \end{verbatim}
 A clean two-core build takes roughly 15--30 minutes depending on host load,
 dominated by \texttt{Wave3\_H\_EightNineCarlson.lean} (pin cores with
 \texttt{taskset} if limiting concurrency).
 The toolchain pin, Lake configuration and empty dependency manifest
-accompany the following six modules and the separate axiom audit.
-Each proof module imports only bundled \texttt{Std}.
+accompany the following six modules in \path{Certificates/} and the separate axiom audit.
+Each proof module uses the implicit \texttt{Init} prelude alone.
 \begin{center}\small
 \begin{tabular}{clr}\toprule
 Source & Module & Public theorems\\\midrule
@@ -2106,7 +2149,7 @@ allowed axioms are \texttt{propext}, \texttt{Classical.choice} and
 The fresh build and audit on Lean 4.36.0 both exited successfully
 without warnings. Of the 237 reports, 38 list no axioms, 83 list
 only \texttt{propext}, 22 list \texttt{propext} and \texttt{Quot.sound},
-and 94 list all three. These counts describe the embedded modules
+and 94 list all three. These counts describe the six modules
 only.
 \paragraph{Scope of the checks.}
 H checks packed tensor identities, modular arrays, polynomial
@@ -2116,7 +2159,7 @@ is inferred from numerical sampling. The geometric meaning of the
 encodings, the deductions of the polygons and the intersection
 lengths, and specialization are proved in prose. The interpolation
 at either prime is external. Only the first specialization enters
-the embedded polynomial identities.
+the core polynomial identities.
 
 O checks Hurwitz alternatives, supports, degree implications, the
 charge and orbit arithmetic and five truncated sums. P checks
@@ -2164,11 +2207,11 @@ contains 310 further theorems beyond the extract. Its SHA-256 is
 The validation record in L reports a successful full run in 113 minutes
 53 seconds with 374 matching axiom reports, distributed as
 $25,209,9,131$ with respectively no axioms, propositional extensionality alone, also quotient soundness, and all three. This is the archived run.
-The new build covers the embedded distribution only. In particular,
+The new build covers the focused distribution only. In particular,
 declarations cited from the namespaces \texttt{Frame}, \texttt{Eight},
 \texttt{Additional}, \texttt{Corners}, \texttt{Order14} and \texttt{High}
 (as well as the seven orbit-stripping theorems in \texttt{Root}) live
-solely in the archival file and not in the embedded package. The table counts
+solely in the archival file and not in the focused package. The table counts
 public theorems by namespace under \texttt{Wave4L}, combining reopened
 blocks.
 \begin{center}\small
@@ -2221,7 +2264,7 @@ positive orders through 12. The quartic construction itself is
 independent of these upper ranks. Appendix J's interpolation, modular
 elimination and two extra contact orders are external. Appendix K's
 kernel computations for order 14 are in the archive. Thus even the
-$5572$ alternative requires material beyond the attachments.
+$5572$ alternative requires material beyond the core.
 
 \appendix
 The next thirteen appendices use the numbering of L for internal
@@ -2868,7 +2911,6 @@ The following kernel check for \S{}\S{}2.2 and 5.3–5.6 can also be passed sepa
 
 
 \begin{lstlisting}
-import Std
 namespace Wave4L.Nodes
 set_option maxHeartbeats 0
 def bounds (a d c n m t : Int) :=
@@ -4397,7 +4439,6 @@ For a separate kernel check of the integer budgets, the universal content-cost i
 
 
 \begin{lstlisting}
-import Std
 namespace Wave4L.Contact
 def profile (h c : Nat) :=
   let q := 3*h-1-2*c
@@ -4719,7 +4760,6 @@ The following supplementary check for the local crossing estimate in \S{}5.2 is 
 
 
 \begin{lstlisting}
-import Std
 namespace OrderBound
 theorem angular (j l : Nat) (hl : l ≤ j) (h : 24 ≤ j+2*l) :
     24 ≤ j+l+2*4 := by omega
@@ -4810,7 +4850,7 @@ Its SHA-256 is\par\endgroup
 5f7b4a7c29d571491b01251af45932cadddef6e846efffbf7fbd4de9ff0639f5
 \end{center}
 Save it as \texttt{h.json} including the preamble. Alternatively
-the offline subset in H, Appendix G, suffices. The embedded
+the offline subset in H, Appendix G, suffices. The core
 proof uses the integer blocks directly.
 
 Run \texttt{node expand.js h.json > dataH}. Its output is a list of nine arrays with entries giving slope exponent, x exponent, y exponent and signed decimal coefficient.
@@ -5567,11 +5607,11 @@ def abscissae(c):
               fail=f"M2 second specialisation gives homogeneous gcd {m7['hom']} mults {mults7}")
 \end{lstlisting}
 \subsection{The integral reflection}
-Use Node.js at the project root. The H module in the attachments
-is byte-identical to the input at the indicated path.
+Run the following Node.js listing from the package root. It uses
+the integer blocks in the focused H module.
 
 \begin{lstlisting}
-let s=require('fs').readFileSync('lean/open-problems/OpenProblems/Wave3_H_EightNineCarlson.lean','utf8')
+let s=require('fs').readFileSync('lean/hyperbolicity-jets-cert/Certificates/Wave3_H_EightNineCarlson.lean','utf8')
 let B=Array.from({length:25},(_,k)=>JSON.parse(s.split('def block'+k+' : List (List Nat) := ')[1].split(']]')[0].replace(/0x[0-9a-f]+/gi,a=>'"'+a+'"')+']]').map(R=>R.map((a,j)=>{let l=[];for(let i=2;i<a.length;i+=20)l.unshift((BigInt("0x"+a.slice(i,i+20))-(67108763n<<42n)));return l})))
 let ar=(n,f)=>Array.from({length:n},(_,i)=>f(i))
 let C=[[1n]]
@@ -5742,29 +5782,8 @@ if(t)cout<<p<<" "<<m<<" "<<t<<" "<<setprecision(10)<<1.*m/t<<" "<<str(X+Y*t+Z*t*
 }}
 \end{lstlisting}
 
-\begin{thebibliography}{99}
-
-\bibitem{carlson} D. Carlson, \emph{Curves of genus at most one on the
-surface of $3\times3$ magic squares of squares}, aiXiv:2612.02329 (2026).
-
-\bibitem{GKP} D.~Greb, S.~Kebekus and T.~Peternell,
-\emph{Movable curves and semistable sheaves}, Theorem 4.2 and
-Corollary 4.3, arXiv:1408.4308.
-\bibitem{Gu} H.~Guenancia, \emph{Semi-stability of the tangent sheaf
-of singular varieties}, Theorem A, arXiv:1502.03711.
-
-\bibitem{one} V.~Mynka, \emph{The arithmetic of five square cells in a magic square}, certXiv preprint 1 (2026).
-
-\bibitem{two} V.~Mynka, \emph{Arithmetic of six-square magic K3 surfaces, degenerate multiples, and adjacent bridges}, certXiv preprint 2 (2026).
-
-\bibitem{PB} V.~Mynka, \emph{Integral Picard lattices, Brauer--Manin obstructions, and orbifold covers of magic square surfaces}, certXiv preprint 3 (2026).
-
-\bibitem{LG} V.~Mynka, \emph{Low-genus curves on seven- and eight-square magic surfaces}, certXiv preprint 4 (2026).
-
-\bibitem{five} V.~Mynka, \emph{Carlson's theorem, effective hyperbolicity, and jet differentials on eight- and nine-square magic surfaces}, certXiv preprint 5 (2026) (this paper).
-
-\bibitem{six} V.~Mynka, \emph{Pure-kernel Lean 4.36.0 certificates and Mathlib v4.36.0 bridges for magic square surfaces}, certXiv preprint 6 (2026).
-
-\end{thebibliography}
+\begingroup\raggedright
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
 \end{document}
-

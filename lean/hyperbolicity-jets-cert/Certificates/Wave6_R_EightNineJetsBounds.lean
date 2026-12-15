@@ -1,4 +1,3 @@
-import Std
 
 namespace Wave6R
 set_option Elab.async false
