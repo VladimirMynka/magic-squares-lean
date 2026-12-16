@@ -157,13 +157,18 @@ nondegenerate curve of degree at most six even over $\overline{\Q}$.
 
 The genus-one bound over $\overline{\Q}$ on eight roots is only four.
 The difference is visible in the constants needed to separate components
-above lines and conics. For nine roots Carlson \cite[Theorem~1.1]{carlson}
-gives an all-degree geometric exclusion. We cite his classification and
-do not reprove it or verify its resultant computations here. Our finite-degree
-argument is independent of it.
+above lines and conics. For nine roots, algebraic quasi-hyperbolicity (finiteness of curves of
+genus at most one) was first proved by Bruin, Thomas and
+V\'arilly-Alvarado \cite{btv}, and Carlson \cite[Theorem~1.1]{carlson}
+gives an explicit all-degree geometric exclusion of nondegenerate curves
+of genus at most one. We cite these results and do not reprove them or
+verify Carlson's resultant computations here. Our finite-degree argument
+is independent of both.
 
-Bremner's \emph{On squares of squares II} \cite[pp.~289--290]{bremner}
-parametrizes six prescribed squares and records a seven-square example.
+Bremner's \emph{On squares of squares} \cite{bremner1} first published
+the seven-square example with common sum $541875$, and Part~II
+\cite[pp.~289--290]{bremner} parametrizes six prescribed squares and
+records the same array.
 This supplies a point on AF. Common square scaling gives just one projective
 point. In Section~\ref{sections} we locate the rank increase on a six-root
 quotient and explain why it gives no infinite seven-square family at the
@@ -623,7 +628,7 @@ This completes the proof for \emph{every} pencil. In the central axes outside BH
 
 
 \subsection{The knight-move point}
-In our orientation the AF example of \cite{bremner} is
+In our orientation the AF example of \cite{bremner1,bremner} is
 \[
  \begin{pmatrix}
  222121&23^2&565^2\\
@@ -1813,7 +1818,11 @@ A mask is the sum of the powers of two at its retained indices.
 A physical corner is incident with two grid triples and a physical
 side midpoint with three. This explains the order of the first two node
 counts. We include the Picard ranks from \cite[Theorems C and 8.7]{bak}
-for comparison.
+for comparison. For nine roots, Auel and Singer \cite[Theorem~3]{as}
+state $518\le\rho_{\bar{\mathbb Q}}\le 544$ via a claimed rank-$518$
+sublattice, whereas B\k{a}k \cite{bak} disputes that lower bound and
+reports $\rho_{\bar{\mathbb Q}}=426$; none of our degree exclusions in
+Theorems~\ref{seven}--\ref{eight} depend on the nine-root Picard rank.
 
 
 \begin{center}\small\setlength{\tabcolsep}{4pt}
@@ -1902,7 +1911,7 @@ type & $-6$ & $-3$ & $-2$ & $-1$ & $1$ & $2$ & $3$ & $6$\\
 9 & 0 & 8 & 28 & 57 & 222 & 84 & 19 & 8\\
 \bottomrule\end{tabular}}\end{center}
 
-The column $1$ gives rational rank since averaging a representative over a finite field of definition descends an integral multiple of an invariant class. The row sum gives geometric rank. These data give representations splitting over $\mathbb Q(\zeta_{24})$ and requiring that full field.
+The column $1$ gives the rational rank of this subrepresentation, since averaging a representative over a finite field of definition descends an integral multiple of an invariant class, and the row sum gives its geometric rank (a lower bound on $\rho_{\bar{\mathbb Q}}$, equalling $\rho_{\bar{\mathbb Q}}$ under B\k{a}k's upper bound \cite{bak}, in contrast to the rank-$518$ lower bound stated in \cite{as}). These data give representations splitting over $\mathbb Q(\zeta_{24})$ and requiring that full field.
 
 
 \subsection{Pencils and multisections}
@@ -2367,7 +2376,7 @@ For $e=2,h=0$ the four branch supports coincide. The outside and inside root bun
 For $e=4,h=1$ the four character groups have degree-three root bundles on the elliptic base by even divisors and invariant ratios. No group contains a grid triple since a nonconstant map from genus one to the progression conic needs root degree at least four. Each group has size at most three. If its roots span at most a pencil, three distinct squares would span the quadratic system of that pencil, forcing a conic image. If they span three dimensions, a basis embeds the elliptic curve as a cubic by the complete degree-three system. A fourth square in the span of their squares gives a quadratic relation, impossible since the cubic lies on no conic and the fourth linear form is not proportional to a basis element. Thus possible size partitions are $3320,3311,3221,2222$. For the étale double cover the groups instead have degree six. For $e=1$ there is no nontrivial inertia and the bundle has degree twelve. Neither gives the odd parity used above. Existence in genus one at degree twelve remains open. In genus two only the birational case survives at $N=10$, proving Theorem~\ref{eight}.
 
 \subsection{Comparison with nine roots}
-Carlson's geometric theorem \cite[Theorem~1.1]{carlson}, used only for the all-degree nine-root statement, leaves 256 exceptional curves, 128 repeated-entry conics and 16 elliptic quartics with zero centre. It does not settle the point problem. By Faltings and finiteness of the singular points of any fixed integral curve, no curve on nine roots carries infinitely many projectively distinct admissible rational points. Non-density as predicted by Bombieri--Lang would then imply finiteness. On eight roots the finite-degree result is insufficient for this deduction. In particular $K^2-c_2=-128$ there and $-192$ on nine roots. Even replacing each resolved node's Euler contribution 2 by $1/2$ gives $K^2-e_{\rm orb}=16,-8,-32$ on 8a,$b$,$c$ and 192 on nine. Positivity on the orbifold alone does not give a degree cutoff on the resolution. For a strict transform $B$ one has $B^2=2g-2+2\delta-K\cdot B$, where $\delta$ is its total singularity defect. Thus smooth rational or elliptic candidates on eight roots would have square at most $-30$ or $-24$ over $\mathbb Q$. Dropping $\delta$ for a singular curve would be unjustified. We use no conjectural height estimate or smooth-curve inequality on such a curve.
+Algebraic quasi-hyperbolicity of the nine-root surface was first proved by Bruin, Thomas and V\'arilly-Alvarado \cite{btv}; Carlson's explicit classification \cite[Theorem~1.1]{carlson}, used only for the all-degree nine-root statement, leaves 256 exceptional curves, 128 repeated-entry conics and 16 elliptic quartics with zero centre. It does not settle the point problem. By Faltings and finiteness of the singular points of any fixed integral curve, no curve on nine roots carries infinitely many projectively distinct admissible rational points. Non-density as predicted by Bombieri--Lang would then imply finiteness. On eight roots the finite-degree result is insufficient for this deduction. In particular $K^2-c_2=-128$ there and $-192$ on nine roots. Even replacing each resolved node's Euler contribution 2 by $1/2$ gives $K^2-e_{\rm orb}=16,-8,-32$ on 8a,$b$,$c$ and 192 on nine. Positivity on the orbifold alone does not give a degree cutoff on the resolution. For a strict transform $B$ one has $B^2=2g-2+2\delta-K\cdot B$, where $\delta$ is its total singularity defect. Thus smooth rational or elliptic candidates on eight roots would have square at most $-30$ or $-24$ over $\mathbb Q$. Dropping $\delta$ for a singular curve would be unjustified. We use no conjectural height estimate or smooth-curve inequality on such a curve.
 
 
 \section{Verification Boundary}\label{boundary}
