@@ -256,9 +256,11 @@ Node checks reflection. C++ optimizes twists.} \tabularnewline
 \bottomrule
 \end{tabular}
 \end{center}
-For $g\ge2$ the stronger bound $2N\le1833(2g-2)$ in
-Theorem~\ref{main} in particular recovers the earlier bound
-$N\le918(2g-2)$ (\texttt{Wave5O.orbit}). Theorem~\ref{carl}
+For $g\ge2$ the bound $2N\le1833(2g-2)$ in Theorem~\ref{main} sharpens
+the unrefined $D_4$-orbit estimate $N\le918(2g-2)$ recorded in the
+standalone certificate \texttt{Wave5O.orbit} (from the four-centre bound
+$612$ of Section~\ref{centres} without the fifth smooth centre of
+Section~\ref{smooth}). Theorem~\ref{carl}
 does not exclude low-genus curves on the deletions themselves.
 
 \subsection{Guide to the certificates}
@@ -282,7 +284,10 @@ nine-root surface over $\overline{\Q}$ lies in the locus of a zero
 or two equal entries.
 \end{theorem}
 
-The proof follows Carlson~\cite{carlson} (aiXiv:2612.02329,
+Algebraic quasi-hyperbolicity of the nine-root surface (finiteness of
+curves of genus at most one) was first proved by Bruin, Thomas and
+V\'arilly-Alvarado~\cite[Theorem~1.5]{BTV}. The explicit all-degree
+exclusion below follows Carlson~\cite{carlson} (aiXiv:2612.02329,
 Sections 3.3 and 4, Lemmas 4.1--4.5, Table~1, Computations 4.8--4.9
 and Proposition 4.10). Carlson's nine order-24 differentials give
 the rank-at-most-two condition on $N,N_x+uN_y,N_u$. We use his three
@@ -1134,7 +1139,7 @@ Indeed sum the exponentials of $ix+(m-i)y$ for the two cotangent roots and multi
 
 For the cohomology bound in this paragraph we use two external results. On the singular canonical model $X$ the tangent sheaf is semistable with respect to $K_X$ by Guenancia, Theorem A~\cite{Gu}, taking zero boundary. The hypotheses hold because the complete intersection has only canonical nodes and $K_X$ is ample by \cite[Section~20]{LG}. It is normal and $\mathbf Q$-factorial (at a node the double cover by the smooth plane shows that twice any local Weil class is Cartier by norm). The ample polarization is movable, so Greb–Kebekus–Peternell, Theorem 4.2 and Corollary 4.3~\cite{GKP} apply to reflexive tensor and symmetric powers.
 
-For Green–Griffiths jets of order $k$, the graded terms are tensor products of $\operatorname{Sym}^{i_j}\Omega^1$ with $\sum ji_j=m$. Filter lexicographically from the highest derivative, since each jet coordinate transforms linearly modulo lower derivatives. For $m>2k$ every graded term has zero second cohomology. Indeed by Serre duality a nonzero dual section would restrict to the smooth locus and extend on $X$ by reflexivity to the corresponding tensor of tangent powers twisted by $K_X$. Its slope is $(1-\sum i_j/2)K_X^2<0$ since $k\sum i_j\ge m$. Semistability excludes the resulting inclusion of the structure sheaf. This also proves $h^2_m=0$ for ordinary symmetric powers with $m>2$ and $h^1_m=h^0_m-\chi_m$ there. These semistability inputs are external geometric theorems. The calculations in Sections~\ref{divisorial}--\ref{branch}, \ref{low}--\ref{extra} and~\ref{degree} do not depend on them.
+For Green--Griffiths jets~\cite{GG} of order $k$, the graded terms are tensor products of $\operatorname{Sym}^{i_j}\Omega^1$ with $\sum ji_j=m$. Filter lexicographically from the highest derivative, since each jet coordinate transforms linearly modulo lower derivatives. For $m>2k$ every graded term has zero second cohomology. Indeed by Serre duality a nonzero dual section would restrict to the smooth locus and extend on $X$ by reflexivity to the corresponding tensor of tangent powers twisted by $K_X$. Its slope is $(1-\sum i_j/2)K_X^2<0$ since $k\sum i_j\ge m$. Semistability excludes the resulting inclusion of the structure sheaf. This also proves $h^2_m=0$ for ordinary symmetric powers with $m>2$ and $h^1_m=h^0_m-\chi_m$ there. These semistability inputs are external geometric theorems. The calculations in Sections~\ref{divisorial}--\ref{branch}, \ref{low}--\ref{extra} and~\ref{degree} do not depend on them.
 
 Writing $H=\sum_{j=1}^k1/j$ and $S=\sum_{j=1}^k1/j^2$, the leading Euler characteristic is
 \[
@@ -1168,16 +1173,28 @@ Theorems \emph{jetEight} and \emph{jetNine} verify the coefficient arithmetic. I
 
 \subsection{Symmetric tensors across a node}\label{nodes}
 
-There is a direct way to quantify the discrepancy in the comparison of the two spaces. Put $n=\#A_1$, $c'=c-3n/2$, and write $U$ for the smooth locus of the canonical model. Write $h^0_U(m,t)$ for the dimension on $U$ with twist $-tH$. Equivalently these are reflexive symmetric tensors on the canonical model. For $am>2(a+t)$ define
+In the untwisted case the local extension obstruction $\lambda_m$ at an
+$A_1$ node, the lower bound $h^0(Y,\operatorname{Sym}^m\Omega_Y^1)\ge h^0_U(m,0)-n\lambda_m$,
+the bigness of $\Omega_Y^1$ and the bound $h^0(Y,\operatorname{Sym}^{47}\Omega_Y^1)\ge 8448$
+on the 256-node nine-root resolution (their $X_{ms}\subset\mathbf P^8$),
+and algebraic quasi-hyperbolicity of the nine-root surface are due to
+Bruin, Thomas and V\'arilly-Alvarado~\cite[Proposition~3.3, Theorem~1.4~(1.2), Section~1.4.2, and Theorem~1.5]{BTV}.
+Here we recall their node-obstruction framework in a self-contained twisted
+form to establish new negatively twisted bounds on nine roots (such as
+$h^0(Y,\operatorname{Sym}^{48i}\Omega_Y^1(-3(i-1)H))$), smooth-locus
+counts on the three eight-root deletions, and the higher-order jet and
+representation-wise refinements in Sections~\ref{prescribed} and~\ref{representations}.
+
+Put $n=\#A_1$, $c'=c-3n/2$, and write $U$ for the smooth locus of the canonical model. Write $h^0_U(m,t)$ for the dimension on $U$ with twist $-tH$. Equivalently these are reflexive symmetric tensors on the canonical model. For $am>2(a+t)$ define
 \[
 \begin{aligned}B(m,t)=(m+1)\Bigl(&\chi_0-\frac{(m\bmod 2)n}{4}\\&+\frac{m((m-1)K^2-(m+2)c')}{6}+\frac{d(t^2+(1-m)at)}2\Bigr).\end{aligned}
 \]
-Then
+Then, extending \cite[Theorem~1.4, inequality~(1.2)]{BTV} to arbitrary twist $-tH$,
 \[
 h^0_U(m,t)\ge B(m,t),\qquad
 h^0(Y,\operatorname{Sym}^m\Omega_Y^1(-tH))\ge h^0_U(m,t)-n\lambda_m,
 \]
-where the exact dimension of the \emph{local} space of extension obstructions per node is
+where the exact dimension of the \emph{local} space of extension obstructions per node, given by \cite[Proposition~3.3]{BTV} (with values $0,3,5,12,21,34$ for $m=1,\ldots,6$), is
 \[
 \lambda_m=\sum_{r=1}^{\lfloor m/2\rfloor}
 \left((m-2r+1)(m+1)-\max(0,m-3r+1)(m-r+1)\right).
@@ -1200,7 +1217,7 @@ Compute the Chern character on $W$ and divide intersection numbers by $D$. The d
 
 For the second, work in coordinates $u,v$ on $Z$ at an inertia point. Group the invariant power series by homogeneous position degree $j$, with $j\equiv m\pmod 2$. If the degree-$j$ term is nonzero let $l$ be the maximal exponent of $u\,dv-v\,du$ dividing it. Write $v=us$ and use downstairs coordinates $x=u^2,s$. The first nonzero angular coefficient has exactly $l$ angular factors and transverse exponent $(j+2l-m)/2$ in $x$. Indeed each determinant contributes $u^2ds$, and the radial term of the residual polynomial is nonzero by the diagonal argument of Section~\ref{stronger}. Indeed $du=dx/(2u)$ and $dv=s\,dx/(2u)+u\,ds$, so replacing a radial term by an angular term increases the exponent by one. For fixed angular degree different $j$ give different transverse exponents, so cancellation cannot relax the test. Consequently for $j=m-2r<m$ the term must be divisible by the $r$-th power of the determinant. Multiplication by this power embeds the space of bidegree $(j-r,m-r)$ into bidegree $(j,m)$, with zero source if $j<r$. This proves the displayed local codimension, with no tests needed for $j\ge m$. The quotient is finite dimensional and each homogeneous obstruction can be realized locally by its polynomial. Divisorial regularity suffices as before.
 
-For $m=6q$ this simplifies by the sums of first and second powers to
+For $m=6q$ this agrees with $\frac{11}{108}m^3+\frac{11}{36}m^2+\frac16m$ in \cite[Proposition~3.3]{BTV}:
 \[
 \lambda_{6q}=(6q+1)9q^2-\sum_{r=1}^{2q}(6q-3r+1)(6q-r+1)=22q^3+11q^2+q.
 \]
@@ -1209,7 +1226,7 @@ The omitted terms at $r>2q$ have zero subtrahend. It follows that on \emph{nine 
 h^0\left(Y,\operatorname{Sym}^{48i}\Omega_Y^1(-3(i-1)H)\right)
 \ \ge\ 5632i^3+13600i^2+6112i+112.
 \]
-Indeed $K^2=576$ and $c'=384$ give $B(m,t)=(m+1)(112+32m(m-7)+32(t^2+3(1-m)t))$ for even $m$, and the slope condition is strict. This proves bigness directly. More precisely, for a curve with $N>16(2g-2)$ the restriction of every one of these systems to its tangent lift is zero for all sufficiently large $i$, since $3(i-1)N>48i(2g-2)$. This is a common zero condition. It gives no unconditional genus-two ceiling of 32. In finite weights the same calculation gives at least 8448 regular sections at $(m,t)=(47,0)$, 20736 at $(63,1)$, and 1926192 at $(840,50)$. The last system vanishes along every genus-two tangent lift of root degree at least 34.
+Indeed $K^2=576$ and $c'=384$ give $B(m,t)=(m+1)(112+32m(m-7)+32(t^2+3(1-m)t))$ for even $m$, and the slope condition is strict. This recovers the bigness of $\Omega_Y^1$ and the bound $h^0(Y,\operatorname{Sym}^{47}\Omega_Y^1)\ge 8448$ of \cite[Section~1.4.2]{BTV}, and extends the estimate to twisted systems. More precisely, for a curve with $N>16(2g-2)$ the restriction of every one of these twisted systems to its tangent lift is zero for all sufficiently large $i$, since $3(i-1)N>48i(2g-2)$. This is a common zero condition. It gives no unconditional genus-two ceiling of 32. In finite weights the calculation recovers the 8448 untwisted regular sections at $(m,t)=(47,0)$ of \cite[Section~1.4.2]{BTV}, and gives new twisted lower bounds of 20736 at $(63,1)$ and 1926192 at $(840,50)$. The last system vanishes along every genus-two tangent lift of root degree at least 34.
 
 For the three deletions $K^2-c'$ equals $16,-8,-32$ respectively. On \emph{383} we get $h^0_U(22,0)\ge736$, $h^0_U(24,0)\ge4000$ and $h^0_U(34,1)\ge2800$. In particular the external ranks in Appendix~\ref{ranks} give a concrete failure of extension for the first two weights. Even without those ranks the local calculation identifies precisely the additional constraints. The smooth-locus lower bound and the regular lower bound have different cubic terms. The latter is negative on 383, so this method neither proves nor refutes eventual regular growth there.
 
@@ -1224,7 +1241,7 @@ Let $s_m=h^0(Y,\operatorname{Sym}^m\Omega^1_Y)$. The branch-line argument of Sec
 64/75 & (495).
 \end{cases}
 \]
-In particular the proposed lower bound with coefficient $16/6$ on \emph{the resolution of 383} is impossible. Combining with Section~\ref{nodes}, the image of the obstruction map from the smooth-locus tensors to the sum of the 96 local obstruction spaces has dimension at least
+In particular, the smooth-locus cubic growth coefficient $16/6$ on $383$ from $B(m,0)$ in Section~\ref{nodes} (where $K^2-c'=16$) cannot survive extension to \emph{the resolution of 383}. Combining with Section~\ref{nodes}, the image of the obstruction map from the smooth-locus tensors to the sum of the 96 local obstruction spaces has dimension at least
 \[
 \frac{14}{15}m^3-O(m^2).
 \]
@@ -1280,7 +1297,7 @@ For a monomial of fibre degree $w<h$, let $A,B$ be the counts of radial and angu
 \]
 Indeed the coefficient power contributes $2(w-A)$ to the degree on $E$ from the conormal line. Radial derivatives contribute $2A$, angular derivatives $-2B$. Filter the quotient first by powers of $x$ and then by the jet filtration of Section~\ref{euler} or by the $W$ filtration. On $E$ the differential of the frame change is diagonal with entries $g,f'$. In the invariant case the determinant contributes their product. This yields exactly the line bundles just counted, and Riemann–Roch on $\mathbf P^1$ gives the formula.
 
-Let $G$ denote the \emph{negative} of the sum of these local Euler characteristics for one exceptional line. Take the kernel of all these quotients. It agrees with the twisted jet bundle on the smooth locus of the canonical model. Its second cohomology still vanishes under the same slope inequality. Indeed a Serre dual homomorphism to $K_Y$ would restrict to the same forbidden section on that locus, and a homomorphism with zero restriction vanishes because its target is torsion-free. Therefore the original bundle has at least $\chi+\#A_1\cdot G$ independent regular sections, even after imposing these vanishing conditions. No surjectivity on global sections of the local quotients is used.
+Let $G$ denote the \emph{negative} of the sum of these local Euler characteristics for one exceptional line. Take the kernel of all these quotients. It agrees with the twisted jet bundle on the smooth locus of the canonical model. Its second cohomology still vanishes under the same slope inequality. Indeed a Serre dual homomorphism to $K_Y$ would restrict to the same forbidden section on that locus, and a homomorphism with zero restriction vanishes because its target is torsion-free. Therefore, applying the node-cohomology principle $h^0\ge\chi+\sum_s\chi^1(s,\cdot)$ of \cite[inequality~(1.1)]{BTV} to these twisted higher-order jet bundles, the original bundle has at least $\chi+\#A_1\cdot G$ independent regular sections, even after imposing these vanishing conditions. No surjectivity on global sections of the local quotients is used.
 
 \emph{Invariant count.} For fixed $j$ let $r$ be the number of radial first derivatives among $n=m-3j$ velocity factors. Then $A=j+r$, $B=j+n-r$. Summing $2B-2w-1$ over $j+r\le w<h$ contributes
 \[
@@ -1481,7 +1498,7 @@ $m$ & $t$ & $h_0$ & $k$ & sections at least & vanish for $N\ge$\\\midrule
 
 On the curve these invariant polynomials give sections of $mK_C-tH|_C$, zero when $tN>2m$. In a plane étale chart set $v=(1,u)$ and $W=z$. Fixed weight makes this substitution injective. Hence the monic gcd over $\overline{\mathbf Q}(Y)(u)$ for the full weight-16 system has degree at most four, and at weight 43 at most twelve. Combining weights 43 and 44 gives at most eleven. One can even force a \emph{unit generic gcd} for $N\ge34$ by adjoining the nonzero symmetric system of Section~\ref{nodes} $(840,-50H)$, constant in $z$ and vanishing there by $50N>1680$.
 
-This last test explains why a unit generic gcd cannot by itself prove a degree ceiling. Clearing denominators of a Bézout identity leaves a nonzero polynomial in position and slope which may vanish identically on the tangent graph. In the local model $(z,z+u)$ the generic gcd is one yet the entire family $y=\mathrm{constant}$ solves both equations. This is a counterexample to the proposed logical implication at the ODE level. For the actual surface, eliminating the exceptional flags and determining the individual gcds remain open. No explicit pair of weight-16 or weight-43 sections with certified resultant is supplied.
+This last test explains why a unit generic gcd cannot by itself prove a degree ceiling. Clearing denominators of a Bézout identity leaves a nonzero polynomial in position and slope which may vanish identically on the tangent graph. In the local model $(z,z+u)$ the generic gcd is one yet the entire family $y=\mathrm{constant}$ solves both equations. This shows that having a unit generic resultant gcd at the differential-equation level does not by itself force finiteness of integral curves. For the actual surface, eliminating the exceptional flags and determining the individual gcds remain open. No explicit pair of weight-16 or weight-43 sections with certified resultant is supplied.
 
 \section{Quartics, order fourteen and exceptional contacts}\label{quartics}
 For the missing divisor and the exceptional curves we count places
@@ -1569,7 +1586,7 @@ By Section~\ref{nodes}, $B(1200,100)=111491232$ on 383, with the strict slope co
 \]
 It therefore vanishes on the tangent direction identically. By separability the same holds downstairs at the generic point.
 
-For completeness here is the Jouanolou--Ghys finiteness argument for this rational tensor. Discard the finitely many curves contained in the complement of an open set where it is regular and nowhere zero as a vector. In the projectivized tangent bundle its reduced zero set there is finite over the open set, since each nonzero binary form has finitely many roots. Each remaining curve has a tangent graph birational to it, lying on one of finitely many irreducible surfaces. Take a smooth projective resolution $S$ of the closure of a surface that contains infinitely many graphs, with generically finite morphism $f:S\to Y$. On a dense open set where the resolution is an isomorphism and $f$ is étale, the chosen tangent direction pulls back to a line in the tangent space of $S$. This gives a rational line field. All but finitely many of the graphs lift birationally to distinct invariant curves of this field, since excluded closed sets on a surface have only finitely many curve components.
+For completeness here is the Jouanolou--Ghys finiteness argument~\cite{Jouanolou,Ghys} for this rational tensor. Discard the finitely many curves contained in the complement of an open set where it is regular and nowhere zero as a vector. In the projectivized tangent bundle its reduced zero set there is finite over the open set, since each nonzero binary form has finitely many roots. Each remaining curve has a tangent graph birational to it, lying on one of finitely many irreducible surfaces. Take a smooth projective resolution $S$ of the closure of a surface that contains infinitely many graphs, with generically finite morphism $f:S\to Y$. On a dense open set where the resolution is an isomorphism and $f$ is étale, the chosen tangent direction pulls back to a line in the tangent space of $S$. This gives a rational line field. All but finitely many of the graphs lift birationally to distinct invariant curves of this field, since excluded closed sets on a surface have only finitely many curve components.
 
 Choose a nonzero rational vector field $v$ spanning the line field. Infinitely many invariant curves yield a nonconstant rational first integral by the following argument. Take finite formal linear combinations of those curves with coefficients in the ground field. If $a_i$ are local equations of one such Cartier divisor on an open cover, the regular differences $da_i/a_i-da_j/a_j$ define a class in $H^1(S,\Omega^1_S)$, independent of choices. The induced linear map has infinite-dimensional kernel by properness. For each combination in the kernel the corresponding sums of logarithmic differentials can be corrected by regular local one-forms to glue to a rational one-form. This follows by using a common affine refinement for its finite support and writing the zero-class cocycle as a coboundary. The residues at generic points recover the coefficients, so lifting a basis and extending linearly gives an infinite-dimensional space of forms. Their exterior derivatives are regular two-forms. Evaluation on $v$ has poles bounded by a fixed pole divisor of $v$, since after clearing those poles the local derivation preserves the invariant prime ideal at the generic point of every curve used. On a smooth surface these divisorial bounds give global sections of the indicated bundles. Both target spaces are finite-dimensional. Thus there are two linearly independent closed forms annihilating $v$. Over the function field they are proportional, and closedness gives $dF\wedge\eta=0$ for their ratio $F$ and either nonzero form $\eta$. Hence $F$ is nonconstant and $v(F)=0$.
 
@@ -1873,7 +1890,7 @@ The two cohomology groups have nonnegative multiplicities. Taking the positive p
 D=\sum_{w=0}^{m-1}\sum_{i=0}^{m-w-1}(2i+1)
  [a_w(w+1+i)-a_w(w-i)]_+ .
 \]
-No higher $B$ occurs. Consequently $h^0(V)\ge\chi(V)+\#\mathrm{nodes}\,D$. No splitting of the jet bundle or independence of global extension conditions is required.
+No higher $B$ occurs. Consequently, refining the node-correction principle $h^0\ge\chi+\sum_s\chi^1(s,\cdot)$ of \cite[inequality~(1.1)]{BTV} by applying it to twisted jet bundles and taking the positive part separately in each irreducible $\mathrm{SL}_2$-representation, we obtain $h^0(V)\ge\chi(V)+\#\mathrm{nodes}\,D$. No splitting of the jet bundle or independence of global extension conditions is required.
 
 \subsection{Counts and kernel arithmetic}\label{counts}
 
@@ -1935,7 +1952,7 @@ It descends for the same reason. A univariate B\'ezout identity
 expresses it in terms of the sections. All denominators depend
 only on position and slope. After homogenization a nonzero
 slope denominator is a rational symmetric tensor on the surface.
-By the Jouanolou--Ghys argument of Section~\ref{finite} above, it annihilates
+By the Jouanolou--Ghys argument~\cite{Jouanolou,Ghys} of Section~\ref{finite} above, it annihilates
 only finitely many distinct curves of genus at most one. Constant
 $x$ is covered by $dx$ and failures of the chosen frames cost at
 most finitely many curves. Thus outside a finite set one has
@@ -1946,7 +1963,7 @@ A unit gcd here would imply finiteness by that argument.
 The general local example in the nine-root discussion explains
 why the control of the denominator curves is essential.
 \subsection{The Demailly--Semple algebra and arbitrary negative twists}\label{algebra}
-We compute the entire algebra of invariant third-order jet
+We compute the entire Demailly--Semple algebra~\cite{Demailly} of invariant third-order jet
 polynomials on a surface. Here invariance refers to source
 reparametrization tangent to the identity. The weight records
 the character for a change of the first derivative.
@@ -4598,13 +4615,7 @@ new Function('require',s)(require)
 
 \subsection{Orders seven and eight on nine roots}
 
-Here we use \emph{High.reduced} with \emph{Eight.prune} for mask 511 on the same representatives as Section~\ref{selected}. The stronger triple inequality of Section~\ref{directions} leaves 27 and 44 representatives respectively, as enumerated by \emph{High.order7} and \emph{High.order8}. Apply \emph{Frame.test} as in Section~\ref{selected} to each, except for characters 0 and 325 at order eight. The additional triangles are checked by \emph{High.frames}.
-
-For both exceptions use sides $1,4,16$ and reflect $D\mapsto-D$. The reduced exponents are respectively $(6,6,6,6,8,6,6,6,6)$ and $(7,6,7,6,8,6,7,6,7)$, invariant under this reflection. On the variables of Section~\ref{triangle} the action interchanges coordinates zero and one in each of $X,Y$, up to an overall sign on the line variables which contributes $+1$ in degree eight. The reduced denominator is preserved up to constant choice of the character radical. Accordingly the numerator space satisfying the necessary regularity conditions decomposes into the two eigenspaces of this permutation. The basis in Section~\ref{triangle} is permuted, since the free powers are those of $Z_0,Z_1$.
-
-The function \emph{folded} keeps representatives with $(\alpha_0,\beta_0)<(\alpha_1,\beta_1)$ in lexicographic order, adding ties only in the positive space. The sums and differences with their reflected monomials form bases, with the fixed terms doubled in the positive basis. In the negative case use multiplier ten modulo eleven. The total degree in the six variables is at most 22 for these two characters, so $11\cdot40^{22}<2^{128}$ by \emph{Special.costs}. Thus the packed addition before extraction has no carries. All tests are full rank except \emph{rank8\_0P}, which discards the last column, one-based index 306. The negative eigenspace and both blocks for 325 have zero kernel. The remaining one-dimensional upper bound is attained by $\omega^2$. No external rank calculation is needed here.
-
-Run the next block as \emph{gen7s.js} with the standalone module path as argument. It regenerates the arc lists, pivot selectors, and rank and stripping theorem statements. As in Appendix~\ref{stripping} only exact small integers occur. All selector bounds are checked in the kernel.
+The Lean setup, reflected-monomial folding for characters $0$ and $325$, and full-rank certification of orders seven and eight on mask $511$ are proved in Section~\ref{seven}. Run the next block as \emph{gen7s.js} with the standalone module path as argument. It regenerates the arc lists, pivot selectors, and rank and stripping theorem statements. As in Appendix~\ref{stripping} only exact small integers occur. All selector bounds are checked in the kernel.
 
 
 
@@ -4733,13 +4744,7 @@ for(let m of [7,8]){
 
 \subsection{Four successive centres}
 
-The input table here supplements Appendix~\ref{reproduction} by the remaining entries for the ninth column. All 675 table literals in the union are the corresponding \emph{tab} definitions in \texttt{Wave3H.Modular}. In \emph{Wave4L.Special}, \emph{mat} is the \emph{matrices} array in Section~\ref{regular} and the entries of \emph{vec} are the four vectors of Section~\ref{conditions} named in Section~\ref{centres} in the order used there. Thus for an original row of tensor values regarded as a column $z$, the compressed column of values is $Mz$ where $M$ is \emph{mat}. The system of all nine compressed coordinates is an invertible linear change by \emph{independent}.
-
-The four-by-nine matrix \emph{block} has rows $(Mv_i)^t$ for the four projection centres $v_i$. The determinant of its first four columns is nonzero modulo the prime of Appendix~\ref{reproduction}. Take as exact projection matrix the five rows annihilating the four columns $Mv_i$ for which the trailing five-by-five submatrix is the identity. Existence and uniqueness follow by solving the four-by-four system for each row, and all denominators are prime to the modulus. The theorem \emph{centres} checks this determinant and the defining equations of the reduction \emph{coeff}. Thus the modular projection is the reduction of the required characteristic-zero map.
-
-For each projected coordinate \emph{mix} computes the coefficients of its value and two partial derivatives at $(2,5)$ from the compressed columns, reducing each coefficient before packing. \emph{projected} forms the slope derivative. The remaining computations are those of Appendix~\ref{reproduction} on the first and last blocks of four rows of this five-row system. They use the same coefficient bounds after reduction. The theorem \emph{projBez} supplies the complete polynomial identity and degree checks. In particular no appeal to accidental good behaviour at individual slope values is involved.
-
-Run \emph{proj7.js} below from the Lean project directory. Its output gives the nine-by-nine matrix, centres, projection coefficients, two determinant lists and their Bézout coefficients. Use \emph{tab} definitions from \texttt{Wave3H.Modular} for the added entries. For each of the indices 24, 25 and 26 the list \emph{more} uses the first index decreasing from 24 to zero, including the nine previously present entries for index 24.
+The modular four-centre projection, the nine-by-nine compressed-coordinate change, and the B\'ezout certification \emph{projBez} are proved in Section~\ref{centres}. Run \emph{proj7.js} below from the Lean project directory. Its output gives the nine-by-nine matrix, centres, projection coefficients, two determinant lists and their B\'ezout coefficients. Use \emph{tab} definitions from \texttt{Wave3H.Modular} for the added entries. For each of the indices 24, 25 and 26 the list \emph{more} uses the first index decreasing from 24 to zero, including the nine previously present entries for index 24.
 
 
 
